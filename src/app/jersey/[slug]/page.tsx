@@ -59,6 +59,34 @@ function getPublicStatusColor(status: string): string {
   }
 }
 
+type RegSort = "default" | "status" | "dateNewest" | "dateOldest" | "number";
+
+// Payment progress order used for status sorting
+const STATUS_ORDER: Record<string, number> = {
+  registered: 0,
+  dp: 1,
+  paid: 2,
+  production: 3,
+  done: 4,
+};
+
+function sortRegistrations(regs: JerseyReg[], sort: RegSort): JerseyReg[] {
+  if (sort === "default") return regs;
+  const time = (r: JerseyReg) => new Date(r.createdAt).getTime();
+  return [...regs].sort((a, b) => {
+    switch (sort) {
+      case "status":
+        return (STATUS_ORDER[a.paymentStatus] ?? 0) - (STATUS_ORDER[b.paymentStatus] ?? 0);
+      case "dateNewest":
+        return time(b) - time(a);
+      case "dateOldest":
+        return time(a) - time(b);
+      case "number":
+        return a.number - b.number;
+    }
+  });
+}
+
 function parseSurchargeList(raw: string): SurchargeEntry[] {
   try {
     const parsed = JSON.parse(raw || "[]");
@@ -82,6 +110,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
   const [settings, setSettings] = useState<{ primaryColor: string } | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [regSort, setRegSort] = useState<RegSort>("default");
 
   async function loadJersey() {
     const res = await fetch(`/api/jerseys/slug/${slug}`);
@@ -558,9 +587,25 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
         {/* Registered List */}
         {activeRegistrations.length > 0 && (
           <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
-            <h2 className="text-xl font-bold mb-4">{t("registered")} ({activeRegistrations.length})</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h2 className="text-xl font-bold">{t("registered")} ({activeRegistrations.length})</h2>
+              <label className="flex items-center gap-2 text-sm text-gray-300">
+                {t("sortBy")}
+                <select
+                  value={regSort}
+                  onChange={(e) => setRegSort(e.target.value as RegSort)}
+                  className="px-3 py-1.5 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
+                >
+                  <option value="default">{t("sortDefault")}</option>
+                  <option value="status">{t("sortStatus")}</option>
+                  <option value="dateNewest">{t("sortDateNewest")}</option>
+                  <option value="dateOldest">{t("sortDateOldest")}</option>
+                  <option value="number">{t("sortNumber")}</option>
+                </select>
+              </label>
+            </div>
             <div className="space-y-2">
-              {activeRegistrations.map((r) => (
+              {sortRegistrations(activeRegistrations, regSort).map((r) => (
                 <div key={r.id} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 bg-gray-700 rounded">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <span className="w-10 h-10 flex items-center justify-center bg-green-600 text-white rounded font-mono font-bold flex-shrink-0">{r.number}</span>
