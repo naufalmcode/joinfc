@@ -59,7 +59,8 @@ function getPublicStatusColor(status: string): string {
   }
 }
 
-type RegSort = "default" | "status" | "dateNewest" | "dateOldest" | "number";
+type RegSortKey = "status" | "date" | "number";
+type RegSort = { key: RegSortKey; dir: "asc" | "desc" } | null;
 
 // Payment progress order used for status sorting
 const STATUS_ORDER: Record<string, number> = {
@@ -71,20 +72,23 @@ const STATUS_ORDER: Record<string, number> = {
 };
 
 function sortRegistrations(regs: JerseyReg[], sort: RegSort): JerseyReg[] {
-  if (sort === "default") return regs;
-  const time = (r: JerseyReg) => new Date(r.createdAt).getTime();
-  return [...regs].sort((a, b) => {
-    switch (sort) {
-      case "status":
-        return (STATUS_ORDER[a.paymentStatus] ?? 0) - (STATUS_ORDER[b.paymentStatus] ?? 0);
-      case "dateNewest":
-        return time(b) - time(a);
-      case "dateOldest":
-        return time(a) - time(b);
-      case "number":
-        return a.number - b.number;
+  if (!sort) return regs;
+  const value = (r: JerseyReg): number => {
+    switch (sort.key) {
+      case "status": return STATUS_ORDER[r.paymentStatus] ?? 0;
+      case "date": return new Date(r.createdAt).getTime();
+      case "number": return r.number;
     }
-  });
+  };
+  const factor = sort.dir === "asc" ? 1 : -1;
+  return [...regs].sort((a, b) => (value(a) - value(b)) * factor);
+}
+
+// Click cycle per button: asc → desc → off (original order)
+function nextSort(current: RegSort, key: RegSortKey): RegSort {
+  if (!current || current.key !== key) return { key, dir: "asc" };
+  if (current.dir === "asc") return { key, dir: "desc" };
+  return null;
 }
 
 function parseSurchargeList(raw: string): SurchargeEntry[] {
@@ -110,7 +114,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
   const [settings, setSettings] = useState<{ primaryColor: string } | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [regSort, setRegSort] = useState<RegSort>("default");
+  const [regSort, setRegSort] = useState<RegSort>(null);
 
   async function loadJersey() {
     const res = await fetch(`/api/jerseys/slug/${slug}`);
@@ -589,20 +593,31 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
           <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 className="text-xl font-bold">{t("registered")} ({activeRegistrations.length})</h2>
-              <label className="flex items-center gap-2 text-sm text-gray-300">
-                {t("sortBy")}
-                <select
-                  value={regSort}
-                  onChange={(e) => setRegSort(e.target.value as RegSort)}
-                  className="px-3 py-1.5 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
-                >
-                  <option value="default">{t("sortDefault")}</option>
-                  <option value="status">{t("sortStatus")}</option>
-                  <option value="dateNewest">{t("sortDateNewest")}</option>
-                  <option value="dateOldest">{t("sortDateOldest")}</option>
-                  <option value="number">{t("sortNumber")}</option>
-                </select>
-              </label>
+              <div className="flex items-center gap-2 text-sm text-gray-300">
+                <span>{t("sortBy")}:</span>
+                {([
+                  ["status", t("sortStatus")],
+                  ["date", t("sortDate")],
+                  ["number", t("sortNumber")],
+                ] as [RegSortKey, string][]).map(([key, label]) => {
+                  const active = regSort?.key === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setRegSort((s) => nextSort(s, key))}
+                      className={`px-3 py-1.5 rounded-lg border transition ${
+                        active
+                          ? "bg-green-600 border-green-500 text-white"
+                          : "bg-gray-700 border-gray-600 text-gray-300 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                      {active && (regSort.dir === "asc" ? " ↑" : " ↓")}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className="space-y-2">
               {sortRegistrations(activeRegistrations, regSort).map((r) => (
