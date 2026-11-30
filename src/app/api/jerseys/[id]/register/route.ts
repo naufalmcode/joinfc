@@ -12,8 +12,8 @@ export async function POST(request: NextRequest, { params }: Params) {
     return errorResponse("Name, phone, and number are required");
   }
 
-  if (typeof body.phone !== "string" || !/^[0-9+]+$/.test(body.phone)) {
-    return errorResponse("Phone may only contain digits and +");
+  if (typeof body.phone !== "string" || !/^\+?[0-9]{8,15}$/.test(body.phone)) {
+    return errorResponse("Phone must be 8-15 digits, optionally starting with +");
   }
 
   try {

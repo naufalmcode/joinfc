@@ -389,10 +389,13 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                 <input
                   type="tel"
                   inputMode="tel"
-                  pattern="[0-9+]+"
+                  pattern="[+]?[0-9]{8,15}"
+                  maxLength={16}
                   value={form.phone}
                   onChange={(e) => {
-                    const phone = e.target.value.replace(/[^0-9+]/g, "");
+                    // "+" only allowed as the first character, digits elsewhere
+                    const raw = e.target.value;
+                    const phone = (raw.startsWith("+") ? "+" : "") + raw.replace(/\D/g, "");
                     setForm((f) => ({ ...f, phone }));
                   }}
                   placeholder="08xxxxxxxxxx"

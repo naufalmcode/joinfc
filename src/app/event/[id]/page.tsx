@@ -187,8 +187,17 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("phone")}</label>
                 <input
+                  type="tel"
+                  inputMode="tel"
+                  pattern="[+]?[0-9]{8,15}"
+                  maxLength={16}
                   value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  onChange={(e) => {
+                    // "+" only allowed as the first character, digits elsewhere
+                    const raw = e.target.value;
+                    const phone = (raw.startsWith("+") ? "+" : "") + raw.replace(/\D/g, "");
+                    setForm((f) => ({ ...f, phone }));
+                  }}
                   placeholder="08xxxxxxxxxx"
                   className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
                 />
