@@ -387,8 +387,14 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("phone")}</label>
                 <input
+                  type="tel"
+                  inputMode="tel"
+                  pattern="[0-9+]+"
                   value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  onChange={(e) => {
+                    const phone = e.target.value.replace(/[^0-9+]/g, "");
+                    setForm((f) => ({ ...f, phone }));
+                  }}
                   placeholder="08xxxxxxxxxx"
                   className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
                   required

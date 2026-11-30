@@ -12,6 +12,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     return errorResponse("Name, phone, and number are required");
   }
 
+  if (typeof body.phone !== "string" || !/^[0-9+]+$/.test(body.phone)) {
+    return errorResponse("Phone may only contain digits and +");
+  }
+
   try {
     const reg = await jerseyService.register(id, {
       registrantName: body.registrantName || "",
