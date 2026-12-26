@@ -6,6 +6,8 @@ import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
+import MatchGuide from "@/components/MatchGuide";
+import { parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
   id: string;
@@ -14,6 +16,11 @@ interface EventReg {
   position: string;
   status: string;
   createdAt: string;
+  paymentStatus: string;
+  paidAt: string | null;
+  positionPrefs: string;
+  assignedPosition: string | null;
+  teamNumber: number | null;
 }
 
 interface EventItem {
@@ -27,17 +34,31 @@ interface EventItem {
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;
+  matchMode: boolean;
+  teamCount: number;
+  matchPositions: string;
+  choiceMode: string;
   registrations: EventReg[];
+}
+
+const EMPTY_FORM = {
+  title: "", description: "", location: "", locationUrl: "", eventDate: "",
+  bankAccount: "", maxPlayers: 22, maxGoalkeepers: 3,
+  matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
+  matchPositions: [] as MatchPosition[],
+};
+
+function newPositionId() {
+  return "p" + Math.random().toString(36).slice(2, 9);
 }
 
 export default function EventsPage() {
   const { primary } = useAdminTheme();
   const { t } = useI18n();
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [form, setForm] = useState({
-    title: "", description: "", location: "", locationUrl: "", eventDate: "",
-    bankAccount: "", maxPlayers: 22, maxGoalkeepers: 3,
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [splitting, setSplitting] = useState<string | null>(null);
+  const [splitMsg, setSplitMsg] = useState<{ eventId: string; text: string; error?: boolean } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
@@ -61,6 +82,10 @@ export default function EventsPage() {
       ...form,
       maxPlayers: Number(form.maxPlayers),
       maxGoalkeepers: Number(form.maxGoalkeepers),
+      teamCount: Number(form.teamCount),
+      matchPositions: form.matchPositions
+        .filter((p) => p.name.trim())
+        .map((p) => ({ ...p, name: p.name.trim(), perTeam: Number(p.perTeam) })),
     };
 
     if (editing) {
@@ -77,7 +102,7 @@ export default function EventsPage() {
       });
     }
 
-    setForm({ title: "", description: "", location: "", locationUrl: "", eventDate: "", bankAccount: "", maxPlayers: 22, maxGoalkeepers: 3 });
+    setForm(EMPTY_FORM);
     setEditing(null);
     setLoading(false);
     loadData();
@@ -117,6 +142,40 @@ export default function EventsPage() {
     loadData();
   }
 
+  async function updateRegPayment(regId: string, paymentStatus: "paid" | "unpaid") {
+    await fetch(`/api/events/registrations/${regId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentStatus }),
+    });
+    loadData();
+  }
+
+  async function handleSplitTeams(eventId: string) {
+    setSplitting(eventId);
+    setSplitMsg(null);
+    const res = await fetch(`/api/events/${eventId}/split-teams`, { method: "POST" });
+    const data = await res.json();
+    if (data.success) {
+      const { emptySlots, bench } = data.data as { emptySlots: number; bench: number };
+      const parts = [];
+      if (emptySlots > 0) parts.push(`${t("emptySlotsWarning")}: ${emptySlots}`);
+      if (bench > 0) parts.push(`${t("benchLabel")}: ${bench}`);
+      setSplitMsg({ eventId, text: parts.join(" · ") || "✓" });
+    } else {
+      setSplitMsg({ eventId, text: data.error || "Error", error: true });
+    }
+    setSplitting(null);
+    loadData();
+  }
+
+  function updatePosition(index: number, patch: Partial<MatchPosition>) {
+    setForm((f) => ({
+      ...f,
+      matchPositions: f.matchPositions.map((p, i) => (i === index ? { ...p, ...patch } : p)),
+    }));
+  }
+
   async function deleteReg(regId: string) {
     await fetch(`/api/events/registrations/${regId}`, { method: "DELETE" });
     setDeleteRegId(null);
@@ -135,6 +194,10 @@ export default function EventsPage() {
       bankAccount: ev.bankAccount,
       maxPlayers: ev.maxPlayers,
       maxGoalkeepers: ev.maxGoalkeepers,
+      matchMode: ev.matchMode,
+      teamCount: ev.teamCount,
+      choiceMode: (ev.choiceMode as ChoiceMode) || "rankAll",
+      matchPositions: parseMatchPositions(ev.matchPositions),
     });
   }
 
@@ -179,12 +242,13 @@ export default function EventsPage() {
           <input value={form.locationUrl} onChange={(e) => setForm((f) => ({ ...f, locationUrl: e.target.value }))}
             placeholder={t("locationLinkPlaceholder")} className={ic} />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className={`grid grid-cols-1 gap-4 ${form.matchMode ? "" : "sm:grid-cols-3"}`}>
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("bankAccount")}</label>
             <input value={form.bankAccount} onChange={(e) => setForm((f) => ({ ...f, bankAccount: e.target.value }))}
               placeholder="BCA 123456789 a/n John" className={ic} required />
           </div>
+          {!form.matchMode && <>
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("maxPlayers")}</label>
             <input type="number" min={1} value={form.maxPlayers} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: Number(e.target.value) }))}
@@ -195,13 +259,83 @@ export default function EventsPage() {
             <input type="number" min={0} value={form.maxGoalkeepers} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: Number(e.target.value) }))}
               className={ic} required />
           </div>
+          </>}
+        </div>
+
+        {/* Match mode */}
+        <div className="border border-gray-700 rounded-lg p-4 space-y-4">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked={form.matchMode}
+              onChange={(e) => setForm((f) => ({
+                ...f,
+                matchMode: e.target.checked,
+                matchPositions: e.target.checked && f.matchPositions.length === 0
+                  ? [{ id: newPositionId(), name: "", perTeam: 1 }]
+                  : f.matchPositions,
+              }))}
+              className="mt-1" />
+            <span>
+              <span className="block text-white font-medium">{t("matchMode")}</span>
+              <span className="block text-gray-400 text-sm">{t("matchModeHint")}</span>
+            </span>
+          </label>
+
+          {form.matchMode && (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-300 text-sm mb-1">{t("teamCount")}</label>
+                  <input type="number" min={1} value={form.teamCount}
+                    onChange={(e) => setForm((f) => ({ ...f, teamCount: Number(e.target.value) }))}
+                    className={ic} required />
+                </div>
+                <div>
+                  <label className="block text-gray-300 text-sm mb-1">{t("choiceModeLabel")}</label>
+                  <select value={form.choiceMode}
+                    onChange={(e) => setForm((f) => ({ ...f, choiceMode: e.target.value as ChoiceMode }))}
+                    className={ic}>
+                    <option value="rankAll">{t("choiceRankAll")}</option>
+                    <option value="rankSome">{t("choiceRankSome")}</option>
+                    <option value="single">{t("choiceSingle")}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-gray-300 text-sm mb-2">{t("positionsPerTeam")}</label>
+                <div className="space-y-2">
+                  {form.matchPositions.map((p, i) => (
+                    <div key={p.id} className="flex gap-2 items-center">
+                      <input value={p.name} onChange={(e) => updatePosition(i, { name: e.target.value })}
+                        placeholder={t("positionName")} className={ic} required />
+                      <input type="number" min={1} value={p.perTeam} title={t("perTeam")}
+                        onChange={(e) => updatePosition(i, { perTeam: Number(e.target.value) })}
+                        className={`${ic} !w-24`} required />
+                      <button type="button"
+                        onClick={() => setForm((f) => ({ ...f, matchPositions: f.matchPositions.filter((_, j) => j !== i) }))}
+                        className="px-3 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm">✕</button>
+                    </div>
+                  ))}
+                </div>
+                <button type="button"
+                  onClick={() => setForm((f) => ({ ...f, matchPositions: [...f.matchPositions, { id: newPositionId(), name: "", perTeam: 1 }] }))}
+                  className="mt-2 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm">{t("addPosition")}</button>
+                <p className="text-gray-400 text-sm mt-2">
+                  {t("totalSlotsLabel")}: <span className="text-white font-semibold">
+                    {totalSlots(form.matchPositions, Number(form.teamCount) || 0)}
+                  </span> ({form.teamCount} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
+                </p>
+              </div>
+              <MatchGuide />
+            </>
+          )}
         </div>
         <div className="flex gap-2">
           <button type="submit" disabled={loading} className="px-6 py-2 admin-btn-primary rounded-lg transition disabled:opacity-50">
             {loading ? t("loading") : t("save")}
           </button>
           {editing && (
-            <button type="button" onClick={() => { setEditing(null); setForm({ title: "", description: "", location: "", locationUrl: "", eventDate: "", bankAccount: "", maxPlayers: 22, maxGoalkeepers: 3 }); }}
+            <button type="button" onClick={() => { setEditing(null); setForm(EMPTY_FORM); }}
               className="px-6 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition">{t("cancel")}</button>
           )}
         </div>
@@ -236,8 +370,17 @@ export default function EventsPage() {
                   </p>
                   <p className="text-gray-400 text-sm">💳 {ev.bankAccount}</p>
                   <p className="text-gray-300 text-sm mt-2">
-                    {t("players")}: <span className="font-semibold" style={{ color: primary }}>{confirmedPlayers}/{ev.maxPlayers}</span>
-                    {" | "}{t("goalkeepers")}: <span className="text-blue-400 font-semibold">{confirmedGK}/{ev.maxGoalkeepers}</span>
+                    {ev.matchMode ? (
+                      <>
+                        🎲 {t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{ev.registrations.length}/{ev.maxPlayers}</span>
+                        {" | "}{t("paid")}: <span className="text-green-400 font-semibold">{ev.registrations.filter((r) => r.paymentStatus === "paid").length}</span>
+                      </>
+                    ) : (
+                      <>
+                        {t("players")}: <span className="font-semibold" style={{ color: primary }}>{confirmedPlayers}/{ev.maxPlayers}</span>
+                        {" | "}{t("goalkeepers")}: <span className="text-blue-400 font-semibold">{confirmedGK}/{ev.maxGoalkeepers}</span>
+                      </>
+                    )}
                     {waiting > 0 && <span className="text-yellow-400 ml-2">+ {waiting} {t("waitingList")}</span>}
                   </p>
                 </div>
@@ -256,7 +399,18 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              {viewEvent?.id === ev.id && (
+              {viewEvent?.id === ev.id && ev.matchMode && (
+                <MatchDetail
+                  ev={ev}
+                  splitting={splitting === ev.id}
+                  splitMsg={splitMsg?.eventId === ev.id ? splitMsg : null}
+                  onSplit={() => handleSplitTeams(ev.id)}
+                  onPayment={updateRegPayment}
+                  onDelete={(regId) => { setDeleteRegId(regId); setDeleteRegEventId(ev.id); }}
+                />
+              )}
+
+              {viewEvent?.id === ev.id && !ev.matchMode && (
                 <div className="mt-4 border-t border-gray-700 pt-4">
                   <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
                   {ev.registrations.length === 0 ? (
@@ -337,6 +491,124 @@ export default function EventsPage() {
         onConfirm={() => deleteRegId && deleteReg(deleteRegId)}
         onCancel={() => { setDeleteRegId(null); setDeleteRegEventId(null); }}
       />
+    </div>
+  );
+}
+
+function MatchDetail({
+  ev, splitting, splitMsg, onSplit, onPayment, onDelete,
+}: {
+  ev: EventItem;
+  splitting: boolean;
+  splitMsg: { text: string; error?: boolean } | null;
+  onSplit: () => void;
+  onPayment: (regId: string, status: "paid" | "unpaid") => void;
+  onDelete: (regId: string) => void;
+}) {
+  const { t } = useI18n();
+  const positions = parseMatchPositions(ev.matchPositions);
+  const posName = (id: string | null) => positions.find((p) => p.id === id)?.name ?? "-";
+  const hasTeams = ev.registrations.some((r) => r.teamNumber !== null);
+  const bench = ev.registrations.filter((r) => hasTeams && r.teamNumber === null);
+  const fmt = (d: string) => new Date(d).toLocaleString("sv-SE", { timeZone: "UTC" }).slice(0, 16);
+
+  return (
+    <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">
+      <div>
+        <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
+        {ev.registrations.length === 0 ? (
+          <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+        ) : (
+          <div className="overflow-x-auto -mx-6 px-6">
+            <table className="w-full text-sm min-w-[760px]">
+              <thead>
+                <tr className="text-gray-400 text-left">
+                  <th className="py-1">#</th>
+                  <th className="py-1">{t("name")}</th>
+                  <th className="py-1">{t("phoneCol")}</th>
+                  <th className="py-1">{t("prioritiesCol")}</th>
+                  <th className="py-1">{t("paymentCol")}</th>
+                  <th className="py-1">{t("resultCol")}</th>
+                  <th className="py-1">{t("actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ev.registrations.map((r, i) => {
+                  const prefs = parsePrefs(r.positionPrefs);
+                  const rank = r.assignedPosition ? prefs.indexOf(r.assignedPosition) : -1;
+                  return (
+                    <tr key={r.id} className="text-gray-300 border-t border-gray-700 align-top">
+                      <td className="py-1.5">{i + 1}</td>
+                      <td className="py-1.5">{r.name}</td>
+                      <td className="py-1.5">{r.phone || "-"}</td>
+                      <td className="py-1.5 text-xs">{prefs.map((id, n) => `${n + 1}. ${posName(id)}`).join(", ") || "-"}</td>
+                      <td className="py-1.5">
+                        <button
+                          onClick={() => onPayment(r.id, r.paymentStatus === "paid" ? "unpaid" : "paid")}
+                          className={`px-2 py-0.5 rounded text-xs font-medium text-white ${r.paymentStatus === "paid" ? "bg-green-700 hover:bg-green-600" : "bg-gray-600 hover:bg-gray-500"}`}
+                        >
+                          {r.paymentStatus === "paid" ? `✓ ${t("paid")}` : t("unpaid")}
+                        </button>
+                        {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{fmt(r.paidAt)}</div>}
+                      </td>
+                      <td className="py-1.5 text-xs">
+                        {r.teamNumber !== null ? (
+                          <>
+                            {t("teamLabel")} {r.teamNumber} · {posName(r.assignedPosition)}
+                            {rank < 0 && <span className="text-yellow-400"> ({t("outsideChoices")})</span>}
+                          </>
+                        ) : hasTeams ? <span className="text-yellow-400">{t("benchLabel")}</span> : "-"}
+                      </td>
+                      <td className="py-1.5">
+                        <button onClick={() => onDelete(r.id)}
+                          className="px-2 py-0.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs transition">{t("delete")}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <button onClick={onSplit} disabled={splitting || ev.registrations.length === 0}
+            className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
+            {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
+          </button>
+          {splitMsg && (
+            <span className={`text-sm ${splitMsg.error ? "text-red-400" : "text-yellow-300"}`}>{splitMsg.text}</span>
+          )}
+        </div>
+
+        {!hasTeams ? (
+          <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {Array.from({ length: ev.teamCount }, (_, i) => i + 1).map((team) => (
+              <div key={team} className="bg-gray-700/60 rounded-lg p-3">
+                <h5 className="text-white font-semibold mb-2">{t("teamLabel")} {team}</h5>
+                {positions.map((p) => {
+                  const members = ev.registrations.filter((r) => r.teamNumber === team && r.assignedPosition === p.id);
+                  return (
+                    <div key={p.id} className="text-sm mb-1">
+                      <span className="text-gray-400">{p.name}:</span>{" "}
+                      <span className="text-gray-200">{members.map((m) => m.name).join(", ") || "—"}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+        {bench.length > 0 && (
+          <p className="text-sm text-yellow-300 mt-3">{t("benchLabel")}: {bench.map((r) => r.name).join(", ")}</p>
+        )}
+      </div>
+
+      <MatchGuide />
     </div>
   );
 }

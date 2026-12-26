@@ -18,15 +18,19 @@ export async function POST(request: NextRequest) {
   if (!isAdmin) return errorResponse("Unauthorized", 401);
 
   const body = await request.json();
-  if (!body.title || !body.location || !body.eventDate || !body.bankAccount || !body.maxPlayers) {
+  if (!body.title || !body.location || !body.eventDate || !body.bankAccount || (!body.maxPlayers && !body.matchMode)) {
     return errorResponse("All fields are required");
   }
 
   const event = await eventService.create({
     ...body,
     eventDate: new Date(body.eventDate),
-    maxPlayers: Number(body.maxPlayers),
-    maxGoalkeepers: Number(body.maxGoalkeepers || 3),
+    maxPlayers: Number(body.maxPlayers || 0),
+    maxGoalkeepers: Number(body.maxGoalkeepers ?? 3),
+    matchMode: !!body.matchMode,
+    teamCount: Number(body.teamCount || 2),
+    matchPositions: JSON.stringify(body.matchPositions ?? []),
+    choiceMode: body.choiceMode,
   });
   return successResponse(event, 201);
 }

@@ -6,6 +6,8 @@ import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
+import MatchGuide from "@/components/MatchGuide";
+import { parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
   id: string;
@@ -26,6 +28,10 @@ interface EventDetail {
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;
+  matchMode: boolean;
+  teamCount: number;
+  matchPositions: string;
+  choiceMode: string;
   registrations: EventReg[];
 }
 
@@ -37,6 +43,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [settings, setSettings] = useState<{ primaryColor: string; accentColor: string } | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", position: "player" });
+  const [prefs, setPrefs] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ status: string; message: string } | null>(null);
   const [error, setError] = useState("");
@@ -66,7 +73,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     const res = await fetch(`/api/events/${id}/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, positionPrefs: prefs }),
     });
     const data = await res.json();
 
@@ -76,6 +83,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         message: t("registeredSuccess"),
       });
       setForm({ name: "", phone: "", position: "player" });
+      setPrefs([]);
       loadEvent();
     } else {
       setError(data.error || t("registrationFailed"));
@@ -97,6 +105,22 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const waitingGK = event.registrations.filter((r) => r.status === "waiting" && r.position === "goalkeeper");
   const playerSpotsLeft = event.maxPlayers - confirmedPlayers.length;
   const gkSpotsLeft = event.maxGoalkeepers - confirmedGK.length;
+
+  const positions = parseMatchPositions(event.matchPositions);
+  const choiceMode = (event.choiceMode as ChoiceMode) || "rankAll";
+  const prefsComplete =
+    choiceMode === "single" ? prefs.length === 1 :
+    choiceMode === "rankAll" ? prefs.length === positions.length :
+    prefs.length >= 1;
+  const activeRegs = event.registrations.filter((r) => r.status === "confirmed" || r.status === "registered");
+  const waitingRegs = event.registrations.filter((r) => r.status === "waiting");
+
+  function togglePref(posId: string) {
+    setPrefs((cur) => {
+      if (choiceMode === "single") return cur[0] === posId ? [] : [posId];
+      return cur.includes(posId) ? cur.filter((id) => id !== posId) : [...cur, posId];
+    });
+  }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
@@ -129,6 +153,21 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             </div>
           </div>
 
+          {event.matchMode ? (
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="bg-gray-700 rounded-lg p-3 text-center">
+              <p className="text-2xl font-bold text-green-400">{activeRegs.length}/{event.maxPlayers}</p>
+              <p className="text-xs text-gray-400">{t("registeredCount")}</p>
+            </div>
+            <div className="bg-gray-700 rounded-lg p-3 text-center">
+              <p className="text-2xl font-bold text-blue-400">{event.teamCount}</p>
+              <p className="text-xs text-gray-400">{t("teamCount")}</p>
+            </div>
+            <div className="col-span-2 bg-gray-700/60 rounded-lg p-3 text-sm text-gray-300">
+              {t("positionsPerTeam")}: {positions.map((p) => `${p.name} ×${p.perTeam}`).join(" · ")}
+            </div>
+          </div>
+          ) : (
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-gray-700 rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-green-400">{confirmedPlayers.length}/{event.maxPlayers}</p>
@@ -161,6 +200,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Registration Form */}
@@ -202,6 +242,36 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
                 />
               </div>
+              {event.matchMode ? (
+              <div>
+                <label className="block text-gray-300 text-sm mb-1">{t("positionPriority")} <span className="text-red-400">*</span></label>
+                <p className="text-xs text-gray-400 mb-2">
+                  {choiceMode === "single" ? t("prefsHintSingle") : choiceMode === "rankAll" ? t("prefsHintRankAll") : t("prefsHintRankSome")}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {positions.map((p) => {
+                    const rank = prefs.indexOf(p.id);
+                    const selected = rank >= 0;
+                    return (
+                      <button key={p.id} type="button" onClick={() => togglePref(p.id)}
+                        className={`relative flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                          selected ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
+                        }`}>
+                        {selected && choiceMode !== "single" && (
+                          <span className="absolute left-2 w-6 h-6 flex items-center justify-center bg-green-600 text-white rounded-full text-xs font-bold">{rank + 1}</span>
+                        )}
+                        <span className="text-white font-medium">{p.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {prefs.length > 0 && (
+                  <button type="button" onClick={() => setPrefs([])} className="mt-2 text-xs text-gray-400 hover:text-white underline">
+                    {t("resetChoices")}
+                  </button>
+                )}
+              </div>
+              ) : (
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("position")} <span className="text-red-400">*</span></label>
                 <div className="grid grid-cols-2 gap-3">
@@ -225,9 +295,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   </label>
                 </div>
               </div>
+              )}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || (event.matchMode && !prefsComplete)}
                 className="w-full py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition disabled:opacity-50"
               >
                 {loading ? t("registering") : t("registerNow")}
@@ -240,7 +311,41 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
 
-        {/* Player List */}
+        {event.matchMode && (
+          <>
+            <div className="mt-6"><MatchGuide /></div>
+            <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
+              <h2 className="text-xl font-bold mb-4">{t("participants")} ({activeRegs.length})</h2>
+              {activeRegs.length > 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {activeRegs.map((r, i) => (
+                    <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
+                      <span className="w-6 h-6 flex items-center justify-center bg-green-600 text-white rounded-full text-xs">{i + 1}</span>
+                      <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+              )}
+              {waitingRegs.length > 0 && (
+                <>
+                  <h3 className="text-lg font-semibold mt-6 mb-3 text-yellow-400">{t("waitingList")} ({waitingRegs.length})</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    {waitingRegs.map((r, i) => (
+                      <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
+                        <span className="w-6 h-6 flex items-center justify-center bg-yellow-600 text-white rounded-full text-xs">{i + 1}</span>
+                        <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </>
+        )}
+
+        {!event.matchMode && <>
         {/* Goalkeeper List */}
         <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
           <h2 className="text-xl font-bold mb-4">{t("goalkeeperList")} ({confirmedGK.length})</h2>
@@ -302,6 +407,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             </>
           )}
         </div>
+        </>}
       </div>
     </div>
   );

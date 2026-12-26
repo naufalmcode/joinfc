@@ -22,6 +22,7 @@ export async function POST(request: NextRequest, { params }: Params) {
       name: body.name,
       phone: body.phone || "",
       position: body.position || "player",
+      positionPrefs: Array.isArray(body.positionPrefs) ? body.positionPrefs : undefined,
     });
     return successResponse(result, 201);
   } catch (err: unknown) {

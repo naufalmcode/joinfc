@@ -21,8 +21,15 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (body.eventDate) body.eventDate = new Date(body.eventDate);
   if (body.maxPlayers) body.maxPlayers = Number(body.maxPlayers);
   if (body.maxGoalkeepers) body.maxGoalkeepers = Number(body.maxGoalkeepers);
-  const event = await eventService.update(id, body);
-  return successResponse(event);
+  if (body.matchMode !== undefined) body.matchMode = !!body.matchMode;
+  if (body.teamCount !== undefined) body.teamCount = Number(body.teamCount);
+  if (Array.isArray(body.matchPositions)) body.matchPositions = JSON.stringify(body.matchPositions);
+  try {
+    const event = await eventService.update(id, body);
+    return successResponse(event);
+  } catch (err: unknown) {
+    return errorResponse(err instanceof Error ? err.message : "Update failed");
+  }
 }
 
 export async function DELETE(_request: NextRequest, { params }: Params) {

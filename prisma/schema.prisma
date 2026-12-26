@@ -66,6 +66,11 @@ model Event {
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)
   status         String              @default("open")
+  // Match mode: players rank admin-defined positions, admin splits teams
+  matchMode      Boolean             @default(false)
+  teamCount      Int                 @default(2)
+  matchPositions String              @default("[]") // JSON: [{ id, name, perTeam }]
+  choiceMode     String              @default("rankAll") // single | rankSome | rankAll
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
   registrations  EventRegistration[]
@@ -83,6 +88,11 @@ model EventRegistration {
   position  String   @default("player")
   status    String   @default("confirmed")
   createdAt DateTime @default(now())
+  paymentStatus    String    @default("unpaid") // unpaid | paid
+  paidAt           DateTime?
+  positionPrefs    String    @default("[]") // JSON: position ids, highest priority first
+  assignedPosition String?
+  teamNumber       Int?
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@index([eventId, createdAt])

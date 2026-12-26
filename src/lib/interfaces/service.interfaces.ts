@@ -51,12 +51,17 @@ export interface IEventService {
     bankAccount: string;
     maxPlayers: number;
     maxGoalkeepers: number;
+    matchMode?: boolean;
+    teamCount?: number;
+    matchPositions?: string;
+    choiceMode?: string;
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;
-  register(eventId: string, data: { name: string; phone: string; position: string }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
-  updateRegistration(id: string, data: { status?: string; position?: string }): Promise<EventRegistration>;
+  register(eventId: string, data: { name: string; phone: string; position: string; positionPrefs?: string[] }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
+  updateRegistration(id: string, data: { status?: string; position?: string; paymentStatus?: string }): Promise<EventRegistration>;
   removeRegistration(id: string): Promise<void>;
+  splitTeams(eventId: string): Promise<{ assigned: number; bench: number; emptySlots: number }>;
 }
 
 export interface IJerseyService {

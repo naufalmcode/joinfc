@@ -1,6 +1,39 @@
 import type { Event, EventRegistration } from "@prisma/client";
 import type { IEventService } from "@/lib/interfaces/service.interfaces";
 import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrations, EventSummary } from "@/lib/interfaces/repository.interfaces";
+import { jakartaNow } from "@/lib/db/prisma";
+import {
+  CHOICE_MODES,
+  parseMatchPositions,
+  parsePrefs,
+  splitTeams,
+  totalSlots,
+  validatePrefs,
+  type ChoiceMode,
+} from "@/lib/team-split";
+
+/**
+ * Cleans match-mode fields and, for match events, derives the player quota
+ * from the positions (teams × slots per team).
+ */
+export function normalizeMatchFields<T extends Partial<Event>>(data: T, current?: Event): T {
+  const out = { ...data };
+  if (out.matchPositions !== undefined) {
+    out.matchPositions = JSON.stringify(parseMatchPositions(out.matchPositions));
+  }
+  if (out.teamCount !== undefined) out.teamCount = Math.max(1, Math.floor(Number(out.teamCount) || 1));
+  if (out.choiceMode !== undefined && !CHOICE_MODES.includes(out.choiceMode as ChoiceMode)) {
+    out.choiceMode = "rankAll";
+  }
+  const matchMode = out.matchMode ?? current?.matchMode ?? false;
+  if (matchMode) {
+    const positions = parseMatchPositions(out.matchPositions ?? current?.matchPositions);
+    const teams = out.teamCount ?? current?.teamCount ?? 2;
+    out.maxPlayers = totalSlots(positions, teams);
+    out.maxGoalkeepers = 0;
+  }
+  return out;
+}
 
 export class EventService implements IEventService {
   constructor(
@@ -33,7 +66,19 @@ export class EventService implements IEventService {
     bankAccount: string;
     maxPlayers: number;
     maxGoalkeepers: number;
+    matchMode?: boolean;
+    teamCount?: number;
+    matchPositions?: string;
+    choiceMode?: string;
   }): Promise<Event> {
+    const match = normalizeMatchFields({
+      matchMode: !!data.matchMode,
+      teamCount: data.teamCount ?? 2,
+      matchPositions: data.matchPositions ?? "[]",
+      choiceMode: data.choiceMode ?? "rankAll",
+      maxPlayers: data.maxPlayers,
+      maxGoalkeepers: data.maxGoalkeepers,
+    });
     return this.eventRepo.create({
       title: data.title,
       description: data.description ?? null,
@@ -41,14 +86,20 @@ export class EventService implements IEventService {
       locationUrl: data.locationUrl ?? null,
       eventDate: data.eventDate,
       bankAccount: data.bankAccount,
-      maxPlayers: data.maxPlayers,
-      maxGoalkeepers: data.maxGoalkeepers,
+      maxPlayers: match.maxPlayers!,
+      maxGoalkeepers: match.maxGoalkeepers!,
       status: "open",
+      matchMode: match.matchMode!,
+      teamCount: match.teamCount!,
+      matchPositions: match.matchPositions!,
+      choiceMode: match.choiceMode!,
     });
   }
 
   async update(id: string, data: Partial<Event>): Promise<Event> {
-    return this.eventRepo.update(id, data);
+    const current = await this.eventRepo.findById(id);
+    if (!current) throw new Error("Event not found");
+    return this.eventRepo.update(id, normalizeMatchFields(data, current));
   }
 
   async delete(id: string): Promise<void> {
@@ -57,11 +108,33 @@ export class EventService implements IEventService {
 
   async register(
     eventId: string,
-    data: { name: string; phone: string; position: string }
+    data: { name: string; phone: string; position: string; positionPrefs?: string[] }
   ): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
     if (event.status !== "open") throw new Error("Event is closed");
+
+    if (event.matchMode) {
+      const prefs = data.positionPrefs ?? [];
+      const error = validatePrefs(prefs, parseMatchPositions(event.matchPositions), event.choiceMode as ChoiceMode);
+      if (error) throw new Error(error);
+
+      const active = event.registrations.filter((r) => r.status === "registered" || r.status === "confirmed").length;
+      const status = active >= event.maxPlayers ? "waiting" : "registered";
+      const registration = await this.registrationRepo.create({
+        eventId,
+        name: data.name,
+        phone: data.phone,
+        position: "player",
+        status,
+        paymentStatus: "unpaid",
+        paidAt: null,
+        positionPrefs: JSON.stringify(prefs),
+        assignedPosition: null,
+        teamNumber: null,
+      });
+      return { registration, status };
+    }
 
     const position = data.position === "goalkeeper" ? "goalkeeper" : "player";
 
@@ -78,13 +151,73 @@ export class EventService implements IEventService {
       phone: data.phone,
       position,
       status,
+      paymentStatus: "unpaid",
+      paidAt: null,
+      positionPrefs: "[]",
+      assignedPosition: null,
+      teamNumber: null,
     });
 
     return { registration, status };
   }
 
-  async updateRegistration(id: string, data: { status?: string; position?: string }): Promise<EventRegistration> {
-    return this.registrationRepo.update(id, data);
+  async updateRegistration(
+    id: string,
+    data: { status?: string; position?: string; paymentStatus?: string }
+  ): Promise<EventRegistration> {
+    const update: Partial<EventRegistration> = {};
+    if (data.status) update.status = data.status;
+    if (data.position) update.position = data.position;
+    if (data.paymentStatus === "paid") {
+      // paidAt decides team-split priority, so it is set when marked paid
+      update.paymentStatus = "paid";
+      // keep milliseconds (jakartaNow drops them) so quick clicks keep their order
+      const paidAt = jakartaNow();
+      paidAt.setMilliseconds(new Date().getMilliseconds());
+      update.paidAt = paidAt;
+    } else if (data.paymentStatus === "unpaid") {
+      update.paymentStatus = "unpaid";
+      update.paidAt = null;
+    }
+    return this.registrationRepo.update(id, update);
+  }
+
+  /**
+   * Assigns every registration a position and team (see splitTeams).
+   * Priority: paid first by paid time, then unpaid by registration time.
+   * Running it again reshuffles the teams.
+   */
+  async splitTeams(eventId: string): Promise<{ assigned: number; bench: number; emptySlots: number }> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event) throw new Error("Event not found");
+    if (!event.matchMode) throw new Error("Event is not in match mode");
+    const positions = parseMatchPositions(event.matchPositions);
+    if (totalSlots(positions, event.teamCount) === 0) throw new Error("No positions configured");
+
+    const time = (d: Date | null) => (d ? new Date(d).getTime() : Infinity);
+    const ordered = [...event.registrations].sort((a, b) => {
+      const aPaid = a.paymentStatus === "paid" ? 0 : 1;
+      const bPaid = b.paymentStatus === "paid" ? 0 : 1;
+      if (aPaid !== bPaid) return aPaid - bPaid;
+      if (aPaid === 0 && time(a.paidAt) !== time(b.paidAt)) return time(a.paidAt) - time(b.paidAt);
+      if (time(a.createdAt) !== time(b.createdAt)) return time(a.createdAt) - time(b.createdAt);
+      return a.id.localeCompare(b.id);
+    });
+
+    const result = splitTeams(
+      ordered.map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs) })),
+      positions,
+      event.teamCount
+    );
+
+    await this.registrationRepo.saveTeamAssignments(
+      event.registrations.map((r) => {
+        const a = result.assignments.get(r.id);
+        return { id: r.id, assignedPosition: a?.positionId ?? null, teamNumber: a?.teamNumber ?? null };
+      })
+    );
+
+    return { assigned: result.assignments.size, bench: result.bench.length, emptySlots: result.emptySlots };
   }
 
   async removeRegistration(id: string): Promise<void> {

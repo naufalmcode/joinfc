@@ -12,9 +12,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const { regId } = await params;
   const body = await request.json();
 
-  const updateData: { status?: string; position?: string } = {};
+  const updateData: { status?: string; position?: string; paymentStatus?: string } = {};
   if (body.status) updateData.status = body.status;
   if (body.position) updateData.position = body.position;
+  if (body.paymentStatus === "paid" || body.paymentStatus === "unpaid") updateData.paymentStatus = body.paymentStatus;
 
   try {
     const registration = await eventService.updateRegistration(regId, updateData);

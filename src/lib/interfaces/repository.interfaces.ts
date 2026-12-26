@@ -60,6 +60,9 @@ export interface IEventRegistrationRepository {
   update(id: string, data: Partial<EventRegistration>): Promise<EventRegistration>;
   delete(id: string): Promise<void>;
   countByEventIdAndPosition(eventId: string, position: string): Promise<number>;
+  saveTeamAssignments(
+    updates: { id: string; assignedPosition: string | null; teamNumber: number | null }[]
+  ): Promise<void>;
 }
 
 // ─── Jersey ──────────────────────────────────────────────────────
