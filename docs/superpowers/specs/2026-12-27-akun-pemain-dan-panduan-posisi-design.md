@@ -87,7 +87,7 @@ Saat membuat event, admin memilih **Futsal**, **Mini Soccer**, atau **Sepak Bola
 - Kelompoknya boleh beberapa orang saja atau satu tim penuh. Satu event bisa punya beberapa kelompok. Satu pemain hanya bisa ada di satu kelompok.
 - Bagi tim menempatkan satu kelompok utuh di tim yang sama, lalu membagi pemain lain ke tempat yang tersisa **(usulan)**.
 - Kalau kelompoknya melebihi isi satu tim, atau posisinya tidak muat, admin diberi tahu sebelum tim dibagi **(usulan)**.
-- Belum diputuskan: siapa yang membuat kelompoknya, admin atau pemain sendiri.
+- Kelompoknya dibuat admin (disetujui pemilik pada 2026-12-27). Pemain memintanya lewat chat seperti biasa, dan pemain lain tidak melihat kelompoknya.
 
 **Khusus futsal (usulan):**
 - Pendaftar cukup memilih Pemain atau Kiper, tanpa prioritas posisi.
