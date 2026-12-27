@@ -80,6 +80,137 @@ function captainBadge(ctx: CanvasRenderingContext2D, font: (size: number, weight
   ctx.fillText("C", x, y + 1);
 }
 
+type Point = [number, number];
+
+// The pitch as seen from behind the own goal: u runs from left (0) to right (1),
+// v from the own goal (0) to the other goal (1).
+const PITCH_WIDTH = 1010;
+const PITCH_HEIGHT = 1190;
+/** How much smaller the far end looks. */
+const DEPTH = 0.42;
+const scaleAt = (v: number) => 1 / (1 + DEPTH * v);
+
+function projector(bottom: number) {
+  return (u: number, v: number): Point => [
+    WIDTH / 2 + (u - 0.5) * PITCH_WIDTH * scaleAt(v),
+    bottom - (PITCH_HEIGHT * (1 - scaleAt(v))) / (1 - scaleAt(1)),
+  ];
+}
+
+function path(ctx: CanvasRenderingContext2D, points: Point[], close = false) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  if (close) ctx.closePath();
+}
+
+/** Grass, lines and goals; the front edge of the pitch lies at `bottom`. */
+function drawPitch(ctx: CanvasRenderingContext2D, bottom: number) {
+  const at = projector(bottom);
+  const edge = 0.025;
+  const [nearLeft, nearRight] = [at(-edge, -edge), at(1 + edge, -edge)];
+  const [farLeft, farRight] = [at(-edge, 1 + edge), at(1 + edge, 1 + edge)];
+
+  // The pitch is a slab: shadow below it, then its front side
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.7)";
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 24;
+  path(ctx, [farLeft, farRight, nearRight, [nearRight[0], nearRight[1] + 26], [nearLeft[0], nearLeft[1] + 26], nearLeft], true);
+  ctx.fillStyle = "#14532d";
+  ctx.fill();
+  ctx.restore();
+  const side = ctx.createLinearGradient(0, nearLeft[1], 0, nearLeft[1] + 26);
+  side.addColorStop(0, "#5b3a1e");
+  side.addColorStop(1, "#2b1a0d");
+  ctx.fillStyle = side;
+  ctx.fillRect(nearLeft[0], nearLeft[1], nearRight[0] - nearLeft[0], 26);
+
+  path(ctx, [farLeft, farRight, nearRight, nearLeft], true);
+  ctx.fillStyle = "#15803d";
+  ctx.fill();
+  const stripes = 12;
+  for (let i = 0; i < stripes; i++) {
+    path(ctx, [at(0, i / stripes), at(1, i / stripes), at(1, (i + 1) / stripes), at(0, (i + 1) / stripes)], true);
+    ctx.fillStyle = i % 2 ? "#1a8f45" : "#157a3a";
+    ctx.fill();
+  }
+  // Floodlight in the middle, darker towards the far end
+  path(ctx, [farLeft, farRight, nearRight, nearLeft], true);
+  const light = ctx.createRadialGradient(WIDTH / 2, bottom - PITCH_HEIGHT * 0.5, 60, WIDTH / 2, bottom - PITCH_HEIGHT * 0.5, 780);
+  light.addColorStop(0, "rgba(255,255,255,0.14)");
+  light.addColorStop(0.5, "rgba(255,255,255,0)");
+  light.addColorStop(1, "rgba(0,0,0,0.4)");
+  ctx.fillStyle = light;
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineJoin = "round";
+  const line = (points: Point[], close = false) => {
+    path(ctx, points.map(([u, v]) => at(u, v)), close);
+    ctx.lineWidth = 5 * scaleAt(points[0][1]);
+    ctx.stroke();
+  };
+  // Circles are drawn in pitch units: v covers more ground than u
+  const ratio = 0.68;
+  const arc = (v: number, radius: number, from: number, to: number) =>
+    line(Array.from({ length: 49 }, (_, i): Point => {
+      const angle = from + ((to - from) * i) / 48;
+      return [0.5 + radius * Math.cos(angle), v + radius * ratio * Math.sin(angle)];
+    }));
+  line([[0, 0], [1, 0], [1, 1], [0, 1]], true);
+  line([[0, 0.5], [1, 0.5]]);
+  arc(0.5, 0.13, 0, Math.PI * 2);
+  for (const [goal, inward] of [[0, 1], [1, -1]]) {
+    line([[0.22, goal], [0.22, goal + inward * 0.15], [0.78, goal + inward * 0.15], [0.78, goal]]);
+    line([[0.36, goal], [0.36, goal + inward * 0.055], [0.64, goal + inward * 0.055], [0.64, goal]]);
+    arc(goal + inward * 0.15, 0.09, 0, inward * Math.PI);
+  }
+
+  const goalAt = (v: number, back: number) => {
+    const height = 74 * scaleAt(v);
+    const [left, right] = [at(0.4, v), at(0.6, v)];
+    const [backLeft, backRight] = [at(0.41, back), at(0.59, back)];
+    const up = ([x, y]: Point, h: number): Point => [x, y - h];
+    const mix = (a: Point, b: Point, f: number): Point => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i <= 12; i++) {
+      path(ctx, [up(mix(left, right, i / 12), height), up(mix(backLeft, backRight, i / 12), height * 0.7), mix(backLeft, backRight, i / 12)]);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const h = (height * 0.7 * i) / 4;
+      path(ctx, [mix(left, up(left, height), i / 4), up(backLeft, h), up(backRight, h), mix(right, up(right, height), i / 4)]);
+      ctx.stroke();
+    }
+    path(ctx, [left, up(left, height), up(right, height), right]);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 7 * scaleAt(v);
+    ctx.stroke();
+  };
+  goalAt(1, 1.035);
+  goalAt(0, -0.02);
+}
+
+/** A shaded ball in the team colour, standing on the pitch at (x, y). */
+function drawBall(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  ctx.beginPath();
+  ctx.ellipse(x + r * 0.35, y, r * 1.15, r * 0.36, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.fill();
+  const centre = y - r * 0.9;
+  dot(ctx, x, centre, r, color);
+  const shade = ctx.createRadialGradient(x - r * 0.35, centre - r * 0.45, r * 0.1, x, centre, r);
+  shade.addColorStop(0, "rgba(255,255,255,0.55)");
+  shade.addColorStop(0.4, "rgba(255,255,255,0.05)");
+  shade.addColorStop(1, "rgba(0,0,0,0.42)");
+  ctx.beginPath();
+  ctx.arc(x, centre, r - 1, 0, Math.PI * 2);
+  ctx.fillStyle = shade;
+  ctx.fill();
+  return centre;
+}
+
 /** One team in its formation. */
 export function drawFormation({ title, subtitle, team, color, spots, turns, emptyLabel, logo }: {
   logo: HTMLImageElement | null;
@@ -93,7 +224,7 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
   emptyLabel: string;
 }): string {
   const top = 230;
-  const pitchHeight = 1090;
+  const pitchHeight = 1330;
   const measure = newCanvas(1);
   measure.font(32);
   const turnLines = turns.length > 0 ? wrap(measure.ctx, turns.join("  •  "), WIDTH - 2 * PAD) : [];
@@ -116,54 +247,44 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
   ctx.fillStyle = "#9ca3af";
   ctx.fillText(fit(ctx, subtitle, room), PAD, 196);
 
-  // Pitch, own goal at the bottom
-  const left = 40;
-  const width = WIDTH - 2 * left;
-  for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? "#166534" : "#15803d";
-    ctx.fillRect(left, top + (i * pitchHeight) / 10, width, pitchHeight / 10 + 1);
-  }
-  ctx.strokeStyle = "rgba(255,255,255,0.55)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(left + 16, top + 16, width - 32, pitchHeight - 32);
-  const middle = top + pitchHeight / 2;
-  ctx.beginPath();
-  ctx.moveTo(left + 16, middle);
-  ctx.lineTo(left + width - 16, middle);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(WIDTH / 2, middle, 110, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeRect(WIDTH / 2 - 230, top + 16, 460, 150);
-  ctx.strokeRect(WIDTH / 2 - 230, top + pitchHeight - 166, 460, 150);
+  const bottom = top + pitchHeight - 60;
+  drawPitch(ctx, bottom);
 
-  ctx.textAlign = "center";
-  for (const spot of spots) {
-    const x = left + spot.x * width;
-    const y = top + pitchHeight - 30 - spot.y * (pitchHeight - 60) - 20;
-    const inLine = spots.filter((s) => s.y === spot.y).length;
-    const space = Math.min(300, (width / Math.max(inLine, 1)) - 12, 2 * (Math.min(x - left, left + width - x) - 4));
-    ctx.globalAlpha = spot.name ? 1 : 0.45;
-    dot(ctx, x, y - 24, 38, spot.name ? color : "#374151");
+  const at = projector(bottom);
+  // The far players first, so that nearer ones stand in front of them
+  for (const spot of [...spots].sort((a, b) => b.y - a.y)) {
+    const [x, y] = at(spot.x, spot.y);
+    const depth = scaleAt(spot.y);
+    // Text shrinks less than the players, to stay readable
+    const size = Math.max(0.85, depth);
+    const nearest = Math.min(1, ...spots.filter((s) => s !== spot && s.y === spot.y).map((s) => Math.abs(s.x - spot.x)));
+    const space = Math.min(300, PITCH_WIDTH * depth * nearest - 12, 2 * (Math.min(x, WIDTH - x) - 8));
+    ctx.globalAlpha = spot.name ? 1 : 0.5;
+    const r = 42 * depth;
+    const centre = drawBall(ctx, x, y, r, spot.name ? color : "#374151");
+    ctx.textAlign = "center";
     if (spot.name) {
       ctx.fillStyle = textOn(color);
-      font(34, 700);
-      ctx.fillText([...spot.name][0].toUpperCase(), x, y - 22);
+      font(38 * depth, 700);
+      ctx.fillText([...spot.name][0].toUpperCase(), x, centre + 2);
     }
-    if (spot.captain) captainBadge(ctx, font, x + 34, y - 52);
-    font(30, 700);
+    if (spot.captain) captainBadge(ctx, font, x + r * 0.85, centre - r * 0.75);
+    ctx.textAlign = "center";
+    font(30 * size, 700);
     const name = fit(ctx, spot.name || emptyLabel, space - 20);
     const nameWidth = ctx.measureText(name).width;
-    font(24);
+    font(23 * size);
     const label = fit(ctx, spot.label, space - 20);
     const boxWidth = Math.max(nameWidth, ctx.measureText(label).width) + 20;
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(x - boxWidth / 2, y + 20, boxWidth, 66);
+    ctx.beginPath();
+    ctx.roundRect(x - boxWidth / 2, y + 10, boxWidth, 64 * size, 8);
+    ctx.fillStyle = "rgba(3,7,18,0.72)";
+    ctx.fill();
     ctx.fillStyle = "#d1fae5";
-    ctx.fillText(label, x, y + 71);
+    ctx.fillText(label, x, y + 10 + 48 * size);
     ctx.fillStyle = "#ffffff";
-    font(30, 700);
-    ctx.fillText(name, x, y + 40);
+    font(30 * size, 700);
+    ctx.fillText(name, x, y + 10 + 20 * size);
     ctx.globalAlpha = 1;
   }
 
