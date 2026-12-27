@@ -160,7 +160,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               📍 {event.location}
               {event.locationUrl && (
                 <a href={event.locationUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-blue-400 ml-2 hover:underline">
+                  className="block w-fit mt-1 text-blue-400 underline hover:text-blue-300">
                   {t("locationLink")} →
                 </a>
               )}

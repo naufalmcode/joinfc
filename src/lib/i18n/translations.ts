@@ -51,7 +51,7 @@ export const translations = {
     slotsLeft: "Slot tersisa",
     registeredPlayers: "Pemain terdaftar",
     registeredGoalkeepers: "Kiper terdaftar",
-    locationLink: "Lihat Lokasi",
+    locationLink: "Klik di sini untuk buka lokasi di Maps",
     playersFull: "Pemain penuh",
     goalkeepersFull: "Kiper penuh",
 
@@ -524,7 +524,7 @@ export const translations = {
     slotsLeft: "Slots left",
     registeredPlayers: "Registered players",
     registeredGoalkeepers: "Registered goalkeepers",
-    locationLink: "View Location",
+    locationLink: "Click here to open the location in Maps",
     playersFull: "Players full",
     goalkeepersFull: "Goalkeepers full",
 

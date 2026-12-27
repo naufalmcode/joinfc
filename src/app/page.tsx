@@ -377,7 +377,7 @@ export default function HomePage() {
                               📍 {ev.location}
                               {ev.locationUrl && (
                                 <a href={ev.locationUrl} target="_blank" rel="noopener noreferrer"
-                                  className="text-blue-400 ml-2 hover:underline">
+                                  className="block w-fit mt-1 text-blue-400 underline hover:text-blue-300">
                                   {t("locationLink")} →
                                 </a>
                               )}
