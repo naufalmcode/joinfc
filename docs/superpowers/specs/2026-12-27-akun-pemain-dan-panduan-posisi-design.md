@@ -83,6 +83,12 @@ Saat membuat event, admin memilih **Futsal**, **Mini Soccer**, atau **Sepak Bola
 - Posisi Sepak Bola: Kiper, Bek Tengah, Bek Sayap, Gelandang Bertahan, Gelandang Tengah, Gelandang Serang, Sayap, Striker **(usulan)**.
 - Event lama tetap jalan. Posisinya dicocokkan dari nama (Bek, Tengah, Sayap, Striker, Kiper), dan jenisnya bisa diisi admin lewat Edit Event.
 
+**Kelompok yang minta satu tim** (diminta pemilik pada 2026-12-27; contohnya ada 4 tim dan sekelompok pemain minta satu tim):
+- Satu event bisa punya beberapa kelompok. Satu pemain hanya bisa ada di satu kelompok.
+- Bagi tim menempatkan satu kelompok utuh di tim yang sama, lalu membagi pemain lain ke tempat yang tersisa **(usulan)**.
+- Kalau kelompoknya melebihi isi satu tim, atau posisinya tidak muat, admin diberi tahu sebelum tim dibagi **(usulan)**.
+- Belum diputuskan: siapa yang membuat kelompoknya, admin atau pemain sendiri.
+
 **Khusus futsal (usulan):**
 - Pendaftar cukup memilih Pemain atau Kiper, tanpa prioritas posisi.
 - Admin mengisi jumlah orang per tim, minimal 5.

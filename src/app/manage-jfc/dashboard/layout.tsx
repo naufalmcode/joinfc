@@ -12,6 +12,7 @@ const navItems = [
   { href: "/manage-jfc/dashboard/highlights", labelKey: "navGallery" as const, icon: "📷" },
   { href: "/manage-jfc/dashboard/news", labelKey: "navNews" as const, icon: "📰" },
   { href: "/manage-jfc/dashboard/events", labelKey: "navEvents" as const, icon: "⚽" },
+  { href: "/manage-jfc/dashboard/players", labelKey: "navPlayers" as const, icon: "👥" },
   { href: "/manage-jfc/dashboard/jerseys", labelKey: "navJersey" as const, icon: "👕" },
   { href: "/manage-jfc/dashboard/votes", labelKey: "navVotes" as const, icon: "🗳️" },
 ];

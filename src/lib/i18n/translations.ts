@@ -417,6 +417,11 @@ export const translations = {
     nicknameSaved: "Nama panggilan sudah diganti",
     youAreWaiting: "Kamu masuk daftar tunggu",
     somethingWrong: "Ada kendala. Coba lagi sebentar.",
+    navPlayers: "Pemain",
+    age: "Usia",
+    searchPlayer: "Cari nama panggilan atau username",
+    noPlayers: "Tidak ada pemain.",
+    deletePlayerNote: "Akunnya dihapus permanen dan dia harus daftar ulang untuk masuk. Riwayat pendaftaran event-nya tetap tersimpan.",
   },
   en: {
     loading: "Loading...",
@@ -824,6 +829,11 @@ export const translations = {
     nicknameSaved: "Your nickname has been changed",
     youAreWaiting: "You are on the waiting list",
     somethingWrong: "Something went wrong. Please try again.",
+    navPlayers: "Players",
+    age: "Age",
+    searchPlayer: "Search nickname or username",
+    noPlayers: "No players.",
+    deletePlayerNote: "The account is permanently deleted and they must register again to log in. Their event registrations are kept.",
   },
 } as const;
 
