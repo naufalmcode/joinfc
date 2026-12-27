@@ -48,6 +48,11 @@ const EMPTY_FORM = {
   matchPositions: [] as MatchPosition[],
 };
 
+// An emptied number input is kept as NaN (not 0) so it can be cleared and retyped.
+function numberInputValue(n: number) {
+  return Number.isNaN(n) ? "" : n;
+}
+
 function newPositionId() {
   return "p" + Math.random().toString(36).slice(2, 9);
 }
@@ -80,12 +85,12 @@ export default function EventsPage() {
 
     const payload = {
       ...form,
-      maxPlayers: Number(form.maxPlayers),
-      maxGoalkeepers: Number(form.maxGoalkeepers),
-      teamCount: Number(form.teamCount),
+      maxPlayers: Number(form.maxPlayers) || 0,
+      maxGoalkeepers: Number(form.maxGoalkeepers) || 0,
+      teamCount: Number(form.teamCount) || 0,
       matchPositions: form.matchPositions
         .filter((p) => p.name.trim())
-        .map((p) => ({ ...p, name: p.name.trim(), perTeam: Number(p.perTeam) })),
+        .map((p) => ({ ...p, name: p.name.trim(), perTeam: Number(p.perTeam) || 0 })),
     };
 
     if (editing) {
@@ -251,12 +256,12 @@ export default function EventsPage() {
           {!form.matchMode && <>
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("maxPlayers")}</label>
-            <input type="number" min={1} value={form.maxPlayers} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: Number(e.target.value) }))}
+            <input type="number" min={1} value={numberInputValue(form.maxPlayers)} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: e.target.valueAsNumber }))}
               className={ic} required />
           </div>
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("maxGoalkeepers")}</label>
-            <input type="number" min={0} value={form.maxGoalkeepers} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: Number(e.target.value) }))}
+            <input type="number" min={0} value={numberInputValue(form.maxGoalkeepers)} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: e.target.valueAsNumber }))}
               className={ic} required />
           </div>
           </>}
@@ -285,8 +290,8 @@ export default function EventsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-300 text-sm mb-1">{t("teamCount")}</label>
-                  <input type="number" min={1} value={form.teamCount}
-                    onChange={(e) => setForm((f) => ({ ...f, teamCount: Number(e.target.value) }))}
+                  <input type="number" min={1} value={numberInputValue(form.teamCount)}
+                    onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
                     className={ic} required />
                 </div>
                 <div>
@@ -308,8 +313,8 @@ export default function EventsPage() {
                     <div key={p.id} className="flex gap-2 items-center">
                       <input value={p.name} onChange={(e) => updatePosition(i, { name: e.target.value })}
                         placeholder={t("positionName")} className={ic} required />
-                      <input type="number" min={1} value={p.perTeam} title={t("perTeam")}
-                        onChange={(e) => updatePosition(i, { perTeam: Number(e.target.value) })}
+                      <input type="number" min={1} value={numberInputValue(p.perTeam)} title={t("perTeam")}
+                        onChange={(e) => updatePosition(i, { perTeam: e.target.valueAsNumber })}
                         className={`${ic} !w-24`} required />
                       <button type="button"
                         onClick={() => setForm((f) => ({ ...f, matchPositions: f.matchPositions.filter((_, j) => j !== i) }))}
@@ -323,7 +328,7 @@ export default function EventsPage() {
                 <p className="text-gray-400 text-sm mt-2">
                   {t("totalSlotsLabel")}: <span className="text-white font-semibold">
                     {totalSlots(form.matchPositions, Number(form.teamCount) || 0)}
-                  </span> ({form.teamCount} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
+                  </span> ({Number(form.teamCount) || 0} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
                 </p>
               </div>
               <MatchGuide />
