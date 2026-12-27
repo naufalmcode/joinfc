@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 
 interface VoteOption {
   id: string;
@@ -91,11 +91,7 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageToggle />
-      </div>
-
-      <div className="max-w-3xl mx-auto px-4 py-8">
+      <div className="max-w-3xl mx-auto px-4 pt-20 pb-8">
         <Link href="/" className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-lg text-sm font-medium text-white transition hover:opacity-90" style={{ backgroundColor: primary }}>
           {t("backToHome")}
         </Link>

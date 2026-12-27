@@ -6,7 +6,7 @@ import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import Image from "next/image";
-import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import { formatBankAccount } from "@/lib/bank-account";
 import { formatEventTime, formatStoredWib, toWib } from "@/lib/event-time";
 
@@ -138,11 +138,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      {/* Language Toggle - Fixed */}
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageToggle />
-      </div>
-
       {/* Hero */}
       <header className="relative overflow-hidden" style={heroStyle}>
         {settings.heroType === "image" && settings.heroImageUrl && (

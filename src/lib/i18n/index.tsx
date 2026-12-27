@@ -50,6 +50,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** APIs answer with a translation key where they can, otherwise with plain text. */
+export function apiErrorText(t: (key: TranslationKey) => string, error: string | undefined, fallback: TranslationKey): string {
+  if (!error) return t(fallback);
+  return error in translations.id ? t(error as TranslationKey) : error;
+}
+
 export function useI18n() {
   return useContext(I18nContext);
 }

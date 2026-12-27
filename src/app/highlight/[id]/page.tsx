@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, use } from "react";
 import Link from "next/link";
-import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 
 interface HighlightDetail {
   id: string;
@@ -85,10 +85,6 @@ export default function HighlightPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageToggle />
-      </div>
-
       {/* Lightbox Modal */}
       {lightboxOpen && images.length > 0 && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center" onClick={() => setLightboxOpen(false)}>
@@ -110,7 +106,7 @@ export default function HighlightPage({ params }: { params: Promise<{ id: string
         </div>
       )}
 
-      <div className="max-w-3xl mx-auto px-4 py-8">
+      <div className="max-w-3xl mx-auto px-4 pt-20 pb-8">
         <Link href="/" className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-lg text-sm font-medium text-white transition hover:opacity-90" style={{ backgroundColor: primary }}>
           {t("backToHome")}
         </Link>

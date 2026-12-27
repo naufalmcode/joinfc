@@ -1,8 +1,8 @@
 // Rules for player accounts. Pure functions only, no "@/" imports, so the
 // tests can load this file directly.
 
-const MIN_BIRTH_YEAR = 1940;
-const MIN_AGE = 5;
+export const MIN_BIRTH_YEAR = 1940;
+export const MIN_AGE = 5;
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();

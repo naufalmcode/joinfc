@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use, useCallback } from "react";
 import Link from "next/link";
-import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import { formatStoredWib } from "@/lib/event-time";
 import { enUS, id as idLocale } from "date-fns/locale";
 
@@ -276,10 +276,6 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageToggle />
-      </div>
-
       {/* Lightbox Modal */}
       {lightboxOpen && images.length > 0 && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center" onClick={() => setLightboxOpen(false)}>
@@ -301,7 +297,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
         </div>
       )}
 
-      <div className="max-w-3xl mx-auto px-4 py-12">
+      <div className="max-w-3xl mx-auto px-4 pt-20 pb-12">
         <Link href="/" className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-lg text-sm font-medium text-white transition hover:opacity-90" style={{ backgroundColor: primary }}>{t("backToHome")}</Link>
 
         <div className="bg-gray-800 rounded-xl overflow-hidden">

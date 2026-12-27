@@ -5,7 +5,7 @@ import { formatEventTime } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
-import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
@@ -13,9 +13,9 @@ import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/
 interface EventReg {
   id: string;
   name: string;
-  phone: string;
   position: string;
   status: string;
+  isMe: boolean;
 }
 
 interface EventDetail {
@@ -44,12 +44,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [settings, setSettings] = useState<{ primaryColor: string; accentColor: string } | null>(null);
-  const [form, setForm] = useState({ name: "", phone: "", position: "player" });
+  const [form, setForm] = useState({ phone: "", position: "player" });
   const [prefs, setPrefs] = useState<string[]>([]);
   // Match mode: goalkeeper or player is chosen first, before any ranking
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ status: string; message: string } | null>(null);
+  const [nickname, setNickname] = useState("");
   const [error, setError] = useState("");
 
   function loadEvent() {
@@ -60,6 +60,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   useEffect(() => {
     loadEvent();
+    fetch("/api/players/me").then((r) => r.json()).then((d) => {
+      if (d.data) setNickname(d.data.nickname);
+    });
     fetch("/api/settings").then((r) => r.json()).then((d) => {
       if (d.data) setSettings({ primaryColor: d.data.primaryColor, accentColor: d.data.accentColor });
     });
@@ -72,7 +75,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     e.preventDefault();
     setLoading(true);
     setError("");
-    setResult(null);
 
     const res = await fetch(`/api/events/${id}/register`, {
       method: "POST",
@@ -82,16 +84,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     const data = await res.json();
 
     if (data.success) {
-      setResult({
-        status: "registered",
-        message: t("registeredSuccess"),
-      });
-      setForm({ name: "", phone: "", position: "player" });
-      setPrefs([]);
-      setRole(null);
-      loadEvent();
+      await loadEvent(); // the form gives way to the registration status
     } else {
-      setError(data.error || t("registrationFailed"));
+      setError(apiErrorText(t, data.error, "registrationFailed"));
+      if (res.status === 409) await loadEvent(); // already registered, perhaps on another phone
     }
     setLoading(false);
   }
@@ -122,6 +118,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     choiceMode === "single" ? prefs.length === 1 :
     choiceMode === "rankAll" ? prefs.length === outfield.length :
     prefs.length >= 1;
+  const mine = event.registrations.find((r) => r.isMe);
   const activeRegs = event.registrations.filter((r) => r.status === "confirmed" || r.status === "registered");
   const waitingRegs = event.registrations.filter((r) => r.status === "waiting");
 
@@ -140,11 +137,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageToggle />
-      </div>
-
-      <div className="max-w-3xl mx-auto px-4 py-12">
+      <div className="max-w-3xl mx-auto px-4 pt-20 pb-12">
         <Link href="/" className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-lg text-sm font-medium text-white transition hover:opacity-90" style={{ backgroundColor: primary }}>{t("backToHome")}</Link>
 
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
@@ -220,26 +213,17 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         </div>
 
         {/* Registration Form */}
-        {event.status === "open" ? (
+        {mine ? (
+          <div className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
+            {mine.status === "waiting" ? `⏳ ${t("youAreWaiting")}` : `✓ ${t("registeredSuccess")}`}
+            <p className="text-sm font-normal text-gray-300 mt-1">{mine.name}</p>
+          </div>
+        ) : event.status === "open" ? (
           <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
             <h2 className="text-xl font-bold mb-4">{t("registerPlay")}</h2>
-            {result && (
-              <div className="p-4 rounded-lg mb-4 bg-green-900/50 text-green-300">
-                {result.message}
-              </div>
-            )}
             {error && <div className="p-4 rounded-lg mb-4 bg-red-900/50 text-red-300">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("fullName")} <span className="text-red-400">*</span></label>
-                <input
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder={t("enterName")}
-                  className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
-                  required
-                />
-              </div>
+              <p className="text-gray-300">{t("registerAs")} <Link href="/profil" className="font-semibold text-white underline">{nickname}</Link></p>
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("phone")}</label>
                 <input
