@@ -4,6 +4,7 @@ import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrat
 import { jakartaNow } from "@/lib/db/prisma";
 import {
   CHOICE_MODES,
+  goalkeeperPosition,
   parseMatchPositions,
   parsePrefs,
   splitTeams,
@@ -116,7 +117,8 @@ export class EventService implements IEventService {
 
     if (event.matchMode) {
       const prefs = data.positionPrefs ?? [];
-      const error = validatePrefs(prefs, parseMatchPositions(event.matchPositions), event.choiceMode as ChoiceMode);
+      const positions = parseMatchPositions(event.matchPositions);
+      const error = validatePrefs(prefs, positions, event.choiceMode as ChoiceMode);
       if (error) throw new Error(error);
 
       const active = event.registrations.filter((r) => r.status === "registered" || r.status === "confirmed").length;
@@ -125,7 +127,7 @@ export class EventService implements IEventService {
         eventId,
         name: data.name,
         phone: data.phone,
-        position: "player",
+        position: prefs[0] === goalkeeperPosition(positions)?.id ? "goalkeeper" : "player",
         status,
         paymentStatus: "unpaid",
         paidAt: null,

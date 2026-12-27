@@ -5,6 +5,18 @@ export interface MatchPosition {
   id: string;
   name: string;
   perTeam: number;
+  /** Set by the admin; when missing, the goalkeeper is recognised by name. */
+  isGoalkeeper?: boolean;
+}
+
+const GOALKEEPER_NAME = /kiper|keeper|penjaga gawang|\bgk\b/i;
+
+/** The position goalkeepers register for, or undefined when the event has none. */
+export function goalkeeperPosition(positions: MatchPosition[]): MatchPosition | undefined {
+  return (
+    positions.find((p) => p.isGoalkeeper) ??
+    positions.find((p) => p.isGoalkeeper === undefined && GOALKEEPER_NAME.test(p.name))
+  );
 }
 
 export type ChoiceMode = "single" | "rankSome" | "rankAll";
@@ -17,7 +29,12 @@ export function parseMatchPositions(raw: string | null | undefined): MatchPositi
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
-      .map((p) => ({ id: p.id, name: p.name, perTeam: Math.max(0, Math.floor(Number(p.perTeam) || 0)) }));
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        perTeam: Math.max(0, Math.floor(Number(p.perTeam) || 0)),
+        ...(typeof p.isGoalkeeper === "boolean" ? { isGoalkeeper: p.isGoalkeeper } : {}),
+      }));
   } catch {
     return [];
   }
@@ -38,6 +55,8 @@ export function totalSlots(positions: MatchPosition[], teamCount: number): numbe
 
 /**
  * Checks a player's ranked positions against the admin's choice mode.
+ * Goalkeepers choose only the goalkeeper position; everyone else ranks the
+ * remaining positions.
  * Returns an error message, or null when valid.
  */
 export function validatePrefs(prefs: string[], positions: MatchPosition[], mode: ChoiceMode): string | null {
@@ -45,8 +64,13 @@ export function validatePrefs(prefs: string[], positions: MatchPosition[], mode:
   if (prefs.some((id) => !ids.has(id))) return "Unknown position";
   if (new Set(prefs).size !== prefs.length) return "Duplicate position";
   if (prefs.length === 0) return "Choose at least one position";
+  const goalkeeper = goalkeeperPosition(positions);
+  if (goalkeeper && prefs.includes(goalkeeper.id)) {
+    return prefs.length === 1 ? null : "Goalkeeper cannot be combined with other positions";
+  }
+  const outfieldCount = positions.length - (goalkeeper ? 1 : 0);
   if (mode === "single" && prefs.length !== 1) return "Choose exactly one position";
-  if (mode === "rankAll" && prefs.length !== positions.length) return "Rank all positions";
+  if (mode === "rankAll" && prefs.length !== outfieldCount) return "Rank all positions";
   return null;
 }
 
@@ -83,8 +107,9 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  *    equals deferred acceptance, and is computed as: in priority order, each
  *    player takes their highest-ranked position that still has a slot.
  * 2. Every slot must be filled: players left without any of their choices take
- *    the remaining open slots, still in priority order. Anyone beyond the total
- *    capacity goes to the bench.
+ *    the remaining open slots, still in priority order. The goalkeeper position
+ *    is only used once no other slot is open. Anyone beyond the total capacity
+ *    goes to the bench.
  * 3. Teams: for each position, players are shuffled and dealt to the teams that
  *    still need that position, preferring the team with the fewest members.
  */
@@ -111,14 +136,17 @@ export function splitTeams(
     }
   }
 
-  // Step 2: fill the remaining open slots, most open slots first
+  // Step 2: fill the remaining open slots, most open slots first, goalkeeper last
+  const goalkeeperId = goalkeeperPosition(positions)?.id;
   const bench: string[] = [];
   for (const playerId of unplaced) {
     let best: string | null = null;
     for (const p of positions) {
+      if (p.id === goalkeeperId) continue;
       const left = capacity.get(p.id) ?? 0;
       if (left > 0 && (best === null || left > capacity.get(best)!)) best = p.id;
     }
+    if (best === null && goalkeeperId && capacity.get(goalkeeperId)! > 0) best = goalkeeperId;
     if (best) {
       capacity.set(best, capacity.get(best)! - 1);
       byPosition.get(best)!.push(playerId);

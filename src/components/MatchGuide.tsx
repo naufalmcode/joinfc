@@ -11,13 +11,13 @@ const DEMO_POSITIONS: MatchPosition[] = [
   { id: "fw", name: "Penyerang / FW", perTeam: 1 },
 ];
 const DEMO_PLAYERS: { id: string; prefs: string[]; paid: boolean }[] = [
-  { id: "Andi", prefs: ["fw", "df", "gk"], paid: true },
-  { id: "Budi", prefs: ["fw", "gk", "df"], paid: true },
-  { id: "Caca", prefs: ["fw", "df", "gk"], paid: true },
-  { id: "Dodi", prefs: ["df", "fw", "gk"], paid: true },
-  { id: "Eko", prefs: ["df", "gk", "fw"], paid: true },
-  { id: "Fajar", prefs: ["fw", "df", "gk"], paid: true },
-  { id: "Gilang", prefs: ["gk", "df", "fw"], paid: false },
+  { id: "Andi", prefs: ["fw", "df"], paid: true },
+  { id: "Budi", prefs: ["fw", "df"], paid: true },
+  { id: "Caca", prefs: ["fw", "df"], paid: true },
+  { id: "Dodi", prefs: ["df", "fw"], paid: true },
+  { id: "Eko", prefs: ["df", "fw"], paid: true },
+  { id: "Fajar", prefs: ["gk"], paid: true },
+  { id: "Gilang", prefs: ["df", "fw"], paid: false },
 ];
 
 // Small seeded RNG so the first render is the same on server and client

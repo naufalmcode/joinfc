@@ -7,7 +7,7 @@ import { useAdminTheme } from "@/lib/admin-theme";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
-import { parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
   id: string;
@@ -181,6 +181,14 @@ export default function EventsPage() {
     }));
   }
 
+  // Only one position can be the goalkeeper
+  function toggleGoalkeeper(index: number, checked: boolean) {
+    setForm((f) => ({
+      ...f,
+      matchPositions: f.matchPositions.map((p, i) => ({ ...p, isGoalkeeper: checked && i === index })),
+    }));
+  }
+
   async function deleteReg(regId: string) {
     await fetch(`/api/events/registrations/${regId}`, { method: "DELETE" });
     setDeleteRegId(null);
@@ -316,6 +324,11 @@ export default function EventsPage() {
                       <input type="number" min={1} value={numberInputValue(p.perTeam)} title={t("perTeam")}
                         onChange={(e) => updatePosition(i, { perTeam: e.target.valueAsNumber })}
                         className={`${ic} !w-24`} required />
+                      <label className="flex items-center gap-1 text-sm text-gray-300 whitespace-nowrap cursor-pointer">
+                        <input type="checkbox" checked={goalkeeperPosition(form.matchPositions)?.id === p.id}
+                          onChange={(e) => toggleGoalkeeper(i, e.target.checked)} />
+                        🧤 {t("goalkeeper")}
+                      </label>
                       <button type="button"
                         onClick={() => setForm((f) => ({ ...f, matchPositions: f.matchPositions.filter((_, j) => j !== i) }))}
                         className="px-3 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm">✕</button>
@@ -325,6 +338,7 @@ export default function EventsPage() {
                 <button type="button"
                   onClick={() => setForm((f) => ({ ...f, matchPositions: [...f.matchPositions, { id: newPositionId(), name: "", perTeam: 1 }] }))}
                   className="mt-2 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm">{t("addPosition")}</button>
+                <p className="text-gray-400 text-xs mt-2">{t("goalkeeperFlagHint")}</p>
                 <p className="text-gray-400 text-sm mt-2">
                   {t("totalSlotsLabel")}: <span className="text-white font-semibold">
                     {totalSlots(form.matchPositions, Number(form.teamCount) || 0)}

@@ -7,7 +7,7 @@ import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
-import { parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
+import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
   id: string;
@@ -44,6 +44,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [settings, setSettings] = useState<{ primaryColor: string; accentColor: string } | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", position: "player" });
   const [prefs, setPrefs] = useState<string[]>([]);
+  // Match mode: goalkeeper or player is chosen first, before any ranking
+  const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ status: string; message: string } | null>(null);
   const [error, setError] = useState("");
@@ -84,6 +86,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       });
       setForm({ name: "", phone: "", position: "player" });
       setPrefs([]);
+      setRole(null);
       loadEvent();
     } else {
       setError(data.error || t("registrationFailed"));
@@ -108,12 +111,23 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   const positions = parseMatchPositions(event.matchPositions);
   const choiceMode = (event.choiceMode as ChoiceMode) || "rankAll";
+  const goalkeeper = goalkeeperPosition(positions);
+  const outfield = positions.filter((p) => p.id !== goalkeeper?.id);
+  // Events without a goalkeeper position skip the role step
+  const showRanking = !goalkeeper || role === "player";
   const prefsComplete =
+    role === "goalkeeper" ? prefs.length === 1 :
     choiceMode === "single" ? prefs.length === 1 :
-    choiceMode === "rankAll" ? prefs.length === positions.length :
+    choiceMode === "rankAll" ? prefs.length === outfield.length :
     prefs.length >= 1;
   const activeRegs = event.registrations.filter((r) => r.status === "confirmed" || r.status === "registered");
   const waitingRegs = event.registrations.filter((r) => r.status === "waiting");
+
+  function chooseRole(next: "player" | "goalkeeper") {
+    if (next === role) return;
+    setRole(next);
+    setPrefs(next === "goalkeeper" && goalkeeper ? [goalkeeper.id] : []);
+  }
 
   function togglePref(posId: string) {
     setPrefs((cur) => {
@@ -243,13 +257,36 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 />
               </div>
               {event.matchMode ? (
+              <>
+              {goalkeeper && (
+              <div>
+                <label className="block text-gray-300 text-sm mb-1">{t("registerAs")} <span className="text-red-400">*</span></label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button type="button" onClick={() => chooseRole("player")} aria-pressed={role === "player"}
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                      role === "player" ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
+                    }`}>
+                    <span className="text-lg">⚽</span>
+                    <span className="text-white font-medium">{t("player")}</span>
+                  </button>
+                  <button type="button" onClick={() => chooseRole("goalkeeper")} aria-pressed={role === "goalkeeper"}
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                      role === "goalkeeper" ? "border-blue-500 bg-blue-900/30" : "border-gray-600 bg-gray-700"
+                    }`}>
+                    <span className="text-lg">🧤</span>
+                    <span className="text-white font-medium">{t("goalkeeper")}</span>
+                  </button>
+                </div>
+              </div>
+              )}
+              {showRanking && (
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("positionPriority")} <span className="text-red-400">*</span></label>
                 <p className="text-xs text-gray-400 mb-2">
                   {choiceMode === "single" ? t("prefsHintSingle") : choiceMode === "rankAll" ? t("prefsHintRankAll") : t("prefsHintRankSome")}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {positions.map((p) => {
+                  {outfield.map((p) => {
                     const rank = prefs.indexOf(p.id);
                     const selected = rank >= 0;
                     return (
@@ -271,6 +308,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   </button>
                 )}
               </div>
+              )}
+              </>
               ) : (
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("position")} <span className="text-red-400">*</span></label>
