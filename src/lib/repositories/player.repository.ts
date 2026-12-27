@@ -7,6 +7,10 @@ export class PlayerRepository implements IPlayerRepository {
     return prisma.player.findMany({ orderBy: { createdAt: "desc" } });
   }
 
+  async findById(id: string): Promise<Player | null> {
+    return prisma.player.findUnique({ where: { id } });
+  }
+
   async findByUsername(username: string): Promise<Player | null> {
     return prisma.player.findUnique({ where: { username } });
   }

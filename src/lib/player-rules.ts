@@ -23,7 +23,10 @@ export function nicknameKey(raw: string): string {
 }
 
 export function isValidNickname(raw: string): boolean {
-  const length = [...cleanNickname(raw)].length;
+  const name = cleanNickname(raw);
+  // Invisible characters would allow blank names and copies of someone else's
+  if (/[\p{Cc}\p{Cf}\p{Cs}]/u.test(name)) return false;
+  const length = [...name].length;
   return length >= 2 && length <= 20;
 }
 

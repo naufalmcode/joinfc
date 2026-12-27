@@ -124,6 +124,7 @@ export interface IVoteResponseRepository {
 // ─── Players ─────────────────────────────────────────────────────
 export interface IPlayerRepository {
   findAll(): Promise<Player[]>;
+  findById(id: string): Promise<Player | null>;
   findByUsername(username: string): Promise<Player | null>;
   findByNicknameKey(nicknameKey: string): Promise<Player | null>;
   create(data: Omit<Player, "id" | "createdAt" | "updatedAt">): Promise<Player>;

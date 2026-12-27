@@ -33,6 +33,7 @@ export function visitor(cookies: Record<string, string> = {}) {
   }
   return {
     jar,
+    send,
     get: (path: string) => send("GET", path),
     post: (path: string, body: unknown = {}) => send("POST", path, body),
     patch: (path: string, body: unknown) => send("PATCH", path, body),

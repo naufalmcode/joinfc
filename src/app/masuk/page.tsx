@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { enUS, id as idLocale } from "date-fns/locale";
 import NameField from "@/components/NameField";
 import { apiErrorText, LanguageToggle, useI18n } from "@/lib/i18n";
-import { MIN_AGE, MIN_BIRTH_YEAR, safeNextPath } from "@/lib/player-rules";
+import { MIN_AGE, MIN_BIRTH_YEAR, nicknameKey, normalizeUsername, safeNextPath } from "@/lib/player-rules";
 
 function openNextPage() {
   window.location.replace(safeNextPath(new URLSearchParams(window.location.search).get("next")));
@@ -35,6 +35,7 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (view === "register" && nicknameKey(nickname) === normalizeUsername(username)) return setError("nicknameIsUsername");
     setLoading(true);
     setError("");
     const [path, body] = view === "login"
@@ -74,7 +75,10 @@ export default function LoginPage() {
             </label>
           ) : (
             <>
-              <NameField kind="username" value={username} onChange={setUsername} />
+              <div>
+                <NameField kind="username" value={username} onChange={setUsername} />
+                <p className="text-xs text-gray-400 mt-1">{t("usernameHint")}</p>
+              </div>
               <NameField kind="nickname" value={nickname} onChange={setNickname} />
               <fieldset>
                 <legend className="text-gray-300 text-sm mb-1">{t("birth")}</legend>

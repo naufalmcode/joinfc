@@ -35,3 +35,8 @@ test("next path stays inside the site", () => {
   for (const bad of [null, "", "event", "//evil.com", "/\\evil.com", "https://evil.com", "/\t/evil.com", "/masuk?next=/"])
     assert.equal(r.safeNextPath(bad), "/", String(bad));
 });
+
+test("nickname without invisible characters", () => {
+  for (const name of ["\u200b\u200b", "Bu\u200bdi", "\u202eBudi", "Bu\u0000di"]) assert.equal(r.isValidNickname(name), false, JSON.stringify(name));
+  assert.equal(r.isValidNickname("Budi ⚽"), true);
+});

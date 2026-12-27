@@ -16,9 +16,11 @@ import type {
 } from "@prisma/client";
 import type { EventWithRegistrations, EventSummary, JerseyLaunchWithRegistrations, JerseyLaunchSummary, VoteWithOptions } from "./repository.interfaces";
 
+export type PublicSiteSettings = Omit<SiteSettings, "adminPassword">;
+
 export interface ISiteSettingsService {
-  getSettings(): Promise<SiteSettings>;
-  updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings>;
+  getSettings(): Promise<PublicSiteSettings>;
+  updateSettings(data: Partial<SiteSettings>): Promise<PublicSiteSettings>;
 }
 
 export interface IHighlightService {

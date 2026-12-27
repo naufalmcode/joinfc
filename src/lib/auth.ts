@@ -38,6 +38,13 @@ export async function createAdminSession(): Promise<string> {
   return token;
 }
 
+/** Signs out every admin except the one making this request. */
+export async function destroyOtherAdminSessions(): Promise<void> {
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value ?? "";
+  sessionCache.clear();
+  await prisma.adminSession.deleteMany({ where: { token: { not: token } } });
+}
+
 export async function validateAdminSession(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE)?.value;

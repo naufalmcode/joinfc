@@ -76,18 +76,22 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     setLoading(true);
     setError("");
 
-    const res = await fetch(`/api/events/${id}/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, positionPrefs: prefs }),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch(`/api/events/${id}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, positionPrefs: prefs }),
+      });
+      const data = await res.json();
 
-    if (data.success) {
-      await loadEvent(); // the form gives way to the registration status
-    } else {
-      setError(apiErrorText(t, data.error, "registrationFailed"));
-      if (res.status === 409) await loadEvent(); // already registered, perhaps on another phone
+      if (data.success) {
+        await loadEvent(); // the form gives way to the registration status
+      } else {
+        setError(apiErrorText(t, data.error, "registrationFailed"));
+        if (res.status === 409) await loadEvent(); // already registered, perhaps on another phone
+      }
+    } catch {
+      setError(t("somethingWrong")); // no signal: trying again is safe, an account registers only once
     }
     setLoading(false);
   }

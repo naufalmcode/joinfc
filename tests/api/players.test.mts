@@ -101,3 +101,18 @@ test("deleting a player keeps the registration", async () => {
   assert.deepEqual([kept.name, kept.playerId], ["Hapus", null]);
   assert.equal((await a.del(`/api/players/${v.id}`)).status, 404);
 });
+
+test("the nickname cannot give the username away", async () => {
+  const same = await visitor().post("/api/players", body("rahasia", " Rahasia "));
+  assert.deepEqual([same.status, same.error], [400, "nicknameIsUsername"]);
+  const v = await player("rahasia", "Terbuka");
+  const mine = await v.patch("/api/players/me", { nickname: "RAHASIA" });
+  assert.deepEqual([mine.status, mine.error], [400, "nicknameIsUsername"]);
+  const byAdmin = await (await admin()).patch(`/api/players/${v.id}`, { nickname: "rahasia" });
+  assert.deepEqual([byAdmin.status, byAdmin.error], [400, "nicknameIsUsername"]);
+});
+
+test("strange input is not a server error", async () => {
+  assert.equal((await visitor().post("/api/players/session", { username: "a\u0000b" })).status, 404);
+  assert.deepEqual((await visitor().get("/api/players/availability?username=a%00b&nickname=a%00b")).data, { username: false, nickname: false });
+});

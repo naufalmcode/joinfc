@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { validateAdminSession } from "@/lib/auth";
+import { destroyOtherAdminSessions, validateAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
@@ -31,6 +31,9 @@ export async function PUT(request: NextRequest) {
     where: { id: "default" },
     data: { adminPassword: newPassword },
   });
+
+  // Whoever used the old password must not stay signed in
+  await destroyOtherAdminSessions();
 
   return successResponse({ message: "Password updated" });
 }
