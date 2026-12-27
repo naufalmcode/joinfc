@@ -8,6 +8,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { EMPTY_BANK_ACCOUNT, formatBankAccount, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 
 interface EventReg {
   id: string;
@@ -43,7 +44,7 @@ interface EventItem {
 
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", eventDate: "",
-  bankAccount: "", maxPlayers: 22, maxGoalkeepers: 3,
+  bank: EMPTY_BANK_ACCOUNT, maxPlayers: 22, maxGoalkeepers: 3,
   matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
 };
@@ -69,12 +70,11 @@ export default function EventsPage() {
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteRegId, setDeleteRegId] = useState<string | null>(null);
-  const [deleteRegEventId, setDeleteRegEventId] = useState<string | null>(null);
 
-  async function loadData() {
-    const res = await fetch("/api/events");
-    const data = await res.json();
-    if (data.data) setEvents(data.data);
+  function loadData() {
+    return fetch("/api/events").then((r) => r.json()).then((data) => {
+      if (data.data) setEvents(data.data);
+    });
   }
 
   useEffect(() => { loadData(); }, []);
@@ -83,8 +83,10 @@ export default function EventsPage() {
     e.preventDefault();
     setLoading(true);
 
+    const { bank, ...rest } = form;
     const payload = {
-      ...form,
+      ...rest,
+      bankAccount: serializeBankAccount(bank),
       maxPlayers: Number(form.maxPlayers) || 0,
       maxGoalkeepers: Number(form.maxGoalkeepers) || 0,
       teamCount: Number(form.teamCount) || 0,
@@ -174,6 +176,10 @@ export default function EventsPage() {
     loadData();
   }
 
+  function updateBank(patch: Partial<BankAccount>) {
+    setForm((f) => ({ ...f, bank: { ...f.bank, ...patch } }));
+  }
+
   function updatePosition(index: number, patch: Partial<MatchPosition>) {
     setForm((f) => ({
       ...f,
@@ -192,7 +198,6 @@ export default function EventsPage() {
   async function deleteReg(regId: string) {
     await fetch(`/api/events/registrations/${regId}`, { method: "DELETE" });
     setDeleteRegId(null);
-    setDeleteRegEventId(null);
     loadData();
   }
 
@@ -204,7 +209,8 @@ export default function EventsPage() {
       location: ev.location,
       locationUrl: ev.locationUrl || "",
       eventDate: new Date(ev.eventDate).toISOString().slice(0, 16),
-      bankAccount: ev.bankAccount,
+      // Unreadable old text goes to the bank name so the admin can sort it out
+      bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
       maxPlayers: ev.maxPlayers,
       maxGoalkeepers: ev.maxGoalkeepers,
       matchMode: ev.matchMode,
@@ -255,13 +261,25 @@ export default function EventsPage() {
           <input value={form.locationUrl} onChange={(e) => setForm((f) => ({ ...f, locationUrl: e.target.value }))}
             placeholder={t("locationLinkPlaceholder")} className={ic} />
         </div>
-        <div className={`grid grid-cols-1 gap-4 ${form.matchMode ? "" : "sm:grid-cols-3"}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-gray-300 text-sm mb-1">{t("bankName")}</label>
+            <input value={form.bank.bankName} onChange={(e) => updateBank({ bankName: e.target.value })}
+              placeholder="BCA" className={ic} required />
+          </div>
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("bankAccount")}</label>
-            <input value={form.bankAccount} onChange={(e) => setForm((f) => ({ ...f, bankAccount: e.target.value }))}
-              placeholder="BCA 123456789 a/n John" className={ic} required />
+            <input value={form.bank.accountNumber} onChange={(e) => updateBank({ accountNumber: e.target.value.replace(/\D/g, "") })}
+              placeholder="123456789" inputMode="numeric" className={ic} required />
           </div>
-          {!form.matchMode && <>
+          <div>
+            <label className="block text-gray-300 text-sm mb-1">{t("accountName")}</label>
+            <input value={form.bank.accountName} onChange={(e) => updateBank({ accountName: e.target.value })}
+              placeholder="John" className={ic} required />
+          </div>
+        </div>
+        {!form.matchMode && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-gray-300 text-sm mb-1">{t("maxPlayers")}</label>
             <input type="number" min={1} value={numberInputValue(form.maxPlayers)} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: e.target.valueAsNumber }))}
@@ -272,8 +290,8 @@ export default function EventsPage() {
             <input type="number" min={0} value={numberInputValue(form.maxGoalkeepers)} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: e.target.valueAsNumber }))}
               className={ic} required />
           </div>
-          </>}
         </div>
+        )}
 
         {/* Match mode */}
         <div className="border border-gray-700 rounded-lg p-4 space-y-4">
@@ -387,7 +405,7 @@ export default function EventsPage() {
                       <a href={ev.locationUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
                     )}
                   </p>
-                  <p className="text-gray-400 text-sm">💳 {ev.bankAccount}</p>
+                  <p className="text-gray-400 text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <p className="text-gray-300 text-sm mt-2">
                     {ev.matchMode ? (
                       <>
@@ -425,7 +443,7 @@ export default function EventsPage() {
                   splitMsg={splitMsg?.eventId === ev.id ? splitMsg : null}
                   onSplit={() => handleSplitTeams(ev.id)}
                   onPayment={updateRegPayment}
-                  onDelete={(regId) => { setDeleteRegId(regId); setDeleteRegEventId(ev.id); }}
+                  onDelete={(regId) => setDeleteRegId(regId)}
                 />
               )}
 
@@ -473,7 +491,7 @@ export default function EventsPage() {
                                   className="px-2 py-0.5 bg-purple-700 hover:bg-purple-600 text-white rounded text-xs transition">
                                   → {r.position === "player" ? t("goalkeeper") : t("player")}
                                 </button>
-                                <button onClick={() => { setDeleteRegId(r.id); setDeleteRegEventId(ev.id); }}
+                                <button onClick={() => setDeleteRegId(r.id)}
                                   className="px-2 py-0.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs transition">{t("delete")}</button>
                               </div>
                             </td>
@@ -508,7 +526,7 @@ export default function EventsPage() {
         confirmText={t("delete")}
         cancelText={t("cancel")}
         onConfirm={() => deleteRegId && deleteReg(deleteRegId)}
-        onCancel={() => { setDeleteRegId(null); setDeleteRegEventId(null); }}
+        onCancel={() => setDeleteRegId(null)}
       />
     </div>
   );

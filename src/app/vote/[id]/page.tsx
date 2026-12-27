@@ -29,14 +29,17 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
   const [notFound, setNotFound] = useState(false);
   const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
 
-  async function loadVote() {
-    const res = await fetch(`/api/votes/${id}`);
-    const data = await res.json();
-    if (data.data) {
-      setVote(data.data);
-    } else {
-      setNotFound(true);
-    }
+  function loadVote() {
+    return fetch(`/api/votes/${id}`).then((r) => r.json()).then((data) => {
+      if (data.data) {
+        setVote(data.data);
+        // Check localStorage for previous vote
+        const stored = localStorage.getItem(`vote_${id}`);
+        if (stored) setVotedOptionId(stored);
+      } else {
+        setNotFound(true);
+      }
+    });
   }
 
   useEffect(() => {
@@ -44,9 +47,6 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
     fetch("/api/settings").then((r) => r.json()).then((d) => {
       if (d.data) setSettings({ primaryColor: d.data.primaryColor, accentColor: d.data.accentColor });
     });
-    // Check localStorage for previous vote
-    const stored = localStorage.getItem(`vote_${id}`);
-    if (stored) setVotedOptionId(stored);
   }, [id]);
 
   const primary = settings?.primaryColor || "#16a34a";

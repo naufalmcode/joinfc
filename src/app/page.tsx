@@ -7,6 +7,7 @@ import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import Image from "next/image";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { formatBankAccount } from "@/lib/bank-account";
 
 interface SiteSettings {
   siteName: string;
@@ -397,7 +398,7 @@ export default function HomePage() {
                                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-800 text-yellow-300">{t("goalkeepersFull")}</span>
                               )}
                             </div>
-                            <p className="text-gray-400 text-sm mt-1">💳 {ev.bankAccount}</p>
+                            <p className="text-gray-400 text-sm mt-1">💳 {formatBankAccount(ev.bankAccount)}</p>
                           </div>
                           <Link href={`/event/${ev.id}`}
                             className="px-5 py-2.5 rounded-lg font-semibold text-white text-center text-sm transition hover:opacity-90"

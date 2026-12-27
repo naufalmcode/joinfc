@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, ReactNode } from "react";
 import { translations, Locale, TranslationKey } from "./translations";
 
 interface I18nContextType {
@@ -15,19 +15,28 @@ const I18nContext = createContext<I18nContextType>({
   t: (key) => translations.id[key],
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("id");
+const LANG_KEY = "jfc_lang";
+const LANG_EVENT = "jfc_lang_change";
 
-  useEffect(() => {
-    const saved = localStorage.getItem("jfc_lang") as Locale | null;
-    if (saved && (saved === "id" || saved === "en")) {
-      setLocaleState(saved);
-    }
-  }, []);
+function subscribeLocale(onChange: () => void) {
+  window.addEventListener(LANG_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(LANG_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getLocale(): Locale {
+  return localStorage.getItem(LANG_KEY) === "en" ? "en" : "id";
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const locale = useSyncExternalStore<Locale>(subscribeLocale, getLocale, () => "id");
 
   function setLocale(l: Locale) {
-    setLocaleState(l);
-    localStorage.setItem("jfc_lang", l);
+    localStorage.setItem(LANG_KEY, l);
+    window.dispatchEvent(new Event(LANG_EVENT));
   }
 
   function t(key: TranslationKey): string {

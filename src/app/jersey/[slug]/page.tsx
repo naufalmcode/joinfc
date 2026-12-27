@@ -116,19 +116,19 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [regSort, setRegSort] = useState<RegSort>(null);
 
-  async function loadJersey() {
-    const res = await fetch(`/api/jerseys/slug/${slug}`);
-    const data = await res.json();
-    if (data.data) {
-      setJersey(data.data);
-      const map: Record<number, string> = {};
-      data.data.registrations
-        .filter((r: JerseyReg) => r.paymentStatus !== "cancel" && r.paymentStatus !== "dropped")
-        .forEach((r: JerseyReg) => { map[r.number] = r.name; });
-      setTakenMap(map);
-    } else {
-      setNotFound(true);
-    }
+  function loadJersey() {
+    return fetch(`/api/jerseys/slug/${slug}`).then((r) => r.json()).then((data) => {
+      if (data.data) {
+        setJersey(data.data);
+        const map: Record<number, string> = {};
+        data.data.registrations
+          .filter((r: JerseyReg) => r.paymentStatus !== "cancel" && r.paymentStatus !== "dropped")
+          .forEach((r: JerseyReg) => { map[r.number] = r.name; });
+        setTakenMap(map);
+      } else {
+        setNotFound(true);
+      }
+    });
   }
 
   useEffect(() => {

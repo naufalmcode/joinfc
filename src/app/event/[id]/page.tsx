@@ -7,6 +7,7 @@ import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import BankAccountInfo from "@/components/BankAccountInfo";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
@@ -50,10 +51,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [result, setResult] = useState<{ status: string; message: string } | null>(null);
   const [error, setError] = useState("");
 
-  async function loadEvent() {
-    const res = await fetch(`/api/events/${id}`);
-    const data = await res.json();
-    if (data.data) setEvent(data.data);
+  function loadEvent() {
+    return fetch(`/api/events/${id}`).then((r) => r.json()).then((data) => {
+      if (data.data) setEvent(data.data);
+    });
   }
 
   useEffect(() => {
@@ -163,7 +164,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {event.description && <p className="text-gray-500">{event.description}</p>}
             <div className="p-3 bg-gray-700 rounded-lg mt-4">
               <p className="text-sm text-gray-400">{t("transferTo")}</p>
-              <p className="text-white font-medium">{event.bankAccount}</p>
+              <BankAccountInfo value={event.bankAccount} />
             </div>
           </div>
 

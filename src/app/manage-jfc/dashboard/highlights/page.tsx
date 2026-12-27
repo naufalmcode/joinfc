@@ -93,10 +93,10 @@ export default function HighlightsPage() {
   const [previewSlide, setPreviewSlide] = useState(0);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
-  async function loadData() {
-    const res = await fetch("/api/highlights");
-    const data = await res.json();
-    if (data.data) setHighlights(data.data);
+  function loadData() {
+    return fetch("/api/highlights").then((r) => r.json()).then((data) => {
+      if (data.data) setHighlights(data.data);
+    });
   }
 
   useEffect(() => { loadData(); }, []);

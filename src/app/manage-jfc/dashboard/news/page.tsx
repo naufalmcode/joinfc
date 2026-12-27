@@ -39,10 +39,10 @@ export default function NewsPage() {
     };
   }, []);
 
-  async function loadData() {
-    const res = await fetch("/api/news");
-    const data = await res.json();
-    if (data.data) setNewsList(data.data);
+  function loadData() {
+    return fetch("/api/news").then((r) => r.json()).then((data) => {
+      if (data.data) setNewsList(data.data);
+    });
   }
 
   useEffect(() => { loadData(); }, []);
