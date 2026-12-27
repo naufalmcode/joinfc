@@ -1,16 +1,30 @@
-import { addDays, format, type Locale } from "date-fns";
+import { addDays, format, isValid, parse, type Locale } from "date-fns";
 
 // Event times are always Jakarta time (WIB, UTC+7, no daylight saving),
 // whatever time zone the visitor's device or the server uses.
 const WIB_OFFSET_MINUTES = 7 * 60;
 
-/** A Date whose local fields (hours, day, ...) read as WIB. For display only. */
-export function toWib(value: string): Date {
+function utcFieldsAsLocal(value: string, addMinutes = 0): Date {
   const utc = new Date(value);
   return new Date(
     utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate(),
-    utc.getUTCHours(), utc.getUTCMinutes() + WIB_OFFSET_MINUTES
+    utc.getUTCHours(), utc.getUTCMinutes() + addMinutes
   );
+}
+
+/** A Date whose local fields (hours, day, ...) read as WIB. For display only. */
+export function toWib(value: string): Date {
+  return utcFieldsAsLocal(value, WIB_OFFSET_MINUTES);
+}
+
+/** Formats createdAt/paidAt, which jakartaNow() already stores as WIB. */
+export function formatStoredWib(value: string, pattern: string, locale?: Locale): string {
+  return format(utcFieldsAsLocal(value), pattern, { locale });
+}
+
+/** True for a complete, existing "YYYY/MM/DD" date. */
+export function isValidDateInput(value: string): boolean {
+  return /^\d{4}\/\d{2}\/\d{2}$/.test(value) && isValid(parse(value, "yyyy/MM/dd", new Date()));
 }
 
 /** Date plus time range, e.g. "Jumat, 01 Januari 2027 - 19:00–21:00 WIB". */
@@ -24,11 +38,11 @@ export function formatEventTime(
   return `${end ? `${from}–${format(toWib(end), "HH:mm")}` : from} WIB`;
 }
 
-/** Splits stored dates into WIB values for date and time inputs. */
+/** Splits stored dates into WIB "YYYY/MM/DD" and "HH:mm" input values. */
 export function toTimeInputs(start: string, end: string | null | undefined) {
   const from = toWib(start);
   return {
-    date: format(from, "yyyy-MM-dd"),
+    date: format(from, "yyyy/MM/dd"),
     startTime: format(from, "HH:mm"),
     endTime: end ? format(toWib(end), "HH:mm") : "",
   };
@@ -39,8 +53,9 @@ export function toTimeInputs(start: string, end: string | null | undefined) {
  * time means the event ends the next day.
  */
 export function fromTimeInputs(date: string, startTime: string, endTime: string) {
-  const start = new Date(`${date}T${startTime}:00+07:00`);
-  let end = endTime ? new Date(`${date}T${endTime}:00+07:00`) : null;
+  const day = date.replace(/\//g, "-");
+  const start = new Date(`${day}T${startTime}:00+07:00`);
+  let end = endTime ? new Date(`${day}T${endTime}:00+07:00`) : null;
   if (end && end <= start) end = addDays(end, 1);
   return { eventDate: start.toISOString(), endDate: end ? end.toISOString() : null };
 }

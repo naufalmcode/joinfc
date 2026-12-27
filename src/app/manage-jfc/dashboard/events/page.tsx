@@ -9,7 +9,7 @@ import MatchGuide from "@/components/MatchGuide";
 import EventForm from "./EventForm";
 import { parseMatchPositions, parsePrefs } from "@/lib/team-split";
 import { formatBankAccount } from "@/lib/bank-account";
-import { formatEventTime } from "@/lib/event-time";
+import { formatEventTime, formatStoredWib } from "@/lib/event-time";
 
 interface EventReg {
   id: string;
@@ -177,7 +177,7 @@ export default function EventsPage() {
                     )}
                   </div>
                   <p className="text-sm mt-1" style={{ color: primary }}>
-                    {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)}
+                    {formatEventTime(ev.eventDate, ev.endDate, "yyyy/MM/dd", idLocale)}
                   </p>
                   <p className="text-gray-400 text-sm">
                     📍 {ev.location}
@@ -362,7 +362,7 @@ function MatchDetail({
   const posName = (id: string | null) => positions.find((p) => p.id === id)?.name ?? "-";
   const hasTeams = ev.registrations.some((r) => r.teamNumber !== null);
   const bench = ev.registrations.filter((r) => hasTeams && r.teamNumber === null);
-  const fmt = (d: string) => new Date(d).toLocaleString("sv-SE", { timeZone: "UTC" }).slice(0, 16);
+  const fmt = (d: string) => formatStoredWib(d, "yyyy/MM/dd HH:mm");
 
   return (
     <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">

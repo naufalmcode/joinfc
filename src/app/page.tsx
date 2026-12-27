@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
 import { formatBankAccount } from "@/lib/bank-account";
-import { formatEventTime, toWib } from "@/lib/event-time";
+import { formatEventTime, formatStoredWib, toWib } from "@/lib/event-time";
 
 interface SiteSettings {
   siteName: string;
@@ -262,7 +262,7 @@ export default function HomePage() {
                         <Link key={ev.id} href={`/event/${ev.id}`} className="block p-2 rounded-lg bg-gray-700/50 hover:bg-gray-700 transition">
                           <p className="text-xs font-semibold text-white truncate">{ev.title}</p>
                           <p className="text-[10px] mt-0.5" style={{ color: accent }}>
-                            {formatEventTime(ev.eventDate, ev.endDate, "dd MMM", dateLocale)}
+                            {formatEventTime(ev.eventDate, ev.endDate, "dd MMMM yyyy", dateLocale)}
                           </p>
                           <p className="text-[10px] text-gray-400 truncate">📍 {ev.location}</p>
                         </Link>
@@ -344,7 +344,7 @@ export default function HomePage() {
                       )}
                       <div className="p-4">
                         <p className="text-xs text-gray-400 mb-1">
-                          {format(new Date(n.createdAt), "dd MMMM yyyy", { locale: dateLocale })}
+                          {formatStoredWib(n.createdAt, "dd MMMM yyyy", dateLocale)}
                         </p>
                         <h3 className="text-base font-bold text-white">{n.title}</h3>
                         <p className="text-gray-400 text-sm mt-1 line-clamp-2">{n.content}</p>

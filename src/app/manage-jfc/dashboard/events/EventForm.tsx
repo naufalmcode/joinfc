@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
@@ -135,19 +136,19 @@ export default function EventForm({ event, onSaved, onCancel }: {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <div className="col-span-2 sm:col-span-1">
           <label className="block text-gray-300 text-sm mb-1">{t("eventDay")}</label>
-          <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-            className={ic} required />
+          <DateInput value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))}
+            label={t("eventDay")} className={ic} />
         </div>
         <div>
           <label className="block text-gray-300 text-sm mb-1">{t("startTime")}</label>
-          <input type="time" value={form.startTime} onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
-            className={ic} required />
+          <TimeInput value={form.startTime} onChange={(startTime) => setForm((f) => ({ ...f, startTime }))}
+            label={t("startTime")} className={ic} required />
         </div>
         <div>
           <label className="block text-gray-300 text-sm mb-1">{t("endTime")}</label>
           {/* Events made before end times existed can still be edited without one */}
-          <input type="time" value={form.endTime} onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
-            className={ic} required={!event || !!event.endDate} />
+          <TimeInput value={form.endTime} onChange={(endTime) => setForm((f) => ({ ...f, endTime }))}
+            label={t("endTime")} className={ic} required={!event || !!event.endDate} />
         </div>
       </div>
       {form.startTime && form.endTime && form.endTime <= form.startTime && (

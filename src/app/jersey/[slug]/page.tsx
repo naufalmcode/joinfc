@@ -3,6 +3,8 @@
 import { useEffect, useState, use, useCallback } from "react";
 import Link from "next/link";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
+import { formatStoredWib } from "@/lib/event-time";
+import { enUS, id as idLocale } from "date-fns/locale";
 
 interface JerseyReg {
   id: string;
@@ -43,10 +45,6 @@ type SurchargeEntry = {
 
 function formatRupiah(amount: number): string {
   return "Rp " + amount.toLocaleString("id-ID");
-}
-
-function formatDateWIB(dateStr: string): string {
-  return new Date(dateStr).toLocaleString("sv-SE", { timeZone: "UTC" });
 }
 
 function getPublicStatusColor(status: string): string {
@@ -102,7 +100,7 @@ function parseSurchargeList(raw: string): SurchargeEntry[] {
 
 export default function JerseyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [jersey, setJersey] = useState<JerseyDetail | null>(null);
   const [form, setForm] = useState({ registrantName: "", name: "", phone: "", number: 0, size: "L", shirtSize: "", jerseyType: "player", itemType: "set" });
   const [loading, setLoading] = useState(false);
@@ -631,7 +629,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                         {r.shirtSize ? ` · ${t("customShirtSizeLabel")}: ${r.shirtSize}` : ""}
                         {r.itemType && r.itemType !== "set" ? ` · ${r.itemType === "shirt" ? t("itemTypeShirt") : t("itemTypeShorts")}` : ""}
                       </p>
-                      <p className="text-gray-300 text-[10px] mt-0.5">{formatDateWIB(r.createdAt)}</p>
+                      <p className="text-gray-300 text-[10px] mt-0.5">{formatStoredWib(r.createdAt, "dd MMMM yyyy HH:mm", locale === "id" ? idLocale : enUS)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ml-13 sm:ml-0">

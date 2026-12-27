@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
+import { formatStoredWib } from "@/lib/event-time";
 import ConfirmModal from "@/components/ConfirmModal";
 import UploadProgressBar from "@/components/UploadProgressBar";
 import { uploadFiles as uploadFilesUtil, type UploadProgress } from "@/lib/upload";
@@ -221,7 +222,7 @@ export default function NewsPage() {
             <div className="flex-1 min-w-0">
               <h3 className="text-white font-semibold">{n.title}</h3>
               <p className="text-gray-400 text-sm mt-1 line-clamp-2">{n.content}</p>
-              <p className="text-gray-500 text-xs mt-1">{new Date(n.createdAt).toLocaleDateString("id-ID")}</p>
+              <p className="text-gray-500 text-xs mt-1">{formatStoredWib(n.createdAt, "yyyy/MM/dd")}</p>
             </div>
             <div className="flex gap-2 flex-shrink-0">
               <button onClick={() => handleEdit(n)} className="px-3 py-1 bg-blue-600 text-white rounded text-sm">{t("edit")}</button>
