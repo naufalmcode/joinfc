@@ -168,6 +168,15 @@ Server berjalan di **http://localhost:3000**
 - Admin login: http://localhost:3000/manage-jfc
 - Password admin default: `admjoinfc2020`
 
+### Tes
+
+```bash
+npm test          # Aturan murni, tanpa database
+npm run test:api  # API, di skema database terpisah "joinfc_test" dengan server di port 3100
+```
+
+`test:api` membuat skema `joinfc_test` di database pada `DATABASE_URL` dan tidak menyentuh tabel asli. Skemanya boleh dihapus kapan saja.
+
 ### Build & Deploy
 
 ```bash
@@ -192,6 +201,8 @@ npx next start
 | `CalendarSchedule` | calendar_schedules | Jadwal kalender (legacy, tidak digunakan admin) |
 | `Event` | events | Open event / main bareng |
 | `EventRegistration` | event_registrations | Pendaftaran peserta event (player/goalkeeper) |
+| `Player` | players | Akun pemain (username dan nicknameKey unik, bulan/tahun lahir) |
+| `PlayerSession` | player_sessions | Sesi masuk pemain (token + expiry 1 tahun) |
 | `JerseyLaunch` | jersey_launches | Launch jersey baru (**multi-image: designUrls String[]**) |
 | `JerseyRegistration` | jersey_registrations | Pemesanan jersey (pendaftar, nama jersey, nomor, ukuran, **tipe**) |
 | `AdminSession` | admin_sessions | Session login admin (token + expiry) |
@@ -220,6 +231,7 @@ npx next start
 - `position` ("player" | "goalkeeper") - Posisi pendaftar
 - `status` ("confirmed" | "registered" | "waiting") - Status registrasi
 - `phone` - Opsional (tidak wajib diisi saat registrasi)
+- `playerId` - Akun pendaftar; `null` untuk pendaftaran sebelum ada akun atau yang akunnya sudah dihapus. Unik per event
 
 **JerseyLaunch:**
 - `designUrls String[]` - Array URL gambar desain jersey (multi-image)
@@ -287,7 +299,13 @@ const events = await eventService.findAll();
 | PUT/DELETE | `/api/news/[id]` | Update/hapus berita |
 | GET/POST | `/api/events` | List/create event |
 | GET/PUT/DELETE | `/api/events/[id]` | Detail/update/hapus event |
-| POST | `/api/events/[id]/register` | Daftar event |
+| POST | `/api/events/[id]/register` | Daftar event (harus masuk sebagai pemain) |
+| POST | `/api/players` | Daftar akun pemain |
+| GET | `/api/players` | List pemain (admin) |
+| PATCH/DELETE | `/api/players/[id]` | Ganti nama panggilan/hapus pemain (admin) |
+| GET/PATCH | `/api/players/me` | Profil sendiri |
+| POST/DELETE | `/api/players/session` | Masuk/keluar pemain |
+| GET | `/api/players/availability` | Cek username/nama panggilan |
 | PATCH/DELETE | `/api/events/registrations/[regId]` | Admin kelola registrasi |
 | GET/POST | `/api/jerseys` | List/create jersey |
 | PUT/DELETE | `/api/jerseys/[id]` | Update/hapus jersey |
@@ -299,7 +317,16 @@ const events = await eventService.findAll();
 | GET | `/api/reports?type=...` | Download Excel report |
 | POST | `/api/upload` | Upload file ke Vercel Blob |
 
+GET konten (events, news, highlights, jerseys, votes, calendar) menjawab 401 kalau tidak masuk sebagai pemain atau admin. Nomor HP dan data pembayaran hanya dikirim ke admin.
+
 ## Fitur Utama
+
+### Akun Pemain
+- `src/proxy.ts` mengalihkan halaman publik ke `/masuk?next=...` kalau cookie `jfc_player_token` tidak ada; sesi yang sudah tidak berlaku ditangani `src/components/PlayerBar.tsx`
+- `src/lib/player-auth.ts` - Sesi pemain dan `getViewer()` (admin, pemain, atau keduanya)
+- `src/lib/player-rules.ts` - Aturan nama, usia, dan alamat tujuan
+- `src/lib/event-view.ts`, `src/lib/jersey-view.ts` - Data yang boleh dilihat pemain
+- Halaman publik baru harus ditambahkan ke `matcher` di `src/proxy.ts`
 
 ### 1. Internasionalisasi (i18n)
 - Bahasa Indonesia (default) dan English

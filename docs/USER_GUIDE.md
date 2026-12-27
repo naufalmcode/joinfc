@@ -29,16 +29,27 @@ Klik tombol bahasa di pojok kanan atas (dengan ikon bendera SVG):
 
 > Bahasa berlaku untuk seluruh halaman publik **dan admin** (termasuk login, password, reports). Semua label, judul, tombol, tabel header, hint, modal konfirmasi, dan pesan error/sukses akan berubah sesuai bahasa yang dipilih.
 
+### Masuk dan Daftar Akun
+Semua halaman publik baru terbuka setelah masuk.
+- **Sudah punya akun:** isi **username**, lalu klik **"Masuk"**
+- **Belum punya akun:** klik **"Belum punya akun? Daftar"**, lalu isi username, nama panggilan, serta bulan dan tahun lahir
+- Username dan nama panggilan tidak boleh sama dengan milik orang lain. Ketersediaannya langsung terlihat saat mengetik
+- Setelah masuk, halaman yang tadi dibuka langsung tampil. HP mengingat akunnya selama 1 tahun
+- Klik nama kamu di pojok kanan atas untuk mengganti nama panggilan atau keluar
+
+> Username dipakai untuk masuk dan tidak bisa diubah, jadi jangan dibagikan. Kalau lupa, tanyakan ke admin.
+
 ### Mendaftar Event
 1. Di halaman utama, klik **"Daftar Sekarang"** pada event yang diinginkan
 2. Isi form:
-   - **Nama Lengkap** (wajib)
-   - **Nomor Telepon** (opsional)
+   - Nama otomatis diambil dari nama panggilan akun
+   - **Nomor Telepon** (opsional, hanya terlihat oleh admin)
    - **Posisi** - Pilih Pemain atau Kiper
 3. Klik **"Daftar Sekarang"**
 4. Jika kuota posisi masih tersedia -> status **Registered**
 5. Jika kuota penuh -> otomatis masuk **Waiting List**
 6. Admin bisa mengubah status ke Confirmed/Registered/Waiting dari dashboard
+7. Satu akun hanya bisa mendaftar satu kali per event
 
 ### Pesan Jersey
 1. Di halaman utama, klik **"Pesan Jersey"** pada jersey yang diinginkan
@@ -86,7 +97,7 @@ Setelah login, Anda akan melihat dashboard dengan ringkasan:
 - Jumlah jersey launches
 - Jumlah foto galeri
 
-### Menu Admin (Sidebar - 7 Menu)
+### Menu Admin (Sidebar - 8 Menu)
 
 #### 1. Dashboard
 Halaman ringkasan statistik.
@@ -131,7 +142,13 @@ Mengelola open events (main bareng):
 - **Toggle Open/Close** - Buka/tutup pendaftaran event
 - **Edit/Hapus** - Ubah atau hapus event
 
-#### 6. Jersey
+#### 6. Pemain
+Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan tanggal daftar.
+- **Cari** - Berdasarkan nama panggilan atau username, misalnya untuk membantu pemain yang lupa username
+- **Edit** - Ganti nama panggilan; namanya di daftar peserta event ikut berubah
+- **Hapus** - Akun dihapus permanen, tapi riwayat pendaftaran event-nya tetap tersimpan
+
+#### 7. Jersey
 Mengelola jersey launch:
 - **Launch Jersey Baru** - Isi nama dan upload desain (bisa banyak gambar)
 - **Harga Jersey:**
@@ -145,7 +162,7 @@ Mengelola jersey launch:
 - **Toggle Open/Close** - Buka/tutup pemesanan
 - **Link Share** - Salin link `/jersey/[slug]` untuk dibagikan
 
-#### 7. Votes
+#### 8. Votes
 Mengelola voting/polling:
 - **Buat Voting Baru** - Isi judul dan daftar opsi (nama + gambar opsional per opsi)
 - Upload gambar opsi menggunakan pola *deferred upload* - di-preview dulu (border kuning), baru diupload saat submit
