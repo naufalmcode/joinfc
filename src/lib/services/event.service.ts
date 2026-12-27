@@ -1,7 +1,8 @@
-import type { Event, EventRegistration } from "@prisma/client";
+import { Prisma, type Event, type EventRegistration } from "@prisma/client";
 import type { IEventService } from "@/lib/interfaces/service.interfaces";
 import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrations, EventSummary } from "@/lib/interfaces/repository.interfaces";
 import { jakartaNow } from "@/lib/db/prisma";
+import { PlayerError } from "@/lib/services/player.service";
 import {
   CHOICE_MODES,
   goalkeeperPosition,
@@ -111,7 +112,7 @@ export class EventService implements IEventService {
 
   async register(
     eventId: string,
-    data: { name: string; phone: string; position: string; positionPrefs?: string[] }
+    data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }
   ): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
@@ -125,9 +126,9 @@ export class EventService implements IEventService {
 
       const active = event.registrations.filter((r) => r.status === "registered" || r.status === "confirmed").length;
       const status = active >= event.maxPlayers ? "waiting" : "registered";
-      const registration = await this.registrationRepo.create({
+      const registration = await this.createRegistration({
         eventId,
-        name: data.name,
+        name: data.player.nickname,
         phone: data.phone,
         position: prefs[0] === goalkeeperPosition(positions)?.id ? "goalkeeper" : "player",
         status,
@@ -136,7 +137,7 @@ export class EventService implements IEventService {
         positionPrefs: JSON.stringify(prefs),
         assignedPosition: null,
         teamNumber: null,
-        playerId: null,
+        playerId: data.player.id,
       });
       return { registration, status };
     }
@@ -150,9 +151,9 @@ export class EventService implements IEventService {
     const maxSlots = position === "goalkeeper" ? event.maxGoalkeepers : event.maxPlayers;
     const status = currentCount >= maxSlots ? "waiting" : "registered";
 
-    const registration = await this.registrationRepo.create({
+    const registration = await this.createRegistration({
       eventId,
-      name: data.name,
+      name: data.player.nickname,
       phone: data.phone,
       position,
       status,
@@ -161,10 +162,22 @@ export class EventService implements IEventService {
       positionPrefs: "[]",
       assignedPosition: null,
       teamNumber: null,
-      playerId: null,
+      playerId: data.player.id,
     });
 
     return { registration, status };
+  }
+
+  /** The database allows one registration per account and event. */
+  private async createRegistration(data: Omit<EventRegistration, "id" | "createdAt">): Promise<EventRegistration> {
+    try {
+      return await this.registrationRepo.create(data);
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw new PlayerError("alreadyRegistered", 409);
+      }
+      throw err;
+    }
   }
 
   async updateRegistration(

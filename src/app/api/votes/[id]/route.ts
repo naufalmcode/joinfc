@@ -1,11 +1,14 @@
 import { NextRequest } from "next/server";
 import { voteService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
+import { getViewer } from "@/lib/player-auth";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: NextRequest, { params }: Params) {
+  const viewer = await getViewer();
+  if (!viewer) return errorResponse("Unauthorized", 401);
   const { id } = await params;
   const vote = await voteService.getById(id);
   if (!vote) return errorResponse("Not found", 404);

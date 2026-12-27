@@ -1,15 +1,19 @@
 import { NextRequest } from "next/server";
 import { jerseyService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
+import { getViewer } from "@/lib/player-auth";
+import { toPlayerJersey } from "@/lib/jersey-view";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: NextRequest, { params }: Params) {
+  const viewer = await getViewer();
+  if (!viewer) return errorResponse("Unauthorized", 401);
   const { id } = await params;
   const launch = await jerseyService.getById(id);
   if (!launch) return errorResponse("Jersey launch not found", 404);
-  return successResponse(launch);
+  return successResponse(viewer.isAdmin ? launch : toPlayerJersey(launch));
 }
 
 export async function PUT(request: NextRequest, { params }: Params) {

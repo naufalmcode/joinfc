@@ -1,9 +1,12 @@
 import { NextRequest } from "next/server";
 import { highlightService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
+import { getViewer } from "@/lib/player-auth";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 export async function GET() {
+  const viewer = await getViewer();
+  if (!viewer) return errorResponse("Unauthorized", 401);
   const highlights = await highlightService.getActive();
   return successResponse(highlights);
 }

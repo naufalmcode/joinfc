@@ -1,10 +1,13 @@
 import { NextRequest } from "next/server";
 import { jerseyService } from "@/lib/container";
+import { getViewer } from "@/lib/player-auth";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function POST(request: NextRequest, { params }: Params) {
+  const viewer = await getViewer();
+  if (!viewer) return errorResponse("Unauthorized", 401);
   const { id } = await params;
   const body = await request.json();
 

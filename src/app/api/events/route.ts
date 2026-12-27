@@ -1,16 +1,20 @@
 import { NextRequest } from "next/server";
 import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
+import { getViewer } from "@/lib/player-auth";
+import { toAdminEvent, toPlayerEvent } from "@/lib/event-view";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
-export async function GET(request: NextRequest) {
-  const isAdmin = await validateAdminSession();
-  if (isAdmin) {
+export async function GET() {
+  const viewer = await getViewer();
+  if (!viewer) return errorResponse("Unauthorized", 401);
+  const playerId = viewer.player?.id ?? null;
+  if (viewer.isAdmin) {
     const events = await eventService.getAll();
-    return successResponse(events);
+    return successResponse(events.map((e) => toAdminEvent(e, playerId)));
   }
   const events = await eventService.getOpen();
-  return successResponse(events);
+  return successResponse(events.map((e) => toPlayerEvent(e, playerId)));
 }
 
 export async function POST(request: NextRequest) {
