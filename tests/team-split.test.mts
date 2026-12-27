@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { checkGroups, splitTeams, type MatchPosition, type SplitPlayer, type SplitResult } from "../src/lib/team-split.ts";
+
+const make = (counts: Record<string, number>): MatchPosition[] =>
+  Object.entries(counts).map(([id, perTeam]) => ({ id, name: id, perTeam, isGoalkeeper: id === "kiper" }));
+const MINI = make({ kiper: 1, bek: 2, tengah: 1, sayap: 2, striker: 1 });
+const FOOTBALL = make({ kiper: 1, bekTengah: 2, bekSayap: 2, gelandangBertahan: 2, gelandangSerang: 1, sayap: 2, striker: 1 });
+
+function rng(seed: number) {
+  let s = seed + 1;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+function times(count: number, run: (seed: number) => void) {
+  for (let seed = 0; seed < count; seed++) run(seed * 7919);
+}
+
+/** `goalkeepers` lists the indexes that registered as goalkeeper. */
+function squad(size: number, positions: MatchPosition[], random: () => number, goalkeepers: number[] = [], groups: number[][] = []): SplitPlayer[] {
+  const outfield = positions.filter((p) => !p.isGoalkeeper).map((p) => p.id);
+  return Array.from({ length: size }, (_, i) => ({
+    id: `p${i}`,
+    prefs: goalkeepers.includes(i) ? ["kiper"] : outfield.map((id) => [random(), id] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]),
+    group: groups.findIndex((g) => g.includes(i)) + 1 || null,
+  }));
+}
+
+function assertValid(result: SplitResult, players: SplitPlayer[], positions: MatchPosition[], teamCount: number) {
+  const used = new Map<string, number>();
+  for (const a of result.assignments.values()) {
+    assert.ok(a.teamNumber >= 1 && a.teamNumber <= teamCount);
+    const key = `${a.teamNumber}/${a.positionId}`;
+    used.set(key, (used.get(key) ?? 0) + 1);
+  }
+  for (const [key, n] of used) assert.ok(n <= positions.find((p) => p.id === key.split("/")[1])!.perTeam, key);
+  assert.equal(result.assignments.size + result.bench.length, players.length);
+  const slots = positions.reduce((n, p) => n + p.perTeam, 0) * teamCount;
+  assert.equal(result.assignments.size, Math.min(slots, players.length));
+  assert.equal(result.emptySlots, slots - result.assignments.size);
+}
+const teamsOf = (result: SplitResult, group: number[]) => new Set(group.map((i) => result.assignments.get(`p${i}`)?.teamNumber));
+const range = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);
+const GK4 = [3, 10, 17, 24];
+
+test("groups of any size stay whole and every slot is filled", () => {
+  for (const groups of [[range(0, 5)], [range(20, 27)], [[0, 9, 20], [1, 11, 21, 27], [2, 12, 13, 22, 26]]]) {
+    times(200, (seed) => {
+      const random = rng(seed);
+      const players = squad(28, MINI, random, GK4, groups);
+      const result = splitTeams(players, MINI, 4, random);
+      assertValid(result, players, MINI, 4);
+      for (const g of groups) assert.equal(teamsOf(result, g).size, 1);
+    });
+  }
+});
+
+test("groups stay whole when the teams are not full", () => {
+  times(200, (seed) => {
+    const random = rng(seed);
+    const groups = [range(0, 4), range(4, 7)];
+    const players = squad(14, MINI, random, [], groups);
+    const result = splitTeams(players, MINI, 4, random);
+    assertValid(result, players, MINI, 4);
+    for (const g of groups) assert.equal(teamsOf(result, g).size, 1);
+  });
+});
+
+test("two groups with a goalkeeper each go to different teams", () => {
+  const groups = [[3, 0, 1], [10, 5, 6]];
+  times(200, (seed) => {
+    const random = rng(seed);
+    const result = splitTeams(squad(28, MINI, random, GK4, groups), MINI, 4, random);
+    for (const i of [3, 10]) assert.equal(result.assignments.get(`p${i}`)?.positionId, "kiper");
+    assert.notEqual(result.assignments.get("p3")!.teamNumber, result.assignments.get("p10")!.teamNumber);
+  });
+});
+
+test("two goalkeepers in one group stay together with a warning", () => {
+  times(200, (seed) => {
+    const random = rng(seed);
+    const players = squad(28, MINI, random, GK4, [[3, 10, 0]]);
+    const result = splitTeams(players, MINI, 4, random);
+    assertValid(result, players, MINI, 4);
+    assert.equal(teamsOf(result, [3, 10, 0]).size, 1);
+    assert.deepEqual(checkGroups(players, MINI, 4), [{ kind: "extraGoalkeepers", group: 1, playerIds: ["p3", "p10"] }]);
+  });
+});
+
+test("impossible groups are refused with a reason", () => {
+  const big = squad(28, MINI, rng(1), GK4, [range(0, 8)]);
+  assert.throws(() => splitTeams(big, MINI, 4), { code: "groupTooBig" });
+  assert.deepEqual(checkGroups(big, MINI, 4).map((i) => [i.kind, i.group, i.playerIds.length]).filter((i) => i[0] === "tooBig"), [["tooBig", 1, 8]]);
+  const three = squad(14, MINI, rng(1), [], [range(0, 4), range(4, 8), range(8, 12)]);
+  assert.throws(() => splitTeams(three, MINI, 2), { code: "groupsDontFit" });
+  assert.ok(checkGroups(three, MINI, 2).some((i) => i.kind === "dontFit" && i.playerIds.length === 12));
+});
+
+test("a group does not decide who plays", () => {
+  times(200, (seed) => {
+    const plain = squad(30, MINI, rng(seed), GK4);
+    const group = [0, 5, 28, 29];
+    const grouped = plain.map((p, i) => ({ ...p, group: group.includes(i) ? 1 : null }));
+    const without = splitTeams(plain, MINI, 4, rng(seed));
+    const result = splitTeams(grouped, MINI, 4, rng(seed));
+    assertValid(result, grouped, MINI, 4);
+    assert.deepEqual(result.bench, without.bench);
+    const waiting = group.map((i) => `p${i}`).filter((id) => result.bench.includes(id));
+    assert.deepEqual(checkGroups(grouped, MINI, 4).filter((i) => i.kind === "onWaitingList").flatMap((i) => i.playerIds), waiting);
+    assert.equal(new Set(group.map((i) => result.assignments.get(`p${i}`)?.teamNumber).filter(Boolean)).size, 1);
+  });
+});
+
+test("a group of one is no group", () => {
+  const players = squad(28, MINI, rng(3), GK4, [[4]]);
+  assert.deepEqual(checkGroups(players, MINI, 4), []);
+  assertValid(splitTeams(players, MINI, 4, rng(3)), players, MINI, 4);
+});
+
+test("without groups the positions are the same as before groups existed", () => {
+  const short: Record<string, string> = { k: "kiper", b: "bek", t: "tengah", w: "sayap", f: "striker" };
+  const prefs = ["b","tb","wtb","wftb","w","fb","tfb","fwtb","k","bf","fbw","twbf","t","fw","wtb","wbft","t","k","wbt","wtfb","w","tf","twb","tbfw","t","ft","k","bwtf","w","tf","wfb"];
+  const expected = ["b","t","w","w","w","f","t","f","k","b","f","t","t","f","w","w","b","k","w","w","w","b","b","b","k","","k","b","","","b"];
+  const result = splitTeams(prefs.map((p, i) => ({ id: `p${i}`, prefs: [...p].map((c) => short[c]) })), MINI, 4);
+  assert.deepEqual(prefs.map((_, i) => result.assignments.get(`p${i}`)?.positionId), expected.map((c) => short[c]));
+  assert.deepEqual(result.bench, ["p25", "p28", "p29"]);
+});
+
+test("a full football event with five groups is quick", () => {
+  const groups = [range(0, 11), range(11, 16), range(16, 20), range(20, 23), range(23, 29)];
+  const start = performance.now();
+  const players = squad(44, FOOTBALL, rng(5), [2, 12, 30, 31], groups);
+  const result = splitTeams(players, FOOTBALL, 4, rng(5));
+  assert.ok(performance.now() - start < 1000);
+  assertValid(result, players, FOOTBALL, 4);
+  for (const g of groups) assert.equal(teamsOf(result, g).size, 1);
+});

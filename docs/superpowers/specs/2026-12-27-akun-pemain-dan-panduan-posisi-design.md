@@ -76,7 +76,7 @@ Saat membuat event, admin memilih **Futsal**, **Mini Soccer**, atau **Sepak Bola
 | | 8 **(usulan)** | 1 Kiper, 3 Bek, 1 Tengah, 2 Sayap, 1 Striker |
 | | 9 **(usulan)** | 1 Kiper, 3 Bek, 2 Tengah, 2 Sayap, 1 Striker |
 | Sepak Bola | 11 | Admin memilih: 4-4-2, 4-3-3, 4-2-3-1, atau 3-5-2 **(usulan)** |
-| Futsal **(usulan)** | 5 di lapangan | 1 Kiper, 4 Pemain, ditambah cadangan |
+| Futsal **(usulan)** | 5 di lapangan | 1 Kiper, 4 Pemain, sisanya bergiliran |
 
 - Admin tetap bisa mengubah jumlah, menambah, atau menghapus posisi.
 - Posisi dipilih dari daftar, bukan diketik, supaya animasinya cocok. Ada pilihan "Lainnya" dengan nama bebas, tapi tanpa panduan **(usulan)**.
@@ -105,7 +105,7 @@ Pilihan Pemain atau Kiper di awal, cara memilih prioritas, dan aturan bagi tim t
 - **Saat daftar:** tiap pilihan posisi punya tombol "Lihat panduan".
 - **Setelah tim dibagi:** di halaman event muncul kartu "Posisi kamu: Bek · Tim 2" beserta panduannya, dan daftar semua tim.
 - **Sebelum tim dibagi:** tertulis bahwa posisi final menunggu pembagian tim.
-- **Cadangan:** diberi tahu bahwa dia cadangan, dan tetap bisa membuka panduan posisi pilihannya.
+- **Waiting list:** diberi tahu bahwa dia di waiting list, dan tetap bisa membuka panduan posisi pilihannya.
 
 ### Isi tiap posisi
 

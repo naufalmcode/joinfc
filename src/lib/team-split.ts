@@ -5,6 +5,8 @@ export interface MatchPosition {
   id: string;
   name: string;
   perTeam: number;
+  /** Known role (see formations.ts); missing for custom and older positions. */
+  role?: string;
   /** Set by the admin; when missing, the goalkeeper is recognised by name. */
   isGoalkeeper?: boolean;
 }
@@ -33,6 +35,7 @@ export function parseMatchPositions(raw: string | null | undefined): MatchPositi
         id: p.id,
         name: p.name,
         perTeam: Math.max(0, Math.floor(Number(p.perTeam) || 0)),
+        ...(typeof p.role === "string" ? { role: p.role } : {}),
         ...(typeof p.isGoalkeeper === "boolean" ? { isGoalkeeper: p.isGoalkeeper } : {}),
       }));
   } catch {
@@ -77,12 +80,14 @@ export function validatePrefs(prefs: string[], positions: MatchPosition[], mode:
 export interface SplitPlayer {
   id: string;
   prefs: string[];
+  /** Players with the same group number want to be on the same team. */
+  group?: number | null;
 }
 
 export interface SplitResult {
   /** player id → assigned position id and team number (1-based) */
   assignments: Map<string, { positionId: string; teamNumber: number; byPreference: boolean }>;
-  /** players who did not get a slot, in priority order */
+  /** players who did not get a slot (the waiting list), in priority order */
   bench: string[];
   /** slots that stayed empty because there were not enough players */
   emptySlots: number;
@@ -109,15 +114,15 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * 2. Every slot must be filled: players left without any of their choices take
  *    the remaining open slots, still in priority order. The goalkeeper position
  *    is only used once no other slot is open. Anyone beyond the total capacity
- *    goes to the bench.
+ *    goes to the waiting list.
  * 3. Teams: for each position, players are shuffled and dealt to the teams that
  *    still need that position, preferring the team with the fewest members.
  */
-export function splitTeams(
+function splitWithoutGroups(
   players: SplitPlayer[],
   positions: MatchPosition[],
   teamCount: number,
-  random: () => number = Math.random
+  random: () => number
 ): SplitResult {
   const capacity = new Map(positions.map((p) => [p.id, p.perTeam * teamCount]));
   const byPosition = new Map<string, string[]>(positions.map((p) => [p.id, []]));
@@ -156,24 +161,264 @@ export function splitTeams(
   }
 
   // Step 3: deal each position's players into teams
-  const teamSize = Array(teamCount).fill(0);
   const assignments: SplitResult["assignments"] = new Map();
-  // Scarce positions (fewest players per team) first, so balancing has the most room later
-  const order = [...positions].sort((a, b) => a.perTeam - b.perTeam);
-  for (const pos of order) {
-    const slotsLeft = Array(teamCount).fill(pos.perTeam);
-    for (const playerId of shuffle(byPosition.get(pos.id)!, random)) {
-      const open = shuffle(
-        teamSize.map((_, i) => i).filter((i) => slotsLeft[i] > 0),
-        random
-      );
-      const team = open.reduce((min, i) => (teamSize[i] < teamSize[min] ? i : min), open[0]);
-      slotsLeft[team]--;
-      teamSize[team]++;
-      assignments.set(playerId, { positionId: pos.id, teamNumber: team + 1, byPreference: byPreference.has(playerId) });
-    }
-  }
+  const open = Array.from({ length: teamCount }, () => positions.map((p) => p.perTeam));
+  dealToTeams(byPosition, positions, open, Array(teamCount).fill(0), random, (id, positionId, team) =>
+    assignments.set(id, { positionId, teamNumber: team + 1, byPreference: byPreference.has(id) })
+  );
 
   const emptySlots = [...capacity.values()].reduce((sum, n) => sum + n, 0);
   return { assignments, bench, emptySlots };
+}
+
+/** Deals players to teams with room at their position, smallest team first. `open` is [team][position index]. */
+function dealToTeams(
+  byPosition: Map<string, string[]>,
+  positions: MatchPosition[],
+  open: number[][],
+  teamSize: number[],
+  random: () => number,
+  assign: (playerId: string, positionId: string, team: number) => void
+): void {
+  // Scarce positions (fewest players per team) first, so balancing has the most room later
+  const order = positions.map((p, index) => ({ p, index })).sort((a, b) => a.p.perTeam - b.p.perTeam);
+  for (const { p, index } of order) {
+    for (const playerId of shuffle(byPosition.get(p.id) ?? [], random)) {
+      const teams = shuffle(open.map((_, t) => t).filter((t) => open[t][index] > 0), random);
+      const team = teams.reduce((min, t) => (teamSize[t] < teamSize[min] ? t : min), teams[0]);
+      open[team][index]--;
+      teamSize[team]++;
+      assign(playerId, p.id, team);
+    }
+  }
+}
+
+// ─── Groups that want the same team ──────────────────────────────
+
+export class GroupError extends Error {
+  readonly code: "groupTooBig" | "groupsDontFit";
+  constructor(code: "groupTooBig" | "groupsDontFit") {
+    super(code);
+    this.code = code;
+  }
+}
+
+export interface GroupIssue {
+  /** tooBig and dontFit make a split impossible; the others are warnings. */
+  kind: "tooBig" | "dontFit" | "extraGoalkeepers" | "onWaitingList";
+  group?: number;
+  playerIds: string[];
+}
+
+/** Members by group number, without groups of one. */
+function groupMembers(players: SplitPlayer[]): Map<number, SplitPlayer[]> {
+  const groups = new Map<number, SplitPlayer[]>();
+  for (const p of players) {
+    if (p.group == null) continue;
+    groups.set(p.group, [...(groups.get(p.group) ?? []), p]);
+  }
+  for (const [group, members] of groups) if (members.length < 2) groups.delete(group);
+  return groups;
+}
+
+const perTeamTotal = (positions: MatchPosition[]) => positions.reduce((sum, p) => sum + p.perTeam, 0);
+
+/**
+ * Finds a team for every group by size, or null when that is impossible.
+ * With `spread`, emptier teams are tried first.
+ */
+function placeGroups(sizes: [number, number][], teamCount: number, teamSize: number, random: () => number, spread: boolean): Map<number, number> | null {
+  const room = Array(teamCount).fill(teamSize);
+  const placed = new Map<number, number>();
+  const order = shuffle(sizes, random).sort((a, b) => b[1] - a[1]); // biggest first
+  function place(index: number): boolean {
+    if (index === order.length) return true;
+    const [group, size] = order[index];
+    const teams = shuffle(room.map((_, t) => t), random);
+    if (spread) teams.sort((a, b) => room[b] - room[a]);
+    const tried = new Set<number>(); // teams with equal room are equivalent
+    for (const t of teams) {
+      if (room[t] < size || tried.has(room[t])) continue;
+      tried.add(room[t]);
+      room[t] -= size;
+      placed.set(group, t);
+      if (place(index + 1)) return true;
+      room[t] += size;
+    }
+    return false;
+  }
+  return place(0) ? placed : null;
+}
+
+/** Positions and teams for one placement of the groups. Everyone in `players` gets a slot. */
+function assignWithGroups(
+  players: SplitPlayer[],
+  positions: MatchPosition[],
+  teamCount: number,
+  teamOf: Map<string, number>,
+  random: () => number
+): SplitResult["assignments"] {
+  const goalkeeperId = goalkeeperPosition(positions)?.id;
+  const indexOf = new Map(positions.map((p, i) => [p.id, i]));
+  /** Slots per team and position not taken by group members. */
+  const open = Array.from({ length: teamCount }, () => positions.map((p) => p.perTeam));
+  /** Group members per team without a position yet. */
+  const pending: number[] = Array(teamCount).fill(0);
+  for (const team of teamOf.values()) pending[team]++;
+  /** Players without a group per position; their team is decided last. */
+  const loose: number[] = Array(positions.length).fill(0);
+
+  // Can the loose players be spread over the teams while every team keeps
+  // enough room for its pending group members? (small max-flow)
+  function possible(): boolean {
+    const room = open.map((slots, t) => slots.reduce((a, b) => a + b, 0) - pending[t]);
+    if (room.some((n) => n < 0)) return false;
+    const flow = open.map((slots) => slots.map(() => 0));
+    function push(pos: number, seen: boolean[]): boolean {
+      for (let t = 0; t < teamCount; t++) {
+        if (seen[t] || flow[t][pos] >= open[t][pos]) continue;
+        seen[t] = true;
+        if (room[t] > 0) {
+          room[t]--;
+          flow[t][pos]++;
+          return true;
+        }
+        for (let other = 0; other < positions.length; other++) {
+          if (flow[t][other] === 0) continue;
+          flow[t][other]--;
+          flow[t][pos]++;
+          if (push(other, seen)) return true;
+          flow[t][other]++;
+          flow[t][pos]--;
+        }
+      }
+      return false;
+    }
+    return loose.every((count, pos) => {
+      for (let n = 0; n < count; n++) if (!push(pos, Array(teamCount).fill(false))) return false;
+      return true;
+    });
+  }
+
+  const left = (pos: number) => open.reduce((sum, slots) => sum + slots[pos], 0) - loose[pos];
+  const byPosition = new Map<string, string[]>(positions.map((p) => [p.id, []]));
+  const assignments: SplitResult["assignments"] = new Map();
+
+  function take(player: SplitPlayer, positionId: string, byPreference: boolean): boolean {
+    const pos = indexOf.get(positionId);
+    if (pos === undefined || left(pos) <= 0) return false;
+    const team = teamOf.get(player.id);
+    if (team === undefined) {
+      loose[pos]++;
+      if (!possible()) {
+        loose[pos]--;
+        return false;
+      }
+      byPosition.get(positionId)!.push(player.id);
+    } else {
+      if (open[team][pos] <= 0) return false;
+      open[team][pos]--;
+      pending[team]--;
+      if (!possible()) {
+        open[team][pos]++;
+        pending[team]++;
+        return false;
+      }
+    }
+    assignments.set(player.id, { positionId, teamNumber: (team ?? -1) + 1, byPreference });
+    return true;
+  }
+
+  const unplaced = players.filter((p) => !p.prefs.some((id) => take(p, id, true)));
+  for (const player of unplaced) {
+    const team = teamOf.get(player.id);
+    const room = (id: string) => (team === undefined ? left(indexOf.get(id)!) : open[team][indexOf.get(id)!]);
+    const options = positions.map((p) => p.id).sort((a, b) =>
+      Number(a === goalkeeperId) - Number(b === goalkeeperId) || room(b) - room(a)
+    );
+    options.some((id) => take(player, id, false));
+  }
+
+  const teamSize = open.map((slots) => perTeamTotal(positions) - slots.reduce((a, b) => a + b, 0));
+  dealToTeams(byPosition, positions, open, teamSize, random, (id, _positionId, team) => {
+    assignments.get(id)!.teamNumber = team + 1;
+  });
+  return assignments;
+}
+
+const PLACEMENTS_TO_TRY = 20;
+
+/**
+ * Splits players into teams and keeps groups together. `players` must already
+ * be sorted by priority (earliest paid first).
+ *
+ * Who plays is decided as if there were no groups, so joining a group never
+ * moves anyone ahead. Then a few random placements of the groups are tried and
+ * the one that honours the most position choices wins.
+ *
+ * Throws a GroupError when the groups cannot all be kept together.
+ */
+export function splitTeams(
+  players: SplitPlayer[],
+  positions: MatchPosition[],
+  teamCount: number,
+  random: () => number = Math.random
+): SplitResult {
+  const plain = splitWithoutGroups(players, positions, teamCount, random);
+  const playing = players.filter((p) => plain.assignments.has(p.id));
+  const groups = groupMembers(playing);
+  if (groups.size === 0) return plain;
+
+  const teamSize = perTeamTotal(positions);
+  const sizes = [...groups].map(([group, members]): [number, number] => [group, members.length]);
+  if (sizes.some(([, size]) => size > teamSize)) throw new GroupError("groupTooBig");
+
+  let best: { assignments: SplitResult["assignments"]; score: number } | null = null;
+  for (let i = 0; i < PLACEMENTS_TO_TRY; i++) {
+    const placed = placeGroups(sizes, teamCount, teamSize, random, i % 2 === 0);
+    if (!placed) throw new GroupError("groupsDontFit");
+    const teamOf = new Map([...groups].flatMap(([group, members]) => members.map((m) => [m.id, placed.get(group)!] as const)));
+    const assignments = assignWithGroups(playing, positions, teamCount, teamOf, random);
+    const perTeam = Array(teamCount).fill(0);
+    let chosen = 0;
+    for (const a of assignments.values()) {
+      perTeam[a.teamNumber - 1]++;
+      if (a.byPreference) chosen++;
+    }
+    // Most choices honoured first, then the most even teams
+    const score = chosen * 1000 - (Math.max(...perTeam) - Math.min(...perTeam));
+    if (!best || score > best.score) best = { assignments, score };
+  }
+  return { ...plain, assignments: best!.assignments };
+}
+
+/** What the admin should know about the groups before splitting. */
+export function checkGroups(players: SplitPlayer[], positions: MatchPosition[], teamCount: number): GroupIssue[] {
+  const all = groupMembers(players);
+  if (all.size === 0) return [];
+  const { assignments } = splitWithoutGroups(players, positions, teamCount, Math.random);
+  const playing = groupMembers(players.filter((p) => assignments.has(p.id)));
+  const goalkeeper = goalkeeperPosition(positions);
+  const teamSize = perTeamTotal(positions);
+  const ids = (members: SplitPlayer[]) => members.map((m) => m.id);
+  const issues: GroupIssue[] = [];
+
+  for (const [group, members] of playing) {
+    if (members.length > teamSize) issues.push({ kind: "tooBig", group, playerIds: ids(members) });
+  }
+  if (issues.length === 0 && playing.size > 0) {
+    const sizes = [...playing].map(([group, members]): [number, number] => [group, members.length]);
+    if (!placeGroups(sizes, teamCount, teamSize, Math.random, true)) {
+      issues.push({ kind: "dontFit", playerIds: [...playing.values()].flatMap(ids) });
+    }
+  }
+  for (const [group, members] of playing) {
+    const keepers = goalkeeper ? members.filter((m) => m.prefs[0] === goalkeeper.id) : [];
+    if (goalkeeper && keepers.length > goalkeeper.perTeam) issues.push({ kind: "extraGoalkeepers", group, playerIds: ids(keepers) });
+  }
+  for (const [group, members] of all) {
+    const waiting = members.filter((m) => !assignments.has(m.id));
+    if (waiting.length > 0) issues.push({ kind: "onWaitingList", group, playerIds: ids(waiting) });
+  }
+  return issues;
 }

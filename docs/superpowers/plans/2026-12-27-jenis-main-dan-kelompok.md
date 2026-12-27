@@ -18,7 +18,7 @@
 - Futsal: minimal 5 per tim, 1 Kiper dan sisanya "Pemain", tanpa prioritas posisi.
 - Admin tetap bisa mengubah jumlah, menambah, dan menghapus posisi. "Lainnya" memakai nama bebas.
 - Tanpa kelompok, hasil bagi tim mengikuti aturan yang sekarang.
-- Masuk kelompok tidak membuat seseorang lebih didahulukan untuk main. Siapa yang main dan siapa cadangan tetap ditentukan urutan lunas.
+- Masuk kelompok tidak membuat seseorang lebih didahulukan untuk main. Siapa yang main dan siapa waiting list tetap ditentukan urutan lunas.
 - `groupNumber` tidak pernah dikirim ke pemain.
 - Event lama tetap jalan tanpa diubah.
 - Database hanya ditambah. Teks baru tersedia di `id` dan `en`.
@@ -29,7 +29,7 @@
 1. Admin mengganti formasi setelah ada pendaftar: pilihan posisi mereka yang masih ada tidak hilang. (Task 1)
 2. Dua kiper dalam satu kelompok, padahal satu tim hanya butuh satu: admin diperingatkan, dan pembagian tetap jalan. (Task 2)
 3. Beberapa kelompok yang masing-masing muat, tapi tidak muat bersama, misalnya tiga kelompok berisi 4 orang di 2 tim berisi 7: ada pesan jelas, tim lama tidak berubah. (Task 2, 3)
-4. Anggota kelompok ada yang jadi cadangan karena belum lunas: admin tahu siapa orangnya. (Task 2)
+4. Anggota kelompok ada yang masuk waiting list karena belum lunas: admin tahu siapa orangnya. (Task 2)
 5. Pendaftar dihapus atau event lain dimasukkan ke kelompok: kelompok tetap benar, ID asing ditolak. (Task 3)
 
 ## Susunan file
@@ -77,10 +77,10 @@ Isi Sepak Bola selain 1 kiper:
 **Interfaces — Produces:**
 - `SplitPlayer` mendapat `group?: number | null`.
 - `splitTeams(players, positions, teamCount, random?)` tetap mengembalikan `SplitResult`; melempar `GroupError` (dengan `code: "groupTooBig" | "groupsDontFit"`) kalau mustahil.
-- `checkGroups(players: SplitPlayer[], positions: MatchPosition[], teamCount: number): GroupIssue[]` dengan `GroupIssue = { kind: "tooBig" | "dontFit" | "extraGoalkeepers" | "onBench"; group?: number; playerIds: string[] }`. Kelompok berisi satu orang diabaikan.
+- `checkGroups(players: SplitPlayer[], positions: MatchPosition[], teamCount: number): GroupIssue[]` dengan `GroupIssue = { kind: "tooBig" | "dontFit" | "extraGoalkeepers" | "onWaitingList"; group?: number; playerIds: string[] }`. Kelompok berisi satu orang diabaikan.
 
 Algoritma, hanya kalau ada kelompok berisi minimal dua orang:
-1. Jalankan aturan yang sekarang tanpa kelompok untuk menentukan siapa yang main dan siapa cadangan.
+1. Jalankan aturan yang sekarang tanpa kelompok untuk menentukan siapa yang main dan siapa waiting list.
 2. Cari tim untuk tiap kelompok dengan backtracking berdasarkan jumlah anggota yang main. Tidak ada susunan yang muat → `groupsDontFit`.
 3. Bagikan posisi menurut prioritas. Sebuah pilihan diterima hanya kalau semua orang yang belum kebagian masih bisa ditempatkan: anggota kelompok di timnya, yang lain di tim mana pun. Periksa dengan pencocokan slot. Setelah itu isi sisa slot, kiper terakhir.
 4. Pemain tanpa kelompok dibagikan ke slot yang tersisa seperti sekarang.
@@ -93,7 +93,7 @@ Algoritma, hanya kalau ada kelompok berisi minimal dua orang:
   - dua kelompok yang masing-masing punya satu kiper: keduanya tetap jadi kiper, di tim berbeda
   - dua kiper dalam satu kelompok: tetap satu tim, `checkGroups` berisi `extraGoalkeepers`
   - 8 orang satu kelompok: `groupTooBig`; tiga kelompok 4 orang di 2 tim: `groupsDontFit`
-  - 30 pendaftar: cadangannya orang yang sama dengan atau tanpa kelompok; anggota kelompok yang cadangan muncul di `onBench`
+  - 30 pendaftar: waiting list-nya orang yang sama dengan atau tanpa kelompok; anggota kelompok yang masuk waiting list muncul di `onWaitingList`
   - tanpa kelompok: posisi tiap pemain sama dengan hasil kode sebelum perubahan (nilai harapan ditulis di tes dari kode lama)
   - 44 pemain, 4 tim Sepak Bola, 5 kelompok: selesai di bawah 1 detik
 - [ ] **Step 2:** Jalankan → gagal. **Step 3:** Implementasi. **Step 4:** Lolos.
