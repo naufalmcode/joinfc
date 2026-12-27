@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatEventTime } from "@/lib/event-time";
 import { futsalTurns, paidOrder } from "@/lib/formations";
 import { layoutTeam } from "@/lib/pitch-layout";
-import { drawFormation, drawList } from "@/lib/team-canvas";
+import { drawFormation, drawList, loadLogo } from "@/lib/team-canvas";
 import { goalkeeperPosition, parseMatchPositions } from "@/lib/team-split";
 import type { EventItem } from "./types";
 
@@ -23,19 +23,19 @@ function download(image: { file: string; url: string }) {
 }
 
 /** Pictures of the teams to share: one per team, plus a list when there are several. */
-export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name: string; color: string }[] }) {
+export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name: string; color: string; captain: string | null }[] }) {
   const { t } = useI18n();
   const [images, setImages] = useState<{ file: string; url: string; title: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const count = teams.length > 1 ? teams.length + 1 : teams.length;
 
   async function create() {
-    await document.fonts.ready;
+    const [logo] = await Promise.all([loadLogo(), document.fonts.ready]);
     const positions = parseMatchPositions(ev.matchPositions);
     const goalkeeperId = goalkeeperPosition(positions)?.id;
     const ordered = paidOrder(ev.registrations);
     const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
-    const members = teams.map((_, i) => ordered.filter((r) => r.teamNumber === i + 1));
+    const members = teams.map((_, i) => ordered.filter((r) => r.teamNumber === i + 1).map((r) => ({ ...r, captain: r.id === teams[i].captain })));
 
     const made = teams.map((team, i) => {
       const { spots, turns } = layoutTeam(positions, members[i], ev.gameType);
@@ -43,7 +43,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name
         title: team.name,
         file: fileName(ev.title, String(i + 1), team.name),
         url: drawFormation({
-          title: ev.title, subtitle, team: team.name, color: team.color, spots,
+          logo, title: ev.title, subtitle, team: team.name, color: team.color, spots,
           turns: turns.map((name, n) => `${t("turnLabel")} ${n + 1}: ${name}`),
           emptyLabel: t("emptySpot"),
         }),
@@ -55,6 +55,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name
         title: t("allPlayers"),
         file: fileName(ev.title, t("allPlayers")),
         url: drawList({
+          logo,
           title: ev.title,
           subtitle,
           teams: teams.map((team, i) => {
@@ -64,6 +65,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name
               const turn = ev.gameType === "futsal" ? turns.indexOf(r) : -1;
               return {
                 name: r.name,
+                captain: r.captain,
                 label: turn >= 0 ? `${t("turnLabel")} ${turn + 1}` : positions.find((p) => p.id === r.assignedPosition)?.name ?? "?",
               };
             });

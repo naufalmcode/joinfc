@@ -77,16 +77,19 @@ export class EventRegistrationRepository implements IEventRegistrationRepository
   }
 
   async saveTeamAssignments(
+    eventId: string,
+    teamInfo: string,
     updates: { id: string; assignedPosition: string | null; teamNumber: number | null; status: string }[]
   ): Promise<void> {
-    await prisma.$transaction(
-      updates.map((u) =>
+    await prisma.$transaction([
+      prisma.event.update({ where: { id: eventId }, data: { teamInfo } }),
+      ...updates.map((u) =>
         prisma.eventRegistration.update({
           where: { id: u.id },
           data: { assignedPosition: u.assignedPosition, teamNumber: u.teamNumber, status: u.status },
         })
-      )
-    );
+      ),
+    ]);
   }
 
   async saveGroups(eventId: string, groups: string[][]): Promise<void> {

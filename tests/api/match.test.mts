@@ -143,7 +143,22 @@ test("team names and colours are cleaned and kept", async () => {
   const save = (teamInfo: unknown) => boss.send("PUT", `/api/events/${event.id}`, { teamInfo });
   const res = await save([{ name: " Garuda ", color: "#FF0000", extra: 1 }, { name: "Elang", color: "javascript:x" }]);
   assert.equal(res.status, 200);
-  assert.deepEqual(JSON.parse(res.data.teamInfo), [{ name: "Garuda", color: "#ff0000" }, { name: "Elang", color: "#2563eb" }]);
+  assert.deepEqual(JSON.parse(res.data.teamInfo), [{ name: "Garuda", color: "#ff0000", captain: null }, { name: "Elang", color: "#2563eb", captain: null }]);
   assert.equal((await boss.send("PUT", `/api/events/${event.id}`, { title: "Baru" })).data.teamInfo, res.data.teamInfo);
   assert.equal((await (await player("@Warna1", "Si Warna")).send("PUT", `/api/events/${event.id}`, { teamInfo: [] })).status, 401);
+});
+
+test("every team gets a captain, whom the admin can change", async () => {
+  const boss = await admin();
+  const { event, regs } = await matchEvent(14);
+  await boss.send("PUT", `/api/events/${event.id}`, { teamInfo: [{ name: "Garuda", color: "#ff0000" }] });
+  await boss.post(`/api/events/${event.id}/split-teams`);
+  const info = async () => JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);
+  const teams = await info();
+  const after = await regs();
+  assert.equal(teams[0].name, "Garuda");
+  assert.deepEqual(teams.map((t: { captain: string }) => after.find((r) => r.id === t.captain)?.teamNumber), [1, 2]);
+  const other = after.find((r) => r.teamNumber === 1 && r.id !== teams[0].captain)!;
+  await boss.send("PUT", `/api/events/${event.id}`, { teamInfo: [{ ...teams[0], captain: other.id }, teams[1]] });
+  assert.deepEqual((await info()).map((t: { captain: string }) => t.captain), [other.id, teams[1].captain]);
 });

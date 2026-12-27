@@ -4,7 +4,7 @@ import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrat
 import { jakartaNow } from "@/lib/db/prisma";
 import { PlayerError } from "@/lib/services/player.service";
 import { isGameType, paidOrder } from "@/lib/formations";
-import { serializeTeamInfo } from "@/lib/team-info";
+import { drawCaptains, serializeTeamInfo } from "@/lib/team-info";
 import {
   CHOICE_MODES,
   goalkeeperPosition,
@@ -238,7 +238,10 @@ export class EventService implements IEventService {
       event.teamCount
     );
 
+    const members = [...result.assignments].map(([id, a]) => ({ id, teamNumber: a.teamNumber }));
     await this.registrationRepo.saveTeamAssignments(
+      eventId,
+      drawCaptains(event.teamInfo, event.teamCount, members),
       event.registrations.map((r) => {
         const a = result.assignments.get(r.id);
         const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;

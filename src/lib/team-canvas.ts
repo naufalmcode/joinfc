@@ -1,10 +1,28 @@
-// Draws the team pictures in the browser. No external images, so the canvas
-// can always be saved.
+// Draws the team pictures in the browser. Only images from this site, so the
+// canvas can always be saved.
 import type { Spot } from "@/lib/pitch-layout";
 import { textOn } from "@/lib/team-info";
 
 const WIDTH = 1080;
 const PAD = 60;
+const LOGO = 150;
+
+/** Null when it cannot be loaded; the pictures are still useful without it. */
+export function loadLogo(): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = "/logo-joinfc.png";
+  });
+}
+
+/** Top right corner; returns the width left for the title. */
+function drawLogo(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null): number {
+  if (!logo) return WIDTH - 2 * PAD;
+  ctx.drawImage(logo, WIDTH - PAD - LOGO, 40, LOGO, LOGO);
+  return WIDTH - 2 * PAD - LOGO - 30;
+}
 
 function newCanvas(height: number) {
   const canvas = document.createElement("canvas");
@@ -47,8 +65,24 @@ function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, col
   ctx.stroke();
 }
 
+/** The captain's yellow C. */
+function captainBadge(ctx: CanvasRenderingContext2D, font: (size: number, weight?: number) => void, x: number, y: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, 17, 0, Math.PI * 2);
+  ctx.fillStyle = "#facc15";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#111827";
+  ctx.stroke();
+  ctx.fillStyle = "#111827";
+  ctx.textAlign = "center";
+  font(24, 700);
+  ctx.fillText("C", x, y + 1);
+}
+
 /** One team in its formation. */
-export function drawFormation({ title, subtitle, team, color, spots, turns, emptyLabel }: {
+export function drawFormation({ title, subtitle, team, color, spots, turns, emptyLabel, logo }: {
+  logo: HTMLImageElement | null;
   title: string;
   subtitle: string;
   team: string;
@@ -65,17 +99,22 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
   const turnLines = turns.length > 0 ? wrap(measure.ctx, turns.join("  •  "), WIDTH - 2 * PAD) : [];
   const { canvas, ctx, font } = newCanvas(top + pitchHeight + 40 + (turnLines.length ? turnLines.length * 46 + 20 : 0));
 
+  const room = drawLogo(ctx, logo);
   dot(ctx, PAD + 38, 88, 36, color);
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "left";
-  font(64, 700);
-  ctx.fillText(fit(ctx, team, WIDTH - 2 * PAD - 100), PAD + 100, 88);
+  // Long team names get smaller before they are cut off
+  for (let size = 64; size >= 44; size -= 4) {
+    font(size, 700);
+    if (ctx.measureText(team).width <= room - 100) break;
+  }
+  ctx.fillText(fit(ctx, team, room - 100), PAD + 100, 88);
   font(32);
   ctx.fillStyle = "#d1d5db";
-  ctx.fillText(fit(ctx, title, WIDTH - 2 * PAD), PAD, 156);
+  ctx.fillText(fit(ctx, title, room), PAD, 156);
   font(28);
   ctx.fillStyle = "#9ca3af";
-  ctx.fillText(fit(ctx, subtitle, WIDTH - 2 * PAD), PAD, 196);
+  ctx.fillText(fit(ctx, subtitle, room), PAD, 196);
 
   // Pitch, own goal at the bottom
   const left = 40;
@@ -103,7 +142,7 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
     const x = left + spot.x * width;
     const y = top + pitchHeight - 30 - spot.y * (pitchHeight - 60) - 20;
     const inLine = spots.filter((s) => s.y === spot.y).length;
-    const room = Math.min(300, (width / Math.max(inLine, 1)) - 12, 2 * (Math.min(x - left, left + width - x) - 4));
+    const space = Math.min(300, (width / Math.max(inLine, 1)) - 12, 2 * (Math.min(x - left, left + width - x) - 4));
     ctx.globalAlpha = spot.name ? 1 : 0.45;
     dot(ctx, x, y - 24, 38, spot.name ? color : "#374151");
     if (spot.name) {
@@ -111,11 +150,12 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
       font(34, 700);
       ctx.fillText([...spot.name][0].toUpperCase(), x, y - 22);
     }
+    if (spot.captain) captainBadge(ctx, font, x + 34, y - 52);
     font(30, 700);
-    const name = fit(ctx, spot.name || emptyLabel, room - 20);
+    const name = fit(ctx, spot.name || emptyLabel, space - 20);
     const nameWidth = ctx.measureText(name).width;
     font(24);
-    const label = fit(ctx, spot.label, room - 20);
+    const label = fit(ctx, spot.label, space - 20);
     const boxWidth = Math.max(nameWidth, ctx.measureText(label).width) + 20;
     ctx.fillStyle = "rgba(0,0,0,0.6)";
     ctx.fillRect(x - boxWidth / 2, y + 20, boxWidth, 66);
@@ -135,10 +175,11 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
 }
 
 /** Everybody with their team. */
-export function drawList({ title, subtitle, teams, waiting }: {
+export function drawList({ title, subtitle, teams, waiting, logo }: {
+  logo: HTMLImageElement | null;
   title: string;
   subtitle: string;
-  teams: { name: string; color: string; rows: { name: string; label: string }[] }[];
+  teams: { name: string; color: string; rows: { name: string; label: string; captain: boolean }[] }[];
   /** Label and names, or null when nobody is waiting. */
   waiting: string | null;
 }): string {
@@ -151,15 +192,16 @@ export function drawList({ title, subtitle, teams, waiting }: {
   const measure = newCanvas(1);
   measure.font(30);
   const waitingLines = waiting ? wrap(measure.ctx, waiting, WIDTH - 2 * PAD) : [];
-  const top = 190;
+  const top = 220;
   const { canvas, ctx, font } = newCanvas(top + heights.reduce((a, h) => a + h + gap, 0) + (waitingLines.length ? waitingLines.length * 44 + 20 : 0) + 30);
 
+  const room = drawLogo(ctx, logo);
   ctx.fillStyle = "#ffffff";
   font(54, 700);
-  ctx.fillText(fit(ctx, title, WIDTH - 2 * PAD), PAD, 80);
+  ctx.fillText(fit(ctx, title, room), PAD, 88);
   font(30);
   ctx.fillStyle = "#9ca3af";
-  ctx.fillText(fit(ctx, subtitle, WIDTH - 2 * PAD), PAD, 138);
+  ctx.fillText(fit(ctx, subtitle, room), PAD, 146);
 
   let y = top;
   pairs.forEach((pair, p) => {
@@ -182,7 +224,12 @@ export function drawList({ title, subtitle, teams, waiting }: {
         ctx.textAlign = "left";
         ctx.fillStyle = "#f3f4f6";
         font(30);
-        ctx.fillText(fit(ctx, `${n + 1}. ${r.name}`, cardWidth - labelWidth - 64), x + 24, rowY);
+        const name = fit(ctx, `${n + 1}. ${r.name}`, cardWidth - labelWidth - 64 - (r.captain ? 44 : 0));
+        ctx.fillText(name, x + 24, rowY);
+        if (r.captain) {
+          captainBadge(ctx, font, x + 24 + ctx.measureText(name).width + 26, rowY - 1);
+          ctx.textAlign = "left";
+        }
       });
     });
     y += heights[p] + gap;

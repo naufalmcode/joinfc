@@ -72,7 +72,7 @@ model Event {
   matchMode      Boolean             @default(false)
   teamCount      Int                 @default(2)
   matchPositions String              @default("[]") // JSON: [{ id, role, name, perTeam, isGoalkeeper }]
-  teamInfo       String? // JSON: [{ name, color }] per team, set by the admin
+  teamInfo       String? // JSON: [{ name, color, captain }] per team
   choiceMode     String              @default("rankAll") // single | rankSome | rankAll
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt

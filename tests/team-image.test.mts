@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPositions, FORMATIONS } from "../src/lib/formations.ts";
 import { layoutTeam } from "../src/lib/pitch-layout.ts";
-import { parseTeamInfo, serializeTeamInfo, textOn } from "../src/lib/team-info.ts";
+import { drawCaptains, parseTeamInfo, serializeTeamInfo, textOn } from "../src/lib/team-info.ts";
 
 const members = (positions: { id: string; perTeam: number }[]) =>
   positions.flatMap((p) => Array.from({ length: p.perTeam }, (_, i) => ({ name: `${p.id}${i}`, assignedPosition: p.id })));
@@ -55,11 +55,29 @@ test("team names and colours", () => {
   assert.equal(new Set(parseTeamInfo("rusak", 10).map((t) => t.color)).size, 10);
   const saved = serializeTeamInfo([{ name: "  Garuda  ", color: "#FF0000" }, { name: "x".repeat(99), color: "red" }, null]);
   const [a, b, c] = parseTeamInfo(saved, 3);
-  assert.deepEqual(a, { name: "Garuda", color: "#ff0000" });
+  assert.deepEqual(a, { name: "Garuda", color: "#ff0000", captain: null });
   assert.equal(b.name.length, 24);
   assert.equal(b.color, empty[1].color);
   assert.deepEqual(c, empty[2]);
   assert.equal(serializeTeamInfo("x"), null);
   assert.equal(textOn("#ffffff"), "#111827");
   assert.equal(textOn("#111827"), "#ffffff");
+});
+
+test("captains are drawn from their own team and names are kept", () => {
+  const info = serializeTeamInfo([{ name: "Garuda", color: "#ff0000", captain: "old" }]);
+  const members = [["a", 1], ["b", 1], ["c", 2]].map(([id, teamNumber]) => ({ id: id as string, teamNumber: teamNumber as number }));
+  const draw = (random: number) => parseTeamInfo(drawCaptains(info, 3, members, () => random), 3);
+  assert.deepEqual(draw(0).map((t) => t.captain), ["a", "c", null]);
+  assert.deepEqual(draw(0.99).map((t) => t.captain), ["b", "c", null]);
+  assert.deepEqual([draw(0)[0].name, draw(0)[0].color], ["Garuda", "#ff0000"]);
+});
+
+test("the captain is marked on the pitch and among the futsal turns", () => {
+  const mini = buildPositions("miniSoccer", "7", []);
+  const { spots } = layoutTeam(mini, members(mini).map((m) => ({ ...m, captain: m.name === "tengah0" })), "miniSoccer");
+  assert.deepEqual(spots.filter((s) => s.captain).map((s) => s.name), ["tengah0"]);
+  const futsal = buildPositions("futsal", "7", []);
+  const { turns } = layoutTeam(futsal, members(futsal).map((m) => ({ ...m, captain: m.name === "pemain4" })), "futsal");
+  assert.deepEqual(turns, ["pemain4 (C)", "pemain5"]);
 });

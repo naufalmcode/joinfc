@@ -29,7 +29,7 @@ export default function MatchDetail({
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [groupError, setGroupError] = useState("");
-  // Names and colours being edited; null when they are as saved
+  // Names and colours being edited; null when they are as saved. Captains are saved at once.
   const [draft, setDraft] = useState<TeamInfo[] | null>(null);
   const [savingTeams, setSavingTeams] = useState(false);
   const [teamsError, setTeamsError] = useState("");
@@ -83,29 +83,36 @@ export default function MatchDetail({
   }
 
   const savedTeams = parseTeamInfo(ev.teamInfo, ev.teamCount);
-  const teams = savedTeams.map((team, i) => draft?.[i] ?? team);
+  const teams = savedTeams.map((team, i) => ({
+    ...team,
+    name: draft?.[i]?.name ?? team.name,
+    color: draft?.[i]?.color ?? team.color,
+    // Someone who was removed or moved is no captain any more
+    captain: regs.some((r) => r.id === team.captain && r.teamNumber === i + 1) ? team.captain : null,
+  }));
   const teamName = (number: number) => teams[number - 1]?.name.trim() || `${t("teamLabel")} ${number}`;
-  const shownTeams = teams.map((team, i) => ({ color: team.color, name: teamName(i + 1) }));
+  const shownTeams = teams.map((team, i) => ({ ...team, name: teamName(i + 1) }));
 
   function editTeam(index: number, patch: Partial<TeamInfo>) {
     setDraft(teams.map((team, i) => (i === index ? { ...team, ...patch } : team)));
   }
 
-  async function saveTeams() {
+  async function saveTeams(teamInfo: TeamInfo[]): Promise<boolean> {
     setSavingTeams(true);
     setTeamsError("");
     try {
       const res = await fetch(`/api/events/${ev.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ teamInfo: teams }),
+        body: JSON.stringify({ teamInfo }),
       });
       const data = await res.json();
       if (!data.success) throw new Error();
       await onChanged();
-      setDraft(null);
+      return true;
     } catch {
       setTeamsError(t("teamInfoSaveFailed"));
+      return false;
     } finally {
       setSavingTeams(false);
     }
@@ -285,14 +292,14 @@ export default function MatchDetail({
               ))}
             </div>
             {draft && (
-              <button type="button" onClick={saveTeams} disabled={savingTeams}
+              <button type="button" onClick={async () => { if (await saveTeams(teams)) setDraft(null); }} disabled={savingTeams}
                 className="mt-2 px-3 py-1.5 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
                 {savingTeams ? t("loading") : t("save")}
               </button>
             )}
-            {teamsError && <p className="text-red-400 text-sm mt-2">{teamsError}</p>}
           </div>
         )}
+        {teamsError && <p role="alert" className="text-red-400 text-sm mb-3">{teamsError}</p>}
 
         {!hasTeams ? (
           <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
@@ -318,6 +325,15 @@ export default function MatchDetail({
                     <span className="w-4 h-4 rounded-full border border-white/70 shrink-0" style={{ backgroundColor: teams[team - 1].color }} />
                     <span>{teamName(team)} ({inTeam.length})</span>
                   </h5>
+                  <label className="flex items-center gap-2 text-sm mb-2">
+                    <span className="text-yellow-300 shrink-0">Ⓒ {t("captain")}</span>
+                    <select value={teams[team - 1].captain ?? ""} disabled={savingTeams || inTeam.length === 0}
+                      onChange={(e) => saveTeams(savedTeams.map((s, i) => (i === team - 1 ? { ...s, captain: e.target.value } : s)))}
+                      className="min-w-0 flex-1 px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 admin-input disabled:opacity-50">
+                      {!teams[team - 1].captain && <option value="" disabled>{t("chooseCaptain")}</option>}
+                      {inTeam.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                    </select>
+                  </label>
                   {rows.map(([label, members], i) => (
                     <div key={i} className="text-sm mb-1">
                       <span className="text-gray-400">{label}:</span>{" "}

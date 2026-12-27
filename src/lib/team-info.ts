@@ -1,4 +1,4 @@
-// Names and colours the admin gives to the teams of an event. Pure functions
+// Names, colours and captains of the teams of an event. Pure functions
 // only, no "@/" imports, so the tests can load this file directly.
 
 export interface TeamInfo {
@@ -6,6 +6,8 @@ export interface TeamInfo {
   name: string;
   /** #rrggbb */
   color: string;
+  /** Registration id; may point to someone who has left the team since. */
+  captain: string | null;
 }
 
 export const TEAM_NAME_MAX = 24;
@@ -13,10 +15,11 @@ export const TEAM_NAME_MAX = 24;
 const COLORS = ["#dc2626", "#2563eb", "#facc15", "#ffffff", "#111827", "#f97316", "#9333ea", "#16a34a", "#ec4899", "#06b6d4"];
 
 function toTeamInfo(value: unknown, index: number): TeamInfo {
-  const { name, color } = (value ?? {}) as { name?: unknown; color?: unknown };
+  const { name, color, captain } = (value ?? {}) as { name?: unknown; color?: unknown; captain?: unknown };
   return {
     name: typeof name === "string" ? name.trim().slice(0, TEAM_NAME_MAX) : "",
     color: typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : COLORS[index % COLORS.length],
+    captain: typeof captain === "string" && captain.length <= 50 ? captain : null,
   };
 }
 
@@ -33,6 +36,21 @@ export function parseTeamInfo(raw: string | null | undefined, teamCount: number)
 /** The cleaned JSON for the database, or null when it is not a list. */
 export function serializeTeamInfo(value: unknown): string | null {
   return Array.isArray(value) ? JSON.stringify(value.slice(0, 100).map(toTeamInfo)) : null;
+}
+
+/** The team info with a random captain for every team. */
+export function drawCaptains(
+  raw: string | null,
+  teamCount: number,
+  members: { id: string; teamNumber: number }[],
+  random: () => number = Math.random
+): string {
+  return JSON.stringify(
+    parseTeamInfo(raw, teamCount).map((team, i) => {
+      const own = members.filter((m) => m.teamNumber === i + 1);
+      return { ...team, captain: own[Math.floor(random() * own.length)]?.id ?? null };
+    })
+  );
 }
 
 /** Dark or white, whichever is readable on the colour. */
