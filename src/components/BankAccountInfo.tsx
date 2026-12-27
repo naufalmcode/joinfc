@@ -3,24 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { parseBankAccount } from "@/lib/bank-account";
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Clipboard API is missing on http and in some in-app browsers
-    const el = document.createElement("textarea");
-    el.value = text;
-    el.style.position = "fixed";
-    el.style.opacity = "0";
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand("copy");
-    el.remove();
-    return ok;
-  }
-}
+import { copyText } from "@/lib/copy-text";
 
 /** Transfer details with a copy button for the account number. */
 export default function BankAccountInfo({ value }: { value: string }) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { enUS, id as idLocale } from "date-fns/locale";
 import NameField from "@/components/NameField";
+import SaveUsernameModal from "@/components/SaveUsernameModal";
 import { apiErrorText, LanguageToggle, useI18n } from "@/lib/i18n";
 import { MIN_AGE, MIN_BIRTH_YEAR, nicknameKey, normalizeUsername, safeNextPath } from "@/lib/player-rules";
 
@@ -22,6 +23,8 @@ export default function LoginPage() {
   const [birthYear, setBirthYear] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Set after registering, to show the username before going on
+  const [registered, setRegistered] = useState<string | null>(null);
 
   // Someone who is still signed in goes straight on
   useEffect(() => {
@@ -48,7 +51,11 @@ export default function LoginPage() {
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (data.success) return openNextPage(); // stays "loading" until the page changes
+      if (data.success) {
+        // Stays "loading" until the page changes
+        if (view === "register") return setRegistered(data.data.username);
+        return openNextPage();
+      }
       setError(data.error || "somethingWrong");
     } catch {
       setError("somethingWrong");
@@ -62,6 +69,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white px-4 py-16">
       <div className="fixed top-4 right-4"><LanguageToggle /></div>
+      {registered && <SaveUsernameModal username={registered} onDone={openNextPage} />}
       <div className="bg-gray-800 p-6 md:p-8 rounded-xl w-full max-w-md">
         <h1 className="text-2xl font-bold">{t(view === "login" ? "playerLogin" : "playerRegister")}</h1>
         <p className="text-gray-400 text-sm mt-1 mb-6">{t(view === "login" ? "playerLoginHint" : "playerRegisterHint")}</p>

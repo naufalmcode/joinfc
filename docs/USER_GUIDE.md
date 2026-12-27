@@ -35,6 +35,7 @@ Semua halaman publik baru terbuka setelah masuk.
 - **Belum punya akun:** klik **"Belum punya akun? Daftar"**, lalu isi username, nama panggilan, serta bulan dan tahun lahir
 - Username dan nama panggilan tidak boleh sama dengan milik orang lain. Ketersediaannya langsung terlihat saat mengetik
 - Username 4–20 karakter tanpa spasi, wajib ada huruf besar, huruf kecil, angka, dan simbol. Contoh: `@JoinFC20` atau `Jo!nFC20` (hanya contoh, tidak bisa dipakai). Besar kecilnya huruf harus sama saat masuk. Akun lama tetap bisa masuk dengan username lamanya
+- Setelah akun jadi, muncul pop up berisi username dengan tombol **Salin username**. Simpan di aplikasi Catatan di HP supaya tidak lupa
 - Setelah masuk, halaman yang tadi dibuka langsung tampil. HP mengingat akunnya selama 1 tahun
 - Klik nama kamu di pojok kanan atas untuk mengganti nama panggilan atau keluar
 
