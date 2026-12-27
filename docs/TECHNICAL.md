@@ -365,6 +365,13 @@ GET konten (events, news, highlights, jerseys, votes, calendar) menjawab 401 kal
 - Link lokasi Google Maps
 - `countByEventIdAndPosition()` menghitung registrasi dengan status `IN ["registered", "confirmed"]` (waiting tidak dihitung)
 
+**Mode match**
+
+- `events.gameType` (`futsal` | `miniSoccer` | `football` | null untuk event lama). Posisi dan formasi ada di `src/lib/formations.ts`; `buildPositions` mempertahankan `id` posisi yang sudah ada karena dirujuk `positionPrefs`
+- `event_registrations.groupNumber`: nomor yang sama berarti minta satu tim. Diatur lewat `PUT /api/events/[id]/groups` (admin), tidak dikirim ke pemain
+- `src/lib/team-split.ts`: siapa yang main ditentukan tanpa melihat kelompok, lalu kelompok ditempatkan utuh. `GroupError` (`groupTooBig`, `groupsDontFit`) kalau mustahil, dan tim lama tidak berubah
+- Bagi tim juga mengubah status: tidak kebagian tempat menjadi `waiting`, kebagian tempat dari `waiting` menjadi `registered`
+
 ### 5. Jersey Launch
 - Grid nomor 0-99 dengan tooltip nama pemilik
 - Field "Nama Pendaftar" terpisah dari "Nama Jersey" (tercetak)

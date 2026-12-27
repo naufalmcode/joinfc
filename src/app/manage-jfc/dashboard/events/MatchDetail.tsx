@@ -1,0 +1,274 @@
+"use client";
+
+import { useState } from "react";
+import { apiErrorText, useI18n } from "@/lib/i18n";
+import MatchGuide from "@/components/MatchGuide";
+import { futsalTurns, paidOrder } from "@/lib/formations";
+import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs } from "@/lib/team-split";
+import { formatStoredWib } from "@/lib/event-time";
+import type { EventItem, EventReg } from "./types";
+
+/** 1 → A, 2 → B, … */
+const groupLetter = (group: number) => (group <= 26 ? String.fromCharCode(64 + group) : String(group));
+
+/** Participants, same-team groups and teams of a match event. */
+export default function MatchDetail({
+  ev, splitting, splitMsg, onSplit, onPayment, onDelete, onChanged,
+}: {
+  ev: EventItem;
+  splitting: boolean;
+  splitMsg: { text: string; error?: boolean } | null;
+  onSplit: () => void;
+  onPayment: (regId: string, status: "paid" | "unpaid") => void;
+  onDelete: (regId: string) => void;
+  onChanged: () => Promise<void>;
+}) {
+  const { t } = useI18n();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [groupError, setGroupError] = useState("");
+
+  const positions = parseMatchPositions(ev.matchPositions);
+  const goalkeeperId = goalkeeperPosition(positions)?.id;
+  const posName = (id: string | null) => positions.find((p) => p.id === id)?.name ?? "-";
+  const regs = ev.registrations;
+  const nameOf = (id: string) => regs.find((r) => r.id === id)?.name ?? "-";
+  const ordered = paidOrder(regs);
+  const hasTeams = regs.some((r) => r.teamNumber !== null);
+  const waiting = ordered.filter((r) => r.status === "waiting");
+  // Registered after the teams were made, while there was still room
+  const withoutTeam = hasTeams ? ordered.filter((r) => r.teamNumber === null && r.status !== "waiting") : [];
+
+  const groups = [...new Set(regs.flatMap((r) => r.groupNumber ?? []))].sort((a, b) => a - b)
+    .map((number) => ({ number, members: regs.filter((r) => r.groupNumber === number) }));
+  const picked = selected.filter((id) => regs.some((r) => r.id === id && r.groupNumber === null));
+  const issues = checkGroups(
+    ordered.map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), group: r.groupNumber })),
+    positions,
+    ev.teamCount
+  );
+  const blocked = issues.some((i) => i.kind === "tooBig" || i.kind === "dontFit");
+  const groupsApart = groups.some((g) => new Set(g.members.flatMap((r) => r.teamNumber ?? [])).size > 1);
+
+  async function saveGroups(next: string[][]) {
+    setSaving(true);
+    setGroupError("");
+    try {
+      const res = await fetch(`/api/events/${ev.id}/groups`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        // A group that shrinks to one person is no group any more
+        body: JSON.stringify({ groups: next.filter((g) => g.length > 1) }),
+      });
+      const data = await res.json();
+      if (data.success) setSelected([]);
+      else setGroupError(apiErrorText(t, data.error, "groupSaveFailed"));
+      await onChanged();
+    } catch {
+      setGroupError(t("groupSaveFailed"));
+    } finally {
+      setSaving(false);
+    }
+  }
+  const memberIds = groups.map((g) => g.members.map((r) => r.id));
+
+  const issueText = (issue: (typeof issues)[number]) => {
+    const names = issue.playerIds.map(nameOf).join(", ");
+    const group = issue.group ? `${t("groupLabel")} ${groupLetter(issue.group)}: ` : "";
+    const text = {
+      tooBig: t("groupTooBig"),
+      dontFit: t("groupsDontFit"),
+      extraGoalkeepers: `${t("groupExtraGoalkeepers")} (${names})`,
+      onWaitingList: `${t("groupOnWaitingList")}: ${names}`,
+    }[issue.kind];
+    return group + text;
+  };
+
+  const member = (r: EventReg) => (
+    <span key={r.id}>
+      {r.name}
+      {r.groupNumber !== null && <GroupBadge group={r.groupNumber} label={t("groupLabel")} />}
+    </span>
+  );
+  const list = (members: EventReg[]) =>
+    members.length === 0 ? "—" : members.flatMap((r, i) => (i === 0 ? [member(r)] : [", ", member(r)]));
+
+  return (
+    <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">
+      <div>
+        <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
+        {regs.length === 0 ? (
+          <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+        ) : (
+          <div className="overflow-x-auto -mx-6 px-6">
+            <table className="w-full text-sm min-w-[800px]">
+              <thead>
+                <tr className="text-gray-400 text-left">
+                  <th className="py-1">{t("groupLabel")}</th>
+                  <th className="py-1">#</th>
+                  <th className="py-1">{t("name")}</th>
+                  <th className="py-1">{t("phoneCol")}</th>
+                  <th className="py-1">{t("prioritiesCol")}</th>
+                  <th className="py-1">{t("paymentCol")}</th>
+                  <th className="py-1">{t("resultCol")}</th>
+                  <th className="py-1">{t("actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {regs.map((r, i) => {
+                  const prefs = parsePrefs(r.positionPrefs);
+                  const rank = r.assignedPosition ? prefs.indexOf(r.assignedPosition) : -1;
+                  return (
+                    <tr key={r.id} className="text-gray-300 border-t border-gray-700 align-top">
+                      <td className="py-1.5">
+                        {r.groupNumber !== null ? <GroupBadge group={r.groupNumber} label={t("groupLabel")} /> : (
+                          <input type="checkbox" checked={selected.includes(r.id)} aria-label={`${t("groupPick")} ${r.name}`}
+                            onChange={(e) => setSelected((cur) => (e.target.checked ? [...cur, r.id] : cur.filter((id) => id !== r.id)))}
+                            className="w-4 h-4 cursor-pointer" />
+                        )}
+                      </td>
+                      <td className="py-1.5">{i + 1}</td>
+                      <td className="py-1.5">{r.name}</td>
+                      <td className="py-1.5">{r.phone || "-"}</td>
+                      <td className="py-1.5 text-xs">{prefs.map((id, n) => (prefs.length > 1 ? `${n + 1}. ` : "") + posName(id)).join(", ") || "-"}</td>
+                      <td className="py-1.5">
+                        <button
+                          onClick={() => onPayment(r.id, r.paymentStatus === "paid" ? "unpaid" : "paid")}
+                          className={`px-2 py-0.5 rounded text-xs font-medium text-white ${r.paymentStatus === "paid" ? "bg-green-700 hover:bg-green-600" : "bg-gray-600 hover:bg-gray-500"}`}
+                        >
+                          {r.paymentStatus === "paid" ? `✓ ${t("paid")}` : t("unpaid")}
+                        </button>
+                        {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{formatStoredWib(r.paidAt, "yyyy/MM/dd HH:mm")}</div>}
+                      </td>
+                      <td className="py-1.5 text-xs">
+                        {r.teamNumber !== null ? (
+                          <>
+                            {t("teamLabel")} {r.teamNumber} · {posName(r.assignedPosition)}
+                            {rank < 0 && <span className="text-yellow-400"> ({t("outsideChoices")})</span>}
+                          </>
+                        ) : r.status === "waiting" ? <span className="text-yellow-400">{t("waitingListLabel")}</span>
+                          : hasTeams ? <span className="text-yellow-400">{t("noTeamYet")}</span> : "-"}
+                      </td>
+                      <td className="py-1.5">
+                        <button onClick={() => onDelete(r.id)}
+                          className="px-2 py-0.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs transition">{t("delete")}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {regs.length > 1 && (
+        <div>
+          <h4 className="text-white font-semibold">{t("groupsTitle")}</h4>
+          <p className="text-gray-400 text-sm mb-3">{t("groupsHint")}</p>
+          {picked.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <button type="button" disabled={saving || picked.length < 2} onClick={() => saveGroups([...memberIds, picked])}
+                className="px-3 py-1.5 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
+                {t("groupCreate")} ({picked.length})
+              </button>
+              {groups.map((g, i) => (
+                <button key={g.number} type="button" disabled={saving}
+                  onClick={() => saveGroups(memberIds.map((ids, j) => (i === j ? [...ids, ...picked] : ids)))}
+                  className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm disabled:opacity-50">
+                  {t("groupAddTo")} {groupLetter(g.number)}
+                </button>
+              ))}
+            </div>
+          )}
+          <ul className="space-y-2">
+            {groups.map((g, i) => (
+              <li key={g.number} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-white font-medium">{t("groupLabel")} {groupLetter(g.number)} ({g.members.length}):</span>
+                {g.members.map((r) => (
+                  <span key={r.id} className="inline-flex items-center gap-1 bg-gray-700 text-gray-200 rounded px-2 py-0.5">
+                    {r.name}
+                    <button type="button" disabled={saving} aria-label={`${t("groupRemove")} ${r.name}`} title={t("groupRemove")}
+                      onClick={() => saveGroups(memberIds.map((ids) => ids.filter((id) => id !== r.id)))}
+                      className="text-gray-400 hover:text-white px-1">✕</button>
+                  </span>
+                ))}
+                <button type="button" disabled={saving} onClick={() => saveGroups(memberIds.filter((_, j) => j !== i))}
+                  className="text-gray-400 hover:text-white underline text-xs">{t("groupDisband")}</button>
+              </li>
+            ))}
+          </ul>
+          {groupError && <p className="text-red-400 text-sm mt-2">{groupError}</p>}
+        </div>
+      )}
+
+      <div>
+        {(issues.length > 0 || groupsApart) && (
+          <ul className="mb-3 space-y-1 text-sm">
+            {issues.map((issue) => (
+              <li key={`${issue.kind}${issue.group ?? ""}`}
+                className={issue.kind === "tooBig" || issue.kind === "dontFit" ? "text-red-400" : "text-yellow-300"}>
+                ⚠️ {issueText(issue)}
+              </li>
+            ))}
+            {groupsApart && <li className="text-yellow-300">⚠️ {t("groupsNeedReshuffle")}</li>}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <button onClick={onSplit} disabled={splitting || saving || blocked || regs.length === 0}
+            className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
+            {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
+          </button>
+          {splitMsg && (
+            <span className={`text-sm ${splitMsg.error ? "text-red-400" : "text-yellow-300"}`}>{splitMsg.text}</span>
+          )}
+        </div>
+
+        {!hasTeams ? (
+          <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {Array.from({ length: ev.teamCount }, (_, i) => i + 1).map((team) => {
+              const inTeam = ordered.filter((r) => r.teamNumber === team);
+              const at = (id: string) => inTeam.filter((r) => r.assignedPosition === id);
+              const { starters, turns } = futsalTurns(inTeam.filter((r) => r.assignedPosition !== goalkeeperId));
+              const rows: [string, EventReg[]][] = ev.gameType === "futsal"
+                ? [
+                    ...positions.filter((p) => p.id === goalkeeperId).map((p): [string, EventReg[]] => [p.name, at(p.id)]),
+                    [t("startsFirst"), starters],
+                    ...turns.map((r, i): [string, EventReg[]] => [`${t("turnLabel")} ${i + 1}`, [r]]),
+                  ]
+                : positions.map((p) => [p.name, at(p.id)]);
+              return (
+                <div key={team} className="bg-gray-700/60 rounded-lg p-3">
+                  <h5 className="text-white font-semibold mb-2">{t("teamLabel")} {team} ({inTeam.length})</h5>
+                  {rows.map(([label, members], i) => (
+                    <div key={i} className="text-sm mb-1">
+                      <span className="text-gray-400">{label}:</span>{" "}
+                      <span className="text-gray-200">{list(members)}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {waiting.length > 0 && (
+          <p className="text-sm text-yellow-300 mt-3">{t("waitingListLabel")}: {waiting.map((r) => r.name).join(", ")}</p>
+        )}
+        {withoutTeam.length > 0 && (
+          <p className="text-sm text-yellow-300 mt-3">{t("noTeamYet")}: {withoutTeam.map((r) => r.name).join(", ")}. {t("reshuffleToInclude")}</p>
+        )}
+      </div>
+
+      <MatchGuide />
+    </div>
+  );
+}
+
+function GroupBadge({ group, label }: { group: number; label: string }) {
+  const letter = groupLetter(group);
+  return (
+    <span title={`${label} ${letter}`} className="ml-1 px-1.5 rounded bg-purple-800 text-purple-200 text-xs font-semibold">{letter}</span>
+  );
+}

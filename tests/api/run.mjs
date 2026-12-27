@@ -1,5 +1,6 @@
 // Runs the API tests against a separate "joinfc_test" schema, never the live
-// tables. Use --serve to only start the app on that schema.
+// tables. Use --serve to only start the app on that schema, or name test files
+// (e.g. "match") to run only those.
 import "dotenv/config";
 import { spawn, spawnSync } from "node:child_process";
 import { globSync } from "node:fs";
@@ -35,7 +36,8 @@ if (serve) {
       if (i > 60) throw new Error("server did not start");
       await new Promise((r) => setTimeout(r, 1000));
     }
-    const files = globSync("tests/api/*.test.mts");
+    const names = process.argv.slice(2);
+    const files = globSync("tests/api/*.test.mts").filter((f) => names.length === 0 || names.some((n) => f.includes(n)));
     status = spawnSync(process.execPath, ["--test", "--test-concurrency=1", ...files], { env, stdio: "inherit" }).status ?? 1;
   } finally {
     stop();

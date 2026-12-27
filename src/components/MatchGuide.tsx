@@ -47,6 +47,7 @@ export default function MatchGuide({ defaultOpen = false }: { defaultOpen?: bool
         <li>{t("guideStep3")}</li>
         <li>{t("guideStep4")}</li>
         <li>{t("guideStep5")}</li>
+        <li>{t("guideStep6")}</li>
       </ol>
 
       <p className="text-sm text-gray-400 mt-4 mb-2">{t("guideExample")}</p>
@@ -84,7 +85,7 @@ export default function MatchGuide({ defaultOpen = false }: { defaultOpen?: bool
                         </span>
                       </span>
                     ) : (
-                      <span className="text-yellow-400">{t("benchLabel")}</span>
+                      <span className="text-yellow-400">{t("waitingListLabel")}</span>
                     )}
                   </td>
                   <td className="py-1.5 text-white">{a ? `${t("teamLabel")} ${a.teamNumber}` : "-"}</td>

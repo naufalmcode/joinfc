@@ -3,6 +3,7 @@ import type { IEventService } from "@/lib/interfaces/service.interfaces";
 import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrations, EventSummary } from "@/lib/interfaces/repository.interfaces";
 import { jakartaNow } from "@/lib/db/prisma";
 import { PlayerError } from "@/lib/services/player.service";
+import { isGameType, paidOrder } from "@/lib/formations";
 import {
   CHOICE_MODES,
   goalkeeperPosition,
@@ -27,6 +28,7 @@ export function normalizeMatchFields<T extends Partial<Event>>(data: T, current?
   if (out.choiceMode !== undefined && !CHOICE_MODES.includes(out.choiceMode as ChoiceMode)) {
     out.choiceMode = "rankAll";
   }
+  if (out.gameType !== undefined && !isGameType(out.gameType)) out.gameType = null;
   const matchMode = out.matchMode ?? current?.matchMode ?? false;
   if (matchMode) {
     const positions = parseMatchPositions(out.matchPositions ?? current?.matchPositions);
@@ -73,12 +75,14 @@ export class EventService implements IEventService {
     teamCount?: number;
     matchPositions?: string;
     choiceMode?: string;
+    gameType?: string | null;
   }): Promise<Event> {
     const match = normalizeMatchFields({
       matchMode: !!data.matchMode,
       teamCount: data.teamCount ?? 2,
       matchPositions: data.matchPositions ?? "[]",
       choiceMode: data.choiceMode ?? "rankAll",
+      gameType: data.gameType ?? null,
       maxPlayers: data.maxPlayers,
       maxGoalkeepers: data.maxGoalkeepers,
     });
@@ -97,6 +101,7 @@ export class EventService implements IEventService {
       teamCount: match.teamCount!,
       matchPositions: match.matchPositions!,
       choiceMode: match.choiceMode!,
+      gameType: match.gameType ?? null,
     });
   }
 
@@ -119,8 +124,15 @@ export class EventService implements IEventService {
     if (event.status !== "open") throw new Error("Event is closed");
 
     if (event.matchMode) {
-      const prefs = data.positionPrefs ?? [];
       const positions = parseMatchPositions(event.matchPositions);
+      const goalkeeper = goalkeeperPosition(positions);
+      const outfield = positions.filter((p) => p.id !== goalkeeper?.id);
+      let prefs = data.positionPrefs ?? [];
+      // Player or goalkeeper says enough when there is nothing to rank (futsal)
+      if (prefs.length === 0) {
+        if (data.position === "goalkeeper" && goalkeeper) prefs = [goalkeeper.id];
+        else if (data.position !== "goalkeeper" && outfield.length === 1) prefs = [outfield[0].id];
+      }
       const error = validatePrefs(prefs, positions, event.choiceMode as ChoiceMode);
       if (error) throw new Error(error);
 
@@ -130,13 +142,14 @@ export class EventService implements IEventService {
         eventId,
         name: data.player.nickname,
         phone: data.phone,
-        position: prefs[0] === goalkeeperPosition(positions)?.id ? "goalkeeper" : "player",
+        position: prefs[0] === goalkeeper?.id ? "goalkeeper" : "player",
         status,
         paymentStatus: "unpaid",
         paidAt: null,
         positionPrefs: JSON.stringify(prefs),
         assignedPosition: null,
         teamNumber: null,
+        groupNumber: null,
         playerId: data.player.id,
       });
       return { registration, status };
@@ -162,6 +175,7 @@ export class EventService implements IEventService {
       positionPrefs: "[]",
       assignedPosition: null,
       teamNumber: null,
+      groupNumber: null,
       playerId: data.player.id,
     });
 
@@ -204,27 +218,19 @@ export class EventService implements IEventService {
   /**
    * Assigns every registration a position and team (see splitTeams).
    * Priority: paid first by paid time, then unpaid by registration time.
-   * Running it again reshuffles the teams.
+   * Whoever gets no slot goes to the waiting list. Running it again
+   * reshuffles the teams. Throws a GroupError, and changes nothing, when the
+   * groups cannot be kept together.
    */
-  async splitTeams(eventId: string): Promise<{ assigned: number; bench: number; emptySlots: number }> {
+  async splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
     if (!event.matchMode) throw new Error("Event is not in match mode");
     const positions = parseMatchPositions(event.matchPositions);
     if (totalSlots(positions, event.teamCount) === 0) throw new Error("No positions configured");
 
-    const time = (d: Date | null) => (d ? new Date(d).getTime() : Infinity);
-    const ordered = [...event.registrations].sort((a, b) => {
-      const aPaid = a.paymentStatus === "paid" ? 0 : 1;
-      const bPaid = b.paymentStatus === "paid" ? 0 : 1;
-      if (aPaid !== bPaid) return aPaid - bPaid;
-      if (aPaid === 0 && time(a.paidAt) !== time(b.paidAt)) return time(a.paidAt) - time(b.paidAt);
-      if (time(a.createdAt) !== time(b.createdAt)) return time(a.createdAt) - time(b.createdAt);
-      return a.id.localeCompare(b.id);
-    });
-
     const result = splitTeams(
-      ordered.map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs) })),
+      paidOrder(event.registrations).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), group: r.groupNumber })),
       positions,
       event.teamCount
     );
@@ -232,11 +238,24 @@ export class EventService implements IEventService {
     await this.registrationRepo.saveTeamAssignments(
       event.registrations.map((r) => {
         const a = result.assignments.get(r.id);
-        return { id: r.id, assignedPosition: a?.positionId ?? null, teamNumber: a?.teamNumber ?? null };
+        const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;
+        return { id: r.id, assignedPosition: a?.positionId ?? null, teamNumber: a?.teamNumber ?? null, status };
       })
     );
 
-    return { assigned: result.assignments.size, bench: result.bench.length, emptySlots: result.emptySlots };
+    return { assigned: result.assignments.size, waiting: result.bench.length, emptySlots: result.emptySlots };
+  }
+
+  /** Replaces all groups of an event. Every group is a list of registration ids. */
+  async saveGroups(eventId: string, groups: string[][]): Promise<void> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event) throw new PlayerError("Event not found", 404);
+    const known = new Set(event.registrations.map((r) => r.id));
+    const ids = groups.flat();
+    if (ids.some((id) => !known.has(id))) throw new PlayerError("groupUnknown", 400);
+    if (new Set(ids).size !== ids.length) throw new PlayerError("groupDuplicate", 400);
+    if (groups.some((g) => g.length < 2)) throw new PlayerError("groupTooSmall", 400);
+    await this.registrationRepo.saveGroups(eventId, groups);
   }
 
   async removeRegistration(id: string): Promise<void> {

@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
     teamCount: Number(body.teamCount || 2),
     matchPositions: JSON.stringify(body.matchPositions ?? []),
     choiceMode: body.choiceMode,
+    gameType: body.gameType ?? null,
   });
   return successResponse(event, 201);
 }

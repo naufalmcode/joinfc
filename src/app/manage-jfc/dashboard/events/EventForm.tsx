@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, ROLES, type GameType } from "@/lib/formations";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 
@@ -19,6 +20,7 @@ export interface EditableEvent {
   bankAccount: string;
   maxPlayers: number;
   maxGoalkeepers: number;
+  gameType: string | null;
   matchMode: boolean;
   teamCount: number;
   matchPositions: string;
@@ -28,7 +30,7 @@ export interface EditableEvent {
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, maxPlayers: 22, maxGoalkeepers: 3,
-  matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
+  gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
 };
 
@@ -37,9 +39,8 @@ function numberInputValue(n: number) {
   return Number.isNaN(n) ? "" : n;
 }
 
-function newPositionId() {
-  return "p" + Math.random().toString(36).slice(2, 9);
-}
+const DEFAULT_FORMATION: Record<GameType, string> = { futsal: "5", miniSoccer: "7", football: "4-4-2" };
+const FUTSAL_SIZES = Array.from({ length: 11 }, (_, i) => String(FUTSAL_ON_FIELD + i));
 
 function toForm(ev: EditableEvent): typeof EMPTY_FORM {
   return {
@@ -52,6 +53,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
+    gameType: isGameType(ev.gameType) ? ev.gameType : null,
     matchMode: ev.matchMode,
     teamCount: ev.teamCount,
     choiceMode: (ev.choiceMode as ChoiceMode) || "rankAll",
@@ -78,6 +80,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
     const { bank, date, startTime, endTime, ...rest } = form;
     const payload = {
       ...rest,
+      gameType: form.matchMode ? form.gameType : null,
       ...fromTimeInputs(date, startTime, endTime),
       bankAccount: serializeBankAccount(bank),
       maxPlayers: Number(form.maxPlayers) || 0,
@@ -117,6 +120,37 @@ export default function EventForm({ event, onSaved, onCancel }: {
     }));
   }
 
+  // Positions keep their id, so what people already chose stays valid
+  function chooseFormation(gameType: GameType, formation: string) {
+    setForm((f) => ({ ...f, gameType, matchPositions: buildPositions(gameType, formation, f.matchPositions) }));
+  }
+
+  const roles = form.gameType ? ROLES[form.gameType] : [];
+  const roleTaken = (role: string) => form.matchPositions.some((p) => p.role === role);
+
+  function toPosition(role: string | undefined, perTeam: number, others: MatchPosition[]): MatchPosition {
+    return {
+      id: newPositionId(role, others.map((p) => p.id)),
+      ...(role ? { role } : {}),
+      name: roles.find((r) => r.role === role)?.name ?? "",
+      perTeam,
+      isGoalkeeper: role === "kiper",
+    };
+  }
+
+  // Another role is another position, so it gets its own id
+  function changeRole(index: number, role: string) {
+    setForm((f) => ({
+      ...f,
+      matchPositions: f.matchPositions.map((p, i) => (i === index ? toPosition(role || undefined, p.perTeam, f.matchPositions) : p)),
+    }));
+  }
+
+  function addPosition() {
+    const free = roles.find((r) => !roleTaken(r.role))?.role;
+    setForm((f) => ({ ...f, matchPositions: [...f.matchPositions, toPosition(free, 1, f.matchPositions)] }));
+  }
+
   // Only one position can be the goalkeeper
   function toggleGoalkeeper(index: number, checked: boolean) {
     setForm((f) => ({
@@ -125,6 +159,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
     }));
   }
 
+  const goalkeeperId = goalkeeperPosition(form.matchPositions)?.id;
+  const outfieldCount = form.matchPositions.filter((p) => p.id !== goalkeeperId).length;
   const ic = "w-full px-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
 
   return (
@@ -203,9 +239,9 @@ export default function EventForm({ event, onSaved, onCancel }: {
             onChange={(e) => setForm((f) => ({
               ...f,
               matchMode: e.target.checked,
-              matchPositions: e.target.checked && f.matchPositions.length === 0
-                ? [{ id: newPositionId(), name: "", perTeam: 1 }]
-                : f.matchPositions,
+              ...(e.target.checked && f.matchPositions.length === 0
+                ? { gameType: "miniSoccer" as const, matchPositions: buildPositions("miniSoccer", DEFAULT_FORMATION.miniSoccer, []) }
+                : {}),
             }))}
             className="mt-1" />
           <span>
@@ -216,14 +252,43 @@ export default function EventForm({ event, onSaved, onCancel }: {
 
         {form.matchMode && (
           <>
+            <div>
+              <span className="block text-gray-300 text-sm mb-1">{t("gameTypeLabel")}</span>
+              <div className="grid grid-cols-3 gap-2">
+                {GAME_TYPES.map((type) => (
+                  <button key={type} type="button" aria-pressed={form.gameType === type}
+                    onClick={() => form.gameType !== type && chooseFormation(type, DEFAULT_FORMATION[type])}
+                    className={`px-2 py-2 rounded-lg border-2 text-sm font-medium text-white transition ${
+                      form.gameType === type ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
+                    }`}>
+                    {t(type)}
+                  </button>
+                ))}
+              </div>
+              {!form.gameType && <p className="text-yellow-400 text-xs mt-1">{t("gameTypeMissing")}</p>}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {form.gameType && (
+                <div>
+                  <label className="block text-gray-300 text-sm mb-1" htmlFor="formation">
+                    {t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")}
+                  </label>
+                  <select id="formation" value={matchFormation(form.gameType, form.matchPositions) ?? ""}
+                    onChange={(e) => form.gameType && chooseFormation(form.gameType, e.target.value)} className={ic}>
+                    <option value="" disabled>{t("formationCustom")}</option>
+                    {(form.gameType === "futsal" ? FUTSAL_SIZES : FORMATIONS[form.gameType].map((f) => f.id)).map((id) => (
+                      <option key={id} value={id}>{id}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("teamCount")}</label>
                 <input type="number" min={1} value={numberInputValue(form.teamCount)}
                   onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
                   className={ic} required />
               </div>
-              <div>
+              {outfieldCount > 1 && <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("choiceModeLabel")}</label>
                 <select value={form.choiceMode}
                   onChange={(e) => setForm((f) => ({ ...f, choiceMode: e.target.value as ChoiceMode }))}
@@ -232,7 +297,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
                   <option value="rankSome">{t("choiceRankSome")}</option>
                   <option value="single">{t("choiceSingle")}</option>
                 </select>
-              </div>
+              </div>}
             </div>
 
             <div>
@@ -240,16 +305,28 @@ export default function EventForm({ event, onSaved, onCancel }: {
               <div className="space-y-2">
                 {form.matchPositions.map((p, i) => (
                   <div key={p.id} className="flex gap-2 items-center">
-                    <input value={p.name} onChange={(e) => updatePosition(i, { name: e.target.value })}
-                      placeholder={t("positionName")} className={ic} required />
+                    <div className="flex-1 min-w-0 flex flex-col sm:flex-row gap-2">
+                      {form.gameType && (
+                        <select value={p.role ?? ""} onChange={(e) => changeRole(i, e.target.value)} aria-label={t("positionName")} className={ic}>
+                          {roles.map((r) => (
+                            <option key={r.role} value={r.role} disabled={r.role !== p.role && roleTaken(r.role)}>{r.name}</option>
+                          ))}
+                          <option value="">{t("positionOther")}</option>
+                        </select>
+                      )}
+                      {(!form.gameType || !p.role) && (
+                        <input value={p.name} onChange={(e) => updatePosition(i, { name: e.target.value })}
+                          placeholder={t("positionName")} className={ic} required />
+                      )}
+                    </div>
                     <input type="number" min={1} value={numberInputValue(p.perTeam)} title={t("perTeam")}
                       onChange={(e) => updatePosition(i, { perTeam: e.target.valueAsNumber })}
                       className={`${ic} !w-24`} required />
-                    <label className="flex items-center gap-1 text-sm text-gray-300 whitespace-nowrap cursor-pointer">
+                    {(!form.gameType || !p.role) && <label className="flex items-center gap-1 text-sm text-gray-300 whitespace-nowrap cursor-pointer">
                       <input type="checkbox" checked={goalkeeperPosition(form.matchPositions)?.id === p.id}
                         onChange={(e) => toggleGoalkeeper(i, e.target.checked)} />
                       🧤 {t("goalkeeper")}
-                    </label>
+                    </label>}
                     <button type="button"
                       onClick={() => setForm((f) => ({ ...f, matchPositions: f.matchPositions.filter((_, j) => j !== i) }))}
                       className="px-3 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm">✕</button>
@@ -257,9 +334,9 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 ))}
               </div>
               <button type="button"
-                onClick={() => setForm((f) => ({ ...f, matchPositions: [...f.matchPositions, { id: newPositionId(), name: "", perTeam: 1 }] }))}
+                onClick={addPosition}
                 className="mt-2 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm">{t("addPosition")}</button>
-              <p className="text-gray-400 text-xs mt-2">{t("goalkeeperFlagHint")}</p>
+              {(!form.gameType || form.matchPositions.some((p) => !p.role)) && <p className="text-gray-400 text-xs mt-2">{t("goalkeeperFlagHint")}</p>}
               <p className="text-gray-400 text-sm mt-2">
                 {t("totalSlotsLabel")}: <span className="text-white font-semibold">
                   {totalSlots(form.matchPositions, Number(form.teamCount) || 0)}

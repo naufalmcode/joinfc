@@ -4,45 +4,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
 import ConfirmModal from "@/components/ConfirmModal";
-import { useI18n } from "@/lib/i18n";
-import MatchGuide from "@/components/MatchGuide";
+import { apiErrorText, useI18n } from "@/lib/i18n";
 import EventForm from "./EventForm";
-import { parseMatchPositions, parsePrefs } from "@/lib/team-split";
+import MatchDetail from "./MatchDetail";
+import type { EventItem } from "./types";
+import { isGameType } from "@/lib/formations";
 import { formatBankAccount } from "@/lib/bank-account";
-import { formatEventTime, formatStoredWib } from "@/lib/event-time";
-
-interface EventReg {
-  id: string;
-  name: string;
-  phone: string;
-  position: string;
-  status: string;
-  createdAt: string;
-  paymentStatus: string;
-  paidAt: string | null;
-  positionPrefs: string;
-  assignedPosition: string | null;
-  teamNumber: number | null;
-}
-
-interface EventItem {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string;
-  locationUrl: string | null;
-  eventDate: string;
-  endDate: string | null;
-  bankAccount: string;
-  maxPlayers: number;
-  maxGoalkeepers: number;
-  status: string;
-  matchMode: boolean;
-  teamCount: number;
-  matchPositions: string;
-  choiceMode: string;
-  registrations: EventReg[];
-}
+import { formatEventTime } from "@/lib/event-time";
 
 export default function EventsPage() {
   const { primary } = useAdminTheme();
@@ -112,13 +80,13 @@ export default function EventsPage() {
     const res = await fetch(`/api/events/${eventId}/split-teams`, { method: "POST" });
     const data = await res.json();
     if (data.success) {
-      const { emptySlots, bench } = data.data as { emptySlots: number; bench: number };
+      const { emptySlots, waiting } = data.data as { emptySlots: number; waiting: number };
       const parts = [];
       if (emptySlots > 0) parts.push(`${t("emptySlotsWarning")}: ${emptySlots}`);
-      if (bench > 0) parts.push(`${t("benchLabel")}: ${bench}`);
+      if (waiting > 0) parts.push(`${t("waitingListLabel")}: ${waiting}`);
       setSplitMsg({ eventId, text: parts.join(" · ") || "✓" });
     } else {
-      setSplitMsg({ eventId, text: data.error || "Error", error: true });
+      setSplitMsg({ eventId, text: apiErrorText(t, data.error, "splitFailed"), error: true });
     }
     setSplitting(null);
     loadData();
@@ -189,7 +157,7 @@ export default function EventsPage() {
                   <p className="text-gray-300 text-sm mt-2">
                     {ev.matchMode ? (
                       <>
-                        🎲 {t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{ev.registrations.length}/{ev.maxPlayers}</span>
+                        🎲 {isGameType(ev.gameType) ? t(ev.gameType) : t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{ev.registrations.length - waiting}/{ev.maxPlayers}</span>
                         {" | "}{t("paid")}: <span className="text-green-400 font-semibold">{ev.registrations.filter((r) => r.paymentStatus === "paid").length}</span>
                       </>
                     ) : (
@@ -224,6 +192,7 @@ export default function EventsPage() {
                   onSplit={() => handleSplitTeams(ev.id)}
                   onPayment={updateRegPayment}
                   onDelete={(regId) => setDeleteRegId(regId)}
+                  onChanged={loadData}
                 />
               )}
 
@@ -343,124 +312,6 @@ function EditEventModal({ title, closeLabel, onClose, children }: {
         </div>
         <div className="p-6 overflow-y-auto">{children}</div>
       </div>
-    </div>
-  );
-}
-
-function MatchDetail({
-  ev, splitting, splitMsg, onSplit, onPayment, onDelete,
-}: {
-  ev: EventItem;
-  splitting: boolean;
-  splitMsg: { text: string; error?: boolean } | null;
-  onSplit: () => void;
-  onPayment: (regId: string, status: "paid" | "unpaid") => void;
-  onDelete: (regId: string) => void;
-}) {
-  const { t } = useI18n();
-  const positions = parseMatchPositions(ev.matchPositions);
-  const posName = (id: string | null) => positions.find((p) => p.id === id)?.name ?? "-";
-  const hasTeams = ev.registrations.some((r) => r.teamNumber !== null);
-  const bench = ev.registrations.filter((r) => hasTeams && r.teamNumber === null);
-  const fmt = (d: string) => formatStoredWib(d, "yyyy/MM/dd HH:mm");
-
-  return (
-    <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">
-      <div>
-        <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
-        {ev.registrations.length === 0 ? (
-          <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
-        ) : (
-          <div className="overflow-x-auto -mx-6 px-6">
-            <table className="w-full text-sm min-w-[760px]">
-              <thead>
-                <tr className="text-gray-400 text-left">
-                  <th className="py-1">#</th>
-                  <th className="py-1">{t("name")}</th>
-                  <th className="py-1">{t("phoneCol")}</th>
-                  <th className="py-1">{t("prioritiesCol")}</th>
-                  <th className="py-1">{t("paymentCol")}</th>
-                  <th className="py-1">{t("resultCol")}</th>
-                  <th className="py-1">{t("actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ev.registrations.map((r, i) => {
-                  const prefs = parsePrefs(r.positionPrefs);
-                  const rank = r.assignedPosition ? prefs.indexOf(r.assignedPosition) : -1;
-                  return (
-                    <tr key={r.id} className="text-gray-300 border-t border-gray-700 align-top">
-                      <td className="py-1.5">{i + 1}</td>
-                      <td className="py-1.5">{r.name}</td>
-                      <td className="py-1.5">{r.phone || "-"}</td>
-                      <td className="py-1.5 text-xs">{prefs.map((id, n) => `${n + 1}. ${posName(id)}`).join(", ") || "-"}</td>
-                      <td className="py-1.5">
-                        <button
-                          onClick={() => onPayment(r.id, r.paymentStatus === "paid" ? "unpaid" : "paid")}
-                          className={`px-2 py-0.5 rounded text-xs font-medium text-white ${r.paymentStatus === "paid" ? "bg-green-700 hover:bg-green-600" : "bg-gray-600 hover:bg-gray-500"}`}
-                        >
-                          {r.paymentStatus === "paid" ? `✓ ${t("paid")}` : t("unpaid")}
-                        </button>
-                        {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{fmt(r.paidAt)}</div>}
-                      </td>
-                      <td className="py-1.5 text-xs">
-                        {r.teamNumber !== null ? (
-                          <>
-                            {t("teamLabel")} {r.teamNumber} · {posName(r.assignedPosition)}
-                            {rank < 0 && <span className="text-yellow-400"> ({t("outsideChoices")})</span>}
-                          </>
-                        ) : hasTeams ? <span className="text-yellow-400">{t("benchLabel")}</span> : "-"}
-                      </td>
-                      <td className="py-1.5">
-                        <button onClick={() => onDelete(r.id)}
-                          className="px-2 py-0.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs transition">{t("delete")}</button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div>
-        <div className="flex flex-wrap items-center gap-3 mb-3">
-          <button onClick={onSplit} disabled={splitting || ev.registrations.length === 0}
-            className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
-            {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
-          </button>
-          {splitMsg && (
-            <span className={`text-sm ${splitMsg.error ? "text-red-400" : "text-yellow-300"}`}>{splitMsg.text}</span>
-          )}
-        </div>
-
-        {!hasTeams ? (
-          <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {Array.from({ length: ev.teamCount }, (_, i) => i + 1).map((team) => (
-              <div key={team} className="bg-gray-700/60 rounded-lg p-3">
-                <h5 className="text-white font-semibold mb-2">{t("teamLabel")} {team}</h5>
-                {positions.map((p) => {
-                  const members = ev.registrations.filter((r) => r.teamNumber === team && r.assignedPosition === p.id);
-                  return (
-                    <div key={p.id} className="text-sm mb-1">
-                      <span className="text-gray-400">{p.name}:</span>{" "}
-                      <span className="text-gray-200">{members.map((m) => m.name).join(", ") || "—"}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        )}
-        {bench.length > 0 && (
-          <p className="text-sm text-yellow-300 mt-3">{t("benchLabel")}: {bench.map((r) => r.name).join(", ")}</p>
-        )}
-      </div>
-
-      <MatchGuide />
     </div>
   );
 }

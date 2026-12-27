@@ -83,6 +83,16 @@ export function buildPositions(type: GameType, formation: string, current: Match
     });
 }
 
+/** The formation these positions are, or undefined when the admin changed them. */
+export function matchFormation(type: GameType, positions: MatchPosition[]): string | undefined {
+  const size = String(positions.reduce((sum, p) => sum + p.perTeam, 0));
+  const ids = type === "futsal" ? [size] : FORMATIONS[type].map((f) => f.id);
+  return ids.find((id) => {
+    const wanted = buildPositions(type, id, []);
+    return wanted.length === positions.length && wanted.every((w) => positions.some((p) => p.role === w.role && p.perTeam === w.perTeam));
+  });
+}
+
 /** Team-split priority: paid first by paid time, then unpaid by registration time. */
 export function paidOrder<T extends { id: string; paymentStatus: string; paidAt: Date | string | null; createdAt: Date | string }>(regs: T[]): T[] {
   const time = (d: Date | string | null) => (d ? new Date(d).getTime() : Infinity);

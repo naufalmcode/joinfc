@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPositions, FORMATIONS, futsalTurns, isGameType, paidOrder, roleOf, ROLES } from "../src/lib/formations.ts";
+import { buildPositions, FORMATIONS, futsalTurns, isGameType, matchFormation, paidOrder, roleOf, ROLES } from "../src/lib/formations.ts";
 
 const total = (list: { perTeam: number }[]) => list.reduce((n, p) => n + p.perTeam, 0);
 const counts = (list: { role?: string; perTeam: number }[]) => Object.fromEntries(list.map((p) => [p.role, p.perTeam]));
@@ -42,6 +42,14 @@ test("old positions are recognised by name", () => {
   assert.deepEqual(["KIPER", "bek", "Tengah ", "Sayap", "striker"].map(role), ["kiper", "bek", "tengah", "sayap", "striker"]);
   assert.equal(role("Libero"), undefined);
   assert.equal(roleOf({ id: "x", name: "Apa saja", role: "bekSayap", perTeam: 1 }), "bekSayap");
+});
+
+test("the chosen formation is recognised again", () => {
+  assert.equal(matchFormation("miniSoccer", buildPositions("miniSoccer", "8", [])), "8");
+  assert.equal(matchFormation("football", buildPositions("football", "3-5-2", [])), "3-5-2");
+  assert.equal(matchFormation("futsal", buildPositions("futsal", "7", [])), "7");
+  assert.equal(matchFormation("miniSoccer", buildPositions("miniSoccer", "7", []).slice(1)), undefined);
+  assert.equal(matchFormation("futsal", [{ id: "a", name: "Bebas", perTeam: 6 }]), undefined);
 });
 
 test("game type values", () => {

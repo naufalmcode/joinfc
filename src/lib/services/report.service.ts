@@ -2,6 +2,20 @@ import * as XLSX from "xlsx";
 import type { IReportService } from "@/lib/interfaces/service.interfaces";
 import type { IEventRepository, IJerseyLaunchRepository } from "@/lib/interfaces/repository.interfaces";
 
+function statusLabel(status: string): string {
+  if (status === "waiting") return "Waiting List";
+  return status === "confirmed" ? "Confirmed" : "Terdaftar";
+}
+
+/** Excel refuses duplicate names, some characters and more than 31 characters. */
+function sheetName(title: string, used: string[] = []): string {
+  const base = title.replace(/[\\/*?:[\]]/g, " ").replace(/^'+|'+$/g, "").trim() || "Event";
+  const taken = (name: string) => used.some((u) => u.toLowerCase() === name.toLowerCase());
+  let name = base.slice(0, 31);
+  for (let i = 2; taken(name); i++) name = `${base.slice(0, 31 - String(i).length - 3)} (${i})`;
+  return name;
+}
+
 export class ReportService implements IReportService {
   constructor(
     private readonly eventRepo: IEventRepository,
@@ -17,13 +31,13 @@ export class ReportService implements IReportService {
       Nama: r.name,
       Telepon: r.phone,
       Posisi: r.position === "goalkeeper" ? "Kiper" : "Pemain",
-      Status: r.status === "confirmed" ? "Confirmed" : "Waiting List",
+      Status: statusLabel(r.status),
       "Tanggal Daftar": new Date(r.createdAt).toLocaleString("sv-SE", { timeZone: "UTC" }),
     }));
 
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(data);
-    XLSX.utils.book_append_sheet(wb, ws, event.title.slice(0, 31));
+    XLSX.utils.book_append_sheet(wb, ws, sheetName(event.title));
     return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
   }
 
@@ -76,7 +90,7 @@ export class ReportService implements IReportService {
 
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(data);
-    XLSX.utils.book_append_sheet(wb, ws, launch.title.slice(0, 31));
+    XLSX.utils.book_append_sheet(wb, ws, sheetName(launch.title));
     return Buffer.from(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
   }
 
@@ -90,12 +104,11 @@ export class ReportService implements IReportService {
         Nama: r.name,
         Telepon: r.phone,
         Posisi: r.position === "goalkeeper" ? "Kiper" : "Pemain",
-        Status: r.status === "confirmed" ? "Confirmed" : "Waiting List",
+        Status: statusLabel(r.status),
         "Tanggal Daftar": new Date(r.createdAt).toLocaleString("sv-SE", { timeZone: "UTC" }),
       }));
       const ws = XLSX.utils.json_to_sheet(data);
-      const sheetName = event.title.slice(0, 31).replace(/[\\/*?[\]]/g, "");
-      XLSX.utils.book_append_sheet(wb, ws, sheetName || "Event");
+      XLSX.utils.book_append_sheet(wb, ws, sheetName(event.title, wb.SheetNames));
     }
 
     if (wb.SheetNames.length === 0) {

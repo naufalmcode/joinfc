@@ -58,14 +58,15 @@ export interface IEventService {
     matchMode?: boolean;
     teamCount?: number;
     matchPositions?: string;
-    choiceMode?: string;
+    gameType?: string | null; choiceMode?: string;
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;
   register(eventId: string, data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
   updateRegistration(id: string, data: { status?: string; position?: string; paymentStatus?: string }): Promise<EventRegistration>;
   removeRegistration(id: string): Promise<void>;
-  splitTeams(eventId: string): Promise<{ assigned: number; bench: number; emptySlots: number }>;
+  splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
+  saveGroups(eventId: string, groups: string[][]): Promise<void>;
 }
 
 export interface IJerseyService {

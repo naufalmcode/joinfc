@@ -142,6 +142,14 @@ Mengelola open events (main bareng):
 - **Toggle Open/Close** - Buka/tutup pendaftaran event
 - **Edit/Hapus** - Ubah atau hapus event
 
+**Mode match (bagi tim)**
+
+- Pilih jenis main: **Futsal**, **Mini Soccer** (7/8/9), atau **Sepak Bola** (4-4-2, 4-3-3, 4-2-3-1, 3-5-2). Posisi terisi otomatis dan tetap bisa diubah
+- Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
+- **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
+- **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
+- Futsal: hasil tim menampilkan siapa yang main dulu dan urutan gilirannya
+
 #### 6. Pemain
 Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan tanggal daftar.
 - **Cari** - Berdasarkan nama panggilan atau username, misalnya untuk membantu pemain yang lupa username

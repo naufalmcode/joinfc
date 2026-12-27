@@ -8,6 +8,7 @@ import Link from "next/link";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import BankAccountInfo from "@/components/BankAccountInfo";
+import { isGameType } from "@/lib/formations";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
 
 interface EventReg {
@@ -30,6 +31,7 @@ interface EventDetail {
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;
+  gameType: string | null;
   matchMode: boolean;
   teamCount: number;
   matchPositions: string;
@@ -116,9 +118,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const goalkeeper = goalkeeperPosition(positions);
   const outfield = positions.filter((p) => p.id !== goalkeeper?.id);
   // Events without a goalkeeper position skip the role step
-  const showRanking = !goalkeeper || role === "player";
+  // With one position left (futsal) there is nothing to rank
+  const showRanking = (!goalkeeper || role === "player") && outfield.length > 1;
   const prefsComplete =
-    role === "goalkeeper" ? prefs.length === 1 :
+    role === "goalkeeper" || (goalkeeper && outfield.length === 1) ? prefs.length === 1 :
+    outfield.length === 1 ? true :
     choiceMode === "single" ? prefs.length === 1 :
     choiceMode === "rankAll" ? prefs.length === outfield.length :
     prefs.length >= 1;
@@ -129,7 +133,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   function chooseRole(next: "player" | "goalkeeper") {
     if (next === role) return;
     setRole(next);
-    setPrefs(next === "goalkeeper" && goalkeeper ? [goalkeeper.id] : []);
+    if (next === "goalkeeper" && goalkeeper) setPrefs([goalkeeper.id]);
+    else setPrefs(outfield.length === 1 ? [outfield[0].id] : []);
   }
 
   function togglePref(posId: string) {
@@ -150,6 +155,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <p style={{ color: accent }}>
               {formatEventTime(event.eventDate, event.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
             </p>
+            {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
             <p className="text-gray-400">
               📍 {event.location}
               {event.locationUrl && (

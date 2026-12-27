@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n";
 import { formatBankAccount } from "@/lib/bank-account";
+import { isGameType } from "@/lib/formations";
 import { formatEventTime, formatStoredWib, toWib } from "@/lib/event-time";
 
 interface SiteSettings {
@@ -57,6 +58,8 @@ interface EventItem {
   bankAccount: string;
   maxPlayers: number;
   maxGoalkeepers: number;
+  gameType: string | null;
+  matchMode: boolean;
   registrations: EventReg[];
 }
 
@@ -357,14 +360,16 @@ export default function HomePage() {
                 <div className="space-y-4">
                   {events.map((ev) => {
                     const confirmedPlayers = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "player").length;
+                    const registered = ev.registrations.filter((r) => r.status !== "waiting").length;
                     const confirmedGK = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "goalkeeper").length;
-                    const playerSpotsLeft = ev.maxPlayers - confirmedPlayers;
+                    const playerSpotsLeft = ev.maxPlayers - (ev.matchMode ? registered : confirmedPlayers);
                     const gkSpotsLeft = ev.maxGoalkeepers - confirmedGK;
                     return (
                       <div key={ev.id} className="bg-gray-800 rounded-xl p-5">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                           <div>
                             <h3 className="text-lg font-bold text-white">{ev.title}</h3>
+                            {isGameType(ev.gameType) && <p className="text-gray-300 text-sm">⚽ {t(ev.gameType)}</p>}
                             <p className="text-sm mt-1" style={{ color: accent }}>
                               {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
                             </p>
@@ -379,11 +384,11 @@ export default function HomePage() {
                             </p>
                             <div className="mt-2 flex flex-wrap items-center gap-3">
                               <span className="text-sm text-gray-300">
-                                {t("players")}: <strong className="text-green-400">{confirmedPlayers}/{ev.maxPlayers}</strong>
+                                {ev.matchMode ? t("registeredCount") : t("players")}: <strong className="text-green-400">{ev.matchMode ? registered : confirmedPlayers}/{ev.maxPlayers}</strong>
                               </span>
-                              <span className="text-sm text-gray-300">
+                              {!ev.matchMode && <span className="text-sm text-gray-300">
                                 {t("goalkeepers")}: <strong className="text-blue-400">{confirmedGK}/{ev.maxGoalkeepers}</strong>
-                              </span>
+                              </span>}
                               {playerSpotsLeft > 0 ? (
                                 <span className="text-xs px-2 py-0.5 rounded bg-green-800 text-green-300">
                                   {playerSpotsLeft} {t("spotsLeft")}
@@ -391,7 +396,7 @@ export default function HomePage() {
                               ) : (
                                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-800 text-yellow-300">{t("playersFull")}</span>
                               )}
-                              {gkSpotsLeft <= 0 && (
+                              {!ev.matchMode && gkSpotsLeft <= 0 && (
                                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-800 text-yellow-300">{t("goalkeepersFull")}</span>
                               )}
                             </div>

@@ -67,10 +67,11 @@ model Event {
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)
   status         String              @default("open")
+  gameType       String? // futsal | miniSoccer | football; null for older events
   // Match mode: players rank admin-defined positions, admin splits teams
   matchMode      Boolean             @default(false)
   teamCount      Int                 @default(2)
-  matchPositions String              @default("[]") // JSON: [{ id, name, perTeam }]
+  matchPositions String              @default("[]") // JSON: [{ id, role, name, perTeam, isGoalkeeper }]
   choiceMode     String              @default("rankAll") // single | rankSome | rankAll
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
@@ -94,6 +95,7 @@ model EventRegistration {
   positionPrefs    String    @default("[]") // JSON: position ids, highest priority first
   assignedPosition String?
   teamNumber       Int?
+  groupNumber      Int? // same number = wants the same team; set by the admin
   playerId         String? // null for registrations made before accounts existed
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   player    Player?  @relation(fields: [playerId], references: [id], onDelete: SetNull)
