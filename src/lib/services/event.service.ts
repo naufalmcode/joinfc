@@ -136,6 +136,7 @@ export class EventService implements IEventService {
         positionPrefs: JSON.stringify(prefs),
         assignedPosition: null,
         teamNumber: null,
+        playerId: null,
       });
       return { registration, status };
     }
@@ -160,6 +161,7 @@ export class EventService implements IEventService {
       positionPrefs: "[]",
       assignedPosition: null,
       teamNumber: null,
+      playerId: null,
     });
 
     return { registration, status };

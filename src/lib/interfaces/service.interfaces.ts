@@ -12,6 +12,7 @@ import type {
   News,
   Vote,
   VoteResponse,
+  Player,
 } from "@prisma/client";
 import type { EventWithRegistrations, EventSummary, JerseyLaunchWithRegistrations, JerseyLaunchSummary, VoteWithOptions } from "./repository.interfaces";
 
@@ -102,4 +103,13 @@ export interface IVoteService {
   update(id: string, data: { title?: string; status?: string; options?: { name: string; imageUrl?: string }[] }): Promise<Vote>;
   delete(id: string): Promise<void>;
   castVote(voteId: string, optionId: string): Promise<VoteResponse>;
+}
+
+export interface IPlayerService {
+  list(): Promise<Player[]>;
+  findByUsername(raw: string): Promise<Player>;
+  isAvailable(query: { username?: string; nickname?: string; exceptId?: string }): Promise<{ username?: boolean; nickname?: boolean }>;
+  register(data: { username: string; nickname: string; birthMonth: number; birthYear: number }): Promise<Player>;
+  rename(id: string, nickname: string): Promise<Player>;
+  remove(id: string): Promise<void>;
 }

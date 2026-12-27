@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"tests/*.test.mts\"",
-    "test:api": "node --test --test-concurrency=1 \"tests/api/*.test.mts\""
+    "test:api": "node tests/api/run.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

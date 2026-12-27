@@ -94,11 +94,43 @@ model EventRegistration {
   positionPrefs    String    @default("[]") // JSON: position ids, highest priority first
   assignedPosition String?
   teamNumber       Int?
+  playerId         String? // null for registrations made before accounts existed
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  player    Player?  @relation(fields: [playerId], references: [id], onDelete: SetNull)
 
+  @@unique([eventId, playerId])
+  @@index([playerId])
   @@index([eventId, createdAt])
   @@index([eventId, position, status])
   @@map("event_registrations")
+}
+
+model Player {
+  id            String              @id @default(uuid())
+  username      String              @unique // lowercase, never changes, acts as the login key
+  nickname      String
+  nicknameKey   String              @unique // nickname without case and extra spaces
+  birthMonth    Int
+  birthYear     Int
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  sessions      PlayerSession[]
+  registrations EventRegistration[]
+
+  @@index([createdAt])
+  @@map("players")
+}
+
+model PlayerSession {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  playerId  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@map("player_sessions")
 }
 
 model JerseyLaunch {

@@ -12,6 +12,7 @@ import type {
   Vote,
   VoteOption,
   VoteResponse,
+  Player,
 } from "@prisma/client";
 
 // ─── Site Settings ───────────────────────────────────────────────
@@ -118,4 +119,14 @@ export interface IVoteOptionRepository {
 export interface IVoteResponseRepository {
   create(data: { voteId: string; optionId: string }): Promise<VoteResponse>;
   countByOptionId(optionId: string): Promise<number>;
+}
+
+// ─── Players ─────────────────────────────────────────────────────
+export interface IPlayerRepository {
+  findAll(): Promise<Player[]>;
+  findByUsername(username: string): Promise<Player | null>;
+  findByNicknameKey(nicknameKey: string): Promise<Player | null>;
+  create(data: Omit<Player, "id" | "createdAt" | "updatedAt">): Promise<Player>;
+  rename(id: string, nickname: string, nicknameKey: string): Promise<Player>;
+  delete(id: string): Promise<void>;
 }
