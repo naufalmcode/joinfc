@@ -23,7 +23,7 @@ interface Member {
 /** Lines from the own goal forward; only their order matters. */
 const LINES: Record<string, number> = {
   kiper: 0, bek: 1, bekTengah: 1, bekSayap: 1, gelandangBertahan: 2,
-  tengah: 3, gelandangTengah: 3, gelandangSerang: 4, sayap: 4, striker: 5,
+  tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
 };
 const WIDE = ["bekSayap", "sayap"];
 
