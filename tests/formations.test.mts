@@ -37,6 +37,19 @@ test("changing the formation keeps the ids people already chose", () => {
   assert.equal(new Set(clash.map((p) => p.id)).size, clash.length);
 });
 
+test("a goalkeeper under another name keeps their id", () => {
+  for (const gk of [{ id: "g", name: "GK", perTeam: 1 }, { id: "g", name: "Penjaga", perTeam: 1, isGoalkeeper: true }]) {
+    assert.equal(buildPositions("miniSoccer", "7", [gk]).find((p) => p.role === "kiper")?.id, "g");
+  }
+});
+
+test("trying another game type first does not lose the original ids", () => {
+  const original = ["Kiper", "Bek", "Tengah", "Sayap", "Striker"].map((name, i) => ({ id: `a${i}`, name, perTeam: 1 }));
+  let current = original as ReturnType<typeof buildPositions>;
+  for (const [type, formation] of [["football", "4-3-3"], ["futsal", "5"], ["miniSoccer", "7"]] as const) current = buildPositions(type, formation, current, original);
+  assert.deepEqual(current.map((p) => p.id), original.map((p) => p.id));
+});
+
 test("old positions are recognised by name", () => {
   const role = (name: string) => roleOf({ id: "x", name, perTeam: 1 });
   assert.deepEqual(["KIPER", "bek", "Tengah ", "Sayap", "striker"].map(role), ["kiper", "bek", "tengah", "sayap", "striker"]);

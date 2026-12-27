@@ -80,6 +80,8 @@ export function validatePrefs(prefs: string[], positions: MatchPosition[], mode:
 export interface SplitPlayer {
   id: string;
   prefs: string[];
+  /** False for people who have not paid; they get what is left after everyone who has. */
+  paid?: boolean;
   /** Players with the same group number want to be on the same team. */
   group?: number | null;
 }
@@ -115,6 +117,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  *    the remaining open slots, still in priority order. The goalkeeper position
  *    is only used once no other slot is open. Anyone beyond the total capacity
  *    goes to the waiting list.
+ *    Steps 1 and 2 are done for everyone who paid first, and then for the
+ *    others, so nobody who paid waits while someone unpaid plays.
  * 3. Teams: for each position, players are shuffled and dealt to the teams that
  *    still need that position, preferring the team with the fewest members.
  */
@@ -127,36 +131,38 @@ function splitWithoutGroups(
   const capacity = new Map(positions.map((p) => [p.id, p.perTeam * teamCount]));
   const byPosition = new Map<string, string[]>(positions.map((p) => [p.id, []]));
   const byPreference = new Set<string>();
-  const unplaced: string[] = [];
-
-  // Step 1: highest available choice, in priority order
-  for (const player of players) {
-    const pick = player.prefs.find((id) => (capacity.get(id) ?? 0) > 0);
-    if (pick) {
-      capacity.set(pick, capacity.get(pick)! - 1);
-      byPosition.get(pick)!.push(player.id);
-      byPreference.add(player.id);
-    } else {
-      unplaced.push(player.id);
-    }
-  }
-
-  // Step 2: fill the remaining open slots, most open slots first, goalkeeper last
   const goalkeeperId = goalkeeperPosition(positions)?.id;
   const bench: string[] = [];
-  for (const playerId of unplaced) {
-    let best: string | null = null;
-    for (const p of positions) {
-      if (p.id === goalkeeperId) continue;
-      const left = capacity.get(p.id) ?? 0;
-      if (left > 0 && (best === null || left > capacity.get(best)!)) best = p.id;
+
+  for (const tier of [players.filter((p) => p.paid !== false), players.filter((p) => p.paid === false)]) {
+    // Step 1: highest available choice, in priority order
+    const unplaced: string[] = [];
+    for (const player of tier) {
+      const pick = player.prefs.find((id) => (capacity.get(id) ?? 0) > 0);
+      if (pick) {
+        capacity.set(pick, capacity.get(pick)! - 1);
+        byPosition.get(pick)!.push(player.id);
+        byPreference.add(player.id);
+      } else {
+        unplaced.push(player.id);
+      }
     }
-    if (best === null && goalkeeperId && capacity.get(goalkeeperId)! > 0) best = goalkeeperId;
-    if (best) {
-      capacity.set(best, capacity.get(best)! - 1);
-      byPosition.get(best)!.push(playerId);
-    } else {
-      bench.push(playerId);
+
+    // Step 2: fill the remaining open slots, most open slots first, goalkeeper last
+    for (const playerId of unplaced) {
+      let best: string | null = null;
+      for (const p of positions) {
+        if (p.id === goalkeeperId) continue;
+        const left = capacity.get(p.id) ?? 0;
+        if (left > 0 && (best === null || left > capacity.get(best)!)) best = p.id;
+      }
+      if (best === null && goalkeeperId && capacity.get(goalkeeperId)! > 0) best = goalkeeperId;
+      if (best) {
+        capacity.set(best, capacity.get(best)! - 1);
+        byPosition.get(best)!.push(playerId);
+      } else {
+        bench.push(playerId);
+      }
     }
   }
 
@@ -231,8 +237,12 @@ function placeGroups(sizes: [number, number][], teamCount: number, teamSize: num
   const room = Array(teamCount).fill(teamSize);
   const placed = new Map<number, number>();
   const order = shuffle(sizes, random).sort((a, b) => b[1] - a[1]); // biggest first
+  const deadEnds = new Set<string>();
   function place(index: number): boolean {
     if (index === order.length) return true;
+    // The same rooms in another order fail in the same way
+    const state = `${index}:${[...room].sort((a, b) => a - b).join()}`;
+    if (deadEnds.has(state)) return false;
     const [group, size] = order[index];
     const teams = shuffle(room.map((_, t) => t), random);
     if (spread) teams.sort((a, b) => room[b] - room[a]);
@@ -245,6 +255,7 @@ function placeGroups(sizes: [number, number][], teamCount: number, teamSize: num
       if (place(index + 1)) return true;
       room[t] += size;
     }
+    deadEnds.add(state);
     return false;
   }
   return place(0) ? placed : null;
@@ -421,4 +432,25 @@ export function checkGroups(players: SplitPlayer[], positions: MatchPosition[], 
     if (waiting.length > 0) issues.push({ kind: "onWaitingList", group, playerIds: ids(waiting) });
   }
   return issues;
+}
+
+/**
+ * True when saved teams no longer match the event: a position or team is gone
+ * or smaller, or there is room for someone who has no team.
+ */
+export function teamsOutdated(
+  regs: { teamNumber: number | null; assignedPosition: string | null }[],
+  positions: MatchPosition[],
+  teamCount: number
+): boolean {
+  const placed = regs.filter((r) => r.teamNumber !== null);
+  if (placed.length === 0) return false;
+  const used = new Map<string, number>();
+  for (const r of placed) {
+    const perTeam = positions.find((p) => p.id === r.assignedPosition)?.perTeam ?? 0;
+    const key = `${r.teamNumber}/${r.assignedPosition}`;
+    used.set(key, (used.get(key) ?? 0) + 1);
+    if (r.teamNumber! > teamCount || used.get(key)! > perTeam) return true;
+  }
+  return placed.length < regs.length && placed.length < totalSlots(positions, teamCount);
 }

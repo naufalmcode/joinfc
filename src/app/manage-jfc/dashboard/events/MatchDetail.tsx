@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { futsalTurns, paidOrder } from "@/lib/formations";
-import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs } from "@/lib/team-split";
+import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
 import { formatStoredWib } from "@/lib/event-time";
 import type { EventItem, EventReg } from "./types";
 
@@ -40,15 +40,20 @@ export default function MatchDetail({
   const withoutTeam = hasTeams ? ordered.filter((r) => r.teamNumber === null && r.status !== "waiting") : [];
 
   const groups = [...new Set(regs.flatMap((r) => r.groupNumber ?? []))].sort((a, b) => a - b)
-    .map((number) => ({ number, members: regs.filter((r) => r.groupNumber === number) }));
-  const picked = selected.filter((id) => regs.some((r) => r.id === id && r.groupNumber === null));
+    .map((number) => ({ number, members: regs.filter((r) => r.groupNumber === number) }))
+    // One person left after a registration was deleted is no group any more
+    .filter((g) => g.members.length > 1);
+  const grouped = new Set(groups.flatMap((g) => g.members.map((r) => r.id)));
+  const picked = selected.filter((id) => regs.some((r) => r.id === id) && !grouped.has(id));
   const issues = checkGroups(
-    ordered.map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), group: r.groupNumber })),
+    ordered.map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
     positions,
     ev.teamCount
   );
   const blocked = issues.some((i) => i.kind === "tooBig" || i.kind === "dontFit");
   const groupsApart = groups.some((g) => new Set(g.members.flatMap((r) => r.teamNumber ?? [])).size > 1);
+
+  const outdated = teamsOutdated(regs, positions, ev.teamCount);
 
   async function saveGroups(next: string[][]) {
     setSaving(true);
@@ -87,7 +92,7 @@ export default function MatchDetail({
   const member = (r: EventReg) => (
     <span key={r.id}>
       {r.name}
-      {r.groupNumber !== null && <GroupBadge group={r.groupNumber} label={t("groupLabel")} />}
+      {grouped.has(r.id) && <GroupBadge group={r.groupNumber!} label={t("groupLabel")} />}
     </span>
   );
   const list = (members: EventReg[]) =>
@@ -121,7 +126,7 @@ export default function MatchDetail({
                   return (
                     <tr key={r.id} className="text-gray-300 border-t border-gray-700 align-top">
                       <td className="py-1.5">
-                        {r.groupNumber !== null ? <GroupBadge group={r.groupNumber} label={t("groupLabel")} /> : (
+                        {grouped.has(r.id) ? <GroupBadge group={r.groupNumber!} label={t("groupLabel")} /> : (
                           <input type="checkbox" checked={selected.includes(r.id)} aria-label={`${t("groupPick")} ${r.name}`}
                             onChange={(e) => setSelected((cur) => (e.target.checked ? [...cur, r.id] : cur.filter((id) => id !== r.id)))}
                             className="w-4 h-4 cursor-pointer" />
@@ -203,7 +208,7 @@ export default function MatchDetail({
       )}
 
       <div>
-        {(issues.length > 0 || groupsApart) && (
+        {(issues.length > 0 || groupsApart || outdated) && (
           <ul className="mb-3 space-y-1 text-sm">
             {issues.map((issue) => (
               <li key={`${issue.kind}${issue.group ?? ""}`}
@@ -211,6 +216,7 @@ export default function MatchDetail({
                 ⚠️ {issueText(issue)}
               </li>
             ))}
+            {outdated && <li className="text-yellow-300">⚠️ {t("teamsOutdated")}</li>}
             {groupsApart && <li className="text-yellow-300">⚠️ {t("groupsNeedReshuffle")}</li>}
           </ul>
         )}
@@ -239,6 +245,9 @@ export default function MatchDetail({
                     ...turns.map((r, i): [string, EventReg[]] => [`${t("turnLabel")} ${i + 1}`, [r]]),
                   ]
                 : positions.map((p) => [p.name, at(p.id)]);
+              // Teams made before the positions were changed
+              const unknown = inTeam.filter((r) => !positions.some((p) => p.id === r.assignedPosition));
+              if (ev.gameType !== "futsal" && unknown.length > 0) rows.push(["?", unknown]);
               return (
                 <div key={team} className="bg-gray-700/60 rounded-lg p-3">
                   <h5 className="text-white font-semibold mb-2">{t("teamLabel")} {team} ({inTeam.length})</h5>

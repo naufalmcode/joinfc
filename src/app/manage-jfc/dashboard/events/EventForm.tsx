@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
-import { goalkeeperPosition, parseMatchPositions, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
-import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, ROLES, type GameType } from "@/lib/formations";
+import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, ROLES, type GameType } from "@/lib/formations";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 
@@ -25,6 +25,7 @@ export interface EditableEvent {
   teamCount: number;
   matchPositions: string;
   choiceMode: string;
+  registrations: { positionPrefs: string }[];
 }
 
 const EMPTY_FORM = {
@@ -121,8 +122,9 @@ export default function EventForm({ event, onSaved, onCancel }: {
   }
 
   // Positions keep their id, so what people already chose stays valid
+  const original = event ? parseMatchPositions(event.matchPositions) : [];
   function chooseFormation(gameType: GameType, formation: string) {
-    setForm((f) => ({ ...f, gameType, matchPositions: buildPositions(gameType, formation, f.matchPositions) }));
+    setForm((f) => ({ ...f, gameType, matchPositions: buildPositions(gameType, formation, f.matchPositions, original) }));
   }
 
   const roles = form.gameType ? ROLES[form.gameType] : [];
@@ -130,7 +132,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
 
   function toPosition(role: string | undefined, perTeam: number, others: MatchPosition[]): MatchPosition {
     return {
-      id: newPositionId(role, others.map((p) => p.id)),
+      id: role ? positionIdFor(role, others, original) : newPositionId(undefined, []),
       ...(role ? { role } : {}),
       name: roles.find((r) => r.role === role)?.name ?? "",
       perTeam,
@@ -138,11 +140,11 @@ export default function EventForm({ event, onSaved, onCancel }: {
     };
   }
 
-  // Another role is another position, so it gets its own id
+  // Another role is another position, so it does not keep the id
   function changeRole(index: number, role: string) {
     setForm((f) => ({
       ...f,
-      matchPositions: f.matchPositions.map((p, i) => (i === index ? toPosition(role || undefined, p.perTeam, f.matchPositions) : p)),
+      matchPositions: f.matchPositions.map((p, i) => (i === index ? toPosition(role || undefined, p.perTeam, f.matchPositions.filter((o) => o !== p)) : p)),
     }));
   }
 
@@ -155,10 +157,14 @@ export default function EventForm({ event, onSaved, onCancel }: {
   function toggleGoalkeeper(index: number, checked: boolean) {
     setForm((f) => ({
       ...f,
-      matchPositions: f.matchPositions.map((p, i) => ({ ...p, isGoalkeeper: checked && i === index })),
+      matchPositions: f.matchPositions.map((p, i) => ({ ...p, isGoalkeeper: checked ? i === index : p.role === "kiper" })),
     }));
   }
 
+  // People whose choice is about to disappear
+  const lostChoices = (event?.registrations ?? []).filter((r) =>
+    parsePrefs(r.positionPrefs).some((id) => original.some((p) => p.id === id) && !form.matchPositions.some((p) => p.id === id))
+  ).length;
   const goalkeeperId = goalkeeperPosition(form.matchPositions)?.id;
   const outfieldCount = form.matchPositions.filter((p) => p.id !== goalkeeperId).length;
   const ic = "w-full px-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
@@ -343,6 +349,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 </span> ({Number(form.teamCount) || 0} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
               </p>
             </div>
+            {lostChoices > 0 && <p className="text-yellow-400 text-sm">⚠️ {lostChoices} {t("lostChoicesWarning")}</p>}
             <MatchGuide />
           </>
         )}

@@ -230,7 +230,7 @@ export class EventService implements IEventService {
     if (totalSlots(positions, event.teamCount) === 0) throw new Error("No positions configured");
 
     const result = splitTeams(
-      paidOrder(event.registrations).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), group: r.groupNumber })),
+      paidOrder(event.registrations).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
       positions,
       event.teamCount
     );

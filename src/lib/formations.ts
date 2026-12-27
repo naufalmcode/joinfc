@@ -1,6 +1,6 @@
 // Game types, their positions and formations. Pure functions only, no "@/"
 // imports, so the tests can load this file directly.
-import type { MatchPosition } from "./team-split.ts";
+import { goalkeeperPosition, type MatchPosition } from "./team-split.ts";
 
 export type GameType = "futsal" | "miniSoccer" | "football";
 export const GAME_TYPES: GameType[] = ["futsal", "miniSoccer", "football"];
@@ -65,22 +65,39 @@ export function newPositionId(role: string | undefined, used: string[]): string 
   return "p" + Math.random().toString(36).slice(2, 9);
 }
 
+/** The id that a role has in these positions, if it has one. */
+function idOfRole(role: string, positions: MatchPosition[]): string | undefined {
+  const goalkeeper = goalkeeperPosition(positions);
+  if (role === "kiper") return goalkeeper?.id;
+  return positions.find((p) => p.id !== goalkeeper?.id && roleOf(p) === role)?.id;
+}
+
 /**
- * The positions of a formation. For futsal `formation` is the team size.
- * Positions that `current` already has keep their id, because registrations
- * refer to it.
+ * The id for a role. Registrations refer to these ids, so the id from the
+ * saved event (`original`) comes first, then the one in the form (`current`).
  */
-export function buildPositions(type: GameType, formation: string, current: MatchPosition[]): MatchPosition[] {
+export function positionIdFor(role: string, current: MatchPosition[], original: MatchPosition[] = []): string {
+  return (
+    idOfRole(role, original) ??
+    idOfRole(role, current) ??
+    newPositionId(role, [...original, ...current].map((p) => p.id))
+  );
+}
+
+/** The positions of a formation. For futsal `formation` is the team size. */
+export function buildPositions(type: GameType, formation: string, current: MatchPosition[], original: MatchPosition[] = []): MatchPosition[] {
   const counts = type === "futsal"
     ? { kiper: 1, pemain: Math.max(FUTSAL_ON_FIELD, Math.floor(Number(formation) || 0)) - 1 }
     : (FORMATIONS[type].find((f) => f.id === formation) ?? FORMATIONS[type][0]).counts;
-  const used = current.map((p) => p.id);
   return ROLES[type]
     .filter(({ role }) => role in counts)
-    .map(({ role, name }) => {
-      const id = current.find((p) => roleOf(p) === role)?.id ?? newPositionId(role, used);
-      return { id, role, name, perTeam: (counts as Record<string, number>)[role], isGoalkeeper: role === "kiper" };
-    });
+    .map(({ role, name }) => ({
+      id: positionIdFor(role, current, original),
+      role,
+      name,
+      perTeam: (counts as Record<string, number>)[role],
+      isGoalkeeper: role === "kiper",
+    }));
 }
 
 /** The formation these positions are, or undefined when the admin changed them. */

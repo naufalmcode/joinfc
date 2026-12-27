@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkGroups, splitTeams, type MatchPosition, type SplitPlayer, type SplitResult } from "../src/lib/team-split.ts";
+import { checkGroups, splitTeams, teamsOutdated, type MatchPosition, type SplitPlayer, type SplitResult } from "../src/lib/team-split.ts";
 
 const make = (counts: Record<string, number>): MatchPosition[] =>
   Object.entries(counts).map(([id, perTeam]) => ({ id, name: id, perTeam, isGoalkeeper: id === "kiper" }));
@@ -123,6 +123,39 @@ test("without groups the positions are the same as before groups existed", () =>
   const result = splitTeams(prefs.map((p, i) => ({ id: `p${i}`, prefs: [...p].map((c) => short[c]) })), MINI, 4);
   assert.deepEqual(prefs.map((_, i) => result.assignments.get(`p${i}`)?.positionId), expected.map((c) => short[c]));
   assert.deepEqual(result.bench, ["p25", "p28", "p29"]);
+});
+
+test("nobody who paid waits while someone unpaid plays", () => {
+  const FUTSAL = make({ kiper: 1, pemain: 4 });
+  const list = (n: number, paid: boolean, prefs: string[]) => Array.from({ length: n }, (_, i) => ({ id: `${paid ? "paid" : "unpaid"}-${prefs[0]}-${i}`, prefs, paid }));
+  for (const players of [
+    [...list(10, true, ["position that is gone"]), ...list(3, false, ["pemain"])],
+    [...list(3, true, ["kiper"]), ...list(9, false, ["pemain"])],
+  ]) {
+    const { bench } = splitTeams(players, FUTSAL, 2);
+    assert.ok(bench.every((id) => id.startsWith("unpaid")), bench.join());
+  }
+  // Someone who paid later still keeps goal when nobody before them wanted to
+  assert.equal(splitTeams([...list(10, true, ["pemain"]), ...list(1, true, ["kiper"])], FUTSAL, 2).assignments.get("paid-kiper-0")?.positionId, "kiper");
+});
+
+test("teams that no longer match the event are noticed", () => {
+  const players = squad(16, MINI, rng(2), [0, 1]);
+  const { assignments } = splitTeams(players, MINI, 2, rng(2));
+  const regs = players.map((p) => ({ teamNumber: assignments.get(p.id)?.teamNumber ?? null, assignedPosition: assignments.get(p.id)?.positionId ?? null }));
+  assert.equal(teamsOutdated(regs, MINI, 2), false);
+  assert.equal(teamsOutdated(regs.map(() => ({ teamNumber: null, assignedPosition: null })), MINI, 2), false);
+  assert.equal(teamsOutdated(regs, MINI.filter((p) => p.id !== "bek"), 2), true);
+  assert.equal(teamsOutdated(regs, MINI.map((p) => ({ ...p, perTeam: 1 })), 2), true);
+  assert.equal(teamsOutdated(regs, MINI, 1), true);
+  assert.equal(teamsOutdated(regs, MINI.map((p) => ({ ...p, perTeam: 3 })), 2), true, "room for people who wait");
+});
+
+test("groups that cannot fit are recognised quickly", () => {
+  const start = performance.now();
+  const groups = Array.from({ length: 25 }, (_, g) => [g * 3, g * 3 + 1, g * 3 + 2]);
+  assert.ok(checkGroups(squad(88, FOOTBALL, rng(1), [], groups), FOOTBALL, 8).some((i) => i.kind === "dontFit"));
+  assert.ok(performance.now() - start < 1000);
 });
 
 test("a full football event with five groups is quick", () => {
