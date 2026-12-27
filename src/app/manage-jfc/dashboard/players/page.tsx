@@ -61,7 +61,7 @@ export default function PlayersPage() {
   }
 
   const query = search.trim().toLowerCase();
-  const shown = (players ?? []).filter((p) => p.username.includes(query) || p.nickname.toLowerCase().includes(query));
+  const shown = (players ?? []).filter((p) => p.username.toLowerCase().includes(query) || p.nickname.toLowerCase().includes(query));
 
   return (
     <div>

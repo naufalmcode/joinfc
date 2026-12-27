@@ -34,6 +34,7 @@ Semua halaman publik baru terbuka setelah masuk.
 - **Sudah punya akun:** isi **username**, lalu klik **"Masuk"**
 - **Belum punya akun:** klik **"Belum punya akun? Daftar"**, lalu isi username, nama panggilan, serta bulan dan tahun lahir
 - Username dan nama panggilan tidak boleh sama dengan milik orang lain. Ketersediaannya langsung terlihat saat mengetik
+- Username 4–20 karakter tanpa spasi, wajib ada huruf besar, huruf kecil, angka, dan simbol. Contoh: `@JoinFC20` atau `Jo!nFC20` (hanya contoh, tidak bisa dipakai). Besar kecilnya huruf harus sama saat masuk. Akun lama tetap bisa masuk dengan username lamanya
 - Setelah masuk, halaman yang tadi dibuka langsung tampil. HP mengingat akunnya selama 1 tahun
 - Klik nama kamu di pojok kanan atas untuk mengganti nama panggilan atau keluar
 
@@ -43,7 +44,6 @@ Semua halaman publik baru terbuka setelah masuk.
 1. Di halaman utama, klik **"Daftar Sekarang"** pada event yang diinginkan
 2. Isi form:
    - Nama otomatis diambil dari nama panggilan akun
-   - **Nomor Telepon** (opsional, hanya terlihat oleh admin)
    - **Posisi** - Pilih Pemain atau Kiper
 3. Klik **"Daftar Sekarang"**
 4. Jika kuota posisi masih tersedia -> status **Registered**
@@ -148,6 +148,8 @@ Mengelola open events (main bareng):
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
+- **Nama dan warna tim** (kalau timnya lebih dari satu): klik lingkaran untuk memilih warna, isi namanya, lalu **Simpan**
+- **Buat gambar tim** (setelah tim dibagi): satu PNG formasi per tim, ditambah satu PNG daftar semua pemain kalau timnya lebih dari satu. Download semuanya sekaligus atau satu per satu
 - Futsal: hasil tim menampilkan siapa yang main dulu dan urutan gilirannya
 
 #### 6. Pemain

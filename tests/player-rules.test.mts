@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as r from "../src/lib/player-rules.ts";
 
-test("username", () => {
-  assert.equal(r.normalizeUsername("  Budi.10 "), "budi.10");
-  for (const ok of ["abc", "budi_10", "a.b", "a".repeat(20)]) assert.equal(r.isValidUsername(ok), true, ok);
-  for (const bad of ["ab", "a".repeat(21), "budi 10", "budi-10", "búdi", ""]) assert.equal(r.isValidUsername(bad), false, bad);
+test("username needs upper case, lower case, a digit and a symbol", () => {
+  assert.equal(r.normalizeUsername("  @JoinFC2020 "), "@JoinFC2020");
+  for (const ok of ["@JoinFC2020", "Budi_10", "aB1!", "aB1!" + "x".repeat(16)]) assert.equal(r.isValidUsername(ok), true, ok);
+  for (const bad of ["@joinfc2020", "@JOINFC2020", "@JoinFC", "JoinFC2020", "@Join FC2020", "@Jo\u00efnFC2020", "B1!", "aB1!" + "x".repeat(17), ""])
+    assert.equal(r.isValidUsername(bad), false, bad);
 });
 
 test("nickname ignores case and extra spaces", () => {

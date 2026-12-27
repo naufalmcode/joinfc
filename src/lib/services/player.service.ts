@@ -3,6 +3,7 @@ import type { IPlayerService } from "@/lib/interfaces/service.interfaces";
 import type { IPlayerRepository } from "@/lib/interfaces/repository.interfaces";
 import {
   cleanNickname,
+  isExampleUsername,
   isValidBirth,
   isValidNickname,
   isValidUsername,
@@ -31,7 +32,7 @@ function translate(err: unknown): unknown {
 /** Everyone sees the nickname, so it must not give away the username, which is the login key. */
 function checkNickname(nickname: string, username: string): void {
   if (!isValidNickname(nickname)) throw new PlayerError("nicknameInvalid", 400);
-  if (nicknameKey(nickname) === username) throw new PlayerError("nicknameIsUsername", 400);
+  if (nicknameKey(nickname) === username.toLowerCase()) throw new PlayerError("nicknameIsUsername", 400);
 }
 
 export class PlayerService implements IPlayerService {
@@ -43,7 +44,12 @@ export class PlayerService implements IPlayerService {
 
   async findByUsername(raw: string): Promise<Player> {
     const username = normalizeUsername(raw);
-    const player = isValidUsername(username) ? await this.playerRepo.findByUsername(username) : null;
+    // The database refuses control characters
+    const known = /^[\x21-\x7e]{1,20}$/.test(username);
+    // Accounts from before capitals were required are stored in lower case
+    const player = known
+      ? (await this.playerRepo.findByUsername(username)) ?? (await this.playerRepo.findByUsername(username.toLowerCase()))
+      : null;
     if (!player) throw new PlayerError("usernameNotFound", 404);
     return player;
   }
@@ -53,7 +59,7 @@ export class PlayerService implements IPlayerService {
     if (query.username !== undefined) {
       // Usernames never change, so one's own username is not "available" either
       const username = normalizeUsername(query.username);
-      result.username = isValidUsername(username) && !(await this.playerRepo.findByUsername(username));
+      result.username = isValidUsername(username) && !isExampleUsername(username) && !(await this.playerRepo.findByUsername(username));
     }
     if (query.nickname !== undefined) {
       const owner = isValidNickname(query.nickname) ? await this.playerRepo.findByNicknameKey(nicknameKey(query.nickname)) : undefined;
@@ -65,6 +71,7 @@ export class PlayerService implements IPlayerService {
   async register(data: { username: string; nickname: string; birthMonth: number; birthYear: number }): Promise<Player> {
     const username = normalizeUsername(data.username);
     if (!isValidUsername(username)) throw new PlayerError("usernameInvalid", 400);
+    if (isExampleUsername(username)) throw new PlayerError("usernameExample", 400);
     checkNickname(data.nickname, username);
     if (!isValidBirth(data.birthMonth, data.birthYear)) throw new PlayerError("birthInvalid", 400);
     try {

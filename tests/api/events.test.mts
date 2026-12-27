@@ -18,12 +18,12 @@ test("content needs a signed-in player", async () => {
 });
 
 test("registering uses the account's nickname", async () => {
-  const v = await player("daftar1", "Daftar Satu");
+  const v = await player("@Daftar1", "Daftar Satu");
   const event = await newEvent();
   const res = await v.post(`/api/events/${event.id}/register`, { name: "Orang Lain", phone: "081234567890", position: "player" });
   assert.deepEqual([res.status, res.data], [201, { status: "registered" }]);
   const saved = await db.eventRegistration.findFirstOrThrow({ where: { eventId: event.id } });
-  assert.deepEqual([saved.name, saved.playerId, saved.phone], ["Daftar Satu", v.id, "081234567890"]);
+  assert.deepEqual([saved.name, saved.playerId, saved.phone], ["Daftar Satu", v.id, ""]);
 
   const again = await v.post(`/api/events/${event.id}/register`, { position: "player" });
   assert.deepEqual([again.status, again.error], [409, "alreadyRegistered"]);
@@ -36,7 +36,7 @@ test("registering uses the account's nickname", async () => {
 });
 
 test("a double tap registers once", async () => {
-  const v = await player("dobel1", "Dobel");
+  const v = await player("@Dobel1", "Dobel");
   for (const extra of [{}, { matchMode: true, matchPositions: JSON.stringify([{ id: "a", name: "Kiper", perTeam: 1 }]) }]) {
     const event = await newEvent(extra);
     const body = { position: "player", positionPrefs: ["a"] };
@@ -46,7 +46,7 @@ test("a double tap registers once", async () => {
 });
 
 test("an admin who is also a player keeps isMe", async () => {
-  const v = await player("ganda1", "Ganda");
+  const v = await player("@Ganda1", "Ganda");
   const event = await newEvent();
   await v.post(`/api/events/${event.id}/register`, { position: "player" });
   const both = visitor({ ...v.jar, ...(await admin()).jar });
@@ -58,7 +58,7 @@ test("jersey phone numbers are for admins", async () => {
   await db.jerseyLaunch.create({
     data: { title: "J", slug: "tes", registrations: { create: { name: "BUDI", phone: "081234567890", number: 7 } } },
   });
-  const v = await player("jersey1", "Jersey");
+  const v = await player("@Jersey1", "Jersey");
   for (const path of ["/api/jerseys", "/api/jerseys/slug/tes"]) {
     const asPlayer = await v.get(path);
     assert.ok(asPlayer.text.includes("BUDI"));

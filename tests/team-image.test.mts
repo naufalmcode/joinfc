@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildPositions, FORMATIONS } from "../src/lib/formations.ts";
+import { layoutTeam } from "../src/lib/pitch-layout.ts";
+import { parseTeamInfo, serializeTeamInfo, textOn } from "../src/lib/team-info.ts";
+
+const members = (positions: { id: string; perTeam: number }[]) =>
+  positions.flatMap((p) => Array.from({ length: p.perTeam }, (_, i) => ({ name: `${p.id}${i}`, assignedPosition: p.id })));
+
+test("every formation puts everyone on the pitch without overlap", () => {
+  const all = [
+    ...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const),
+    ...FORMATIONS.football.map((f) => ["football", f.id] as const),
+    ["futsal", "5"] as const,
+  ];
+  for (const [type, id] of all) {
+    const positions = buildPositions(type, id, []);
+    const { spots } = layoutTeam(positions, members(positions), type);
+    assert.equal(spots.length, positions.reduce((n, p) => n + p.perTeam, 0), id);
+    for (const [i, a] of spots.entries()) {
+      assert.ok(a.x > 0.08 && a.x < 0.92 && a.y > 0 && a.y < 0.95, id);
+      for (const b of spots.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) > 0.15 || Math.abs(a.y - b.y) > 0.1, `${id}: ${a.label} / ${b.label}`);
+    }
+    const keeper = spots.find((s) => s.label === "Kiper")!;
+    assert.ok(spots.every((s) => s === keeper || s.y > keeper.y));
+  }
+});
+
+test("wingers are wide and strikers in front", () => {
+  const positions = buildPositions("miniSoccer", "7", []);
+  const { spots } = layoutTeam(positions, members(positions), "miniSoccer");
+  const y = (label: string) => spots.find((s) => s.label === label)!.y;
+  assert.ok(y("Bek") < y("Tengah") && y("Tengah") < y("Sayap") && y("Sayap") < y("Striker"));
+  assert.deepEqual(spots.filter((s) => s.label === "Sayap").map((s) => s.x < 0.25 || s.x > 0.75), [true, true]);
+  const back = buildPositions("football", "4-4-2", []);
+  const line = layoutTeam(back, members(back), "football").spots.filter((s) => s.label.startsWith("Bek")).sort((a, b) => a.x - b.x);
+  assert.deepEqual(line.map((s) => s.label), ["Bek Sayap", "Bek Tengah", "Bek Tengah", "Bek Sayap"]);
+});
+
+test("empty places, futsal turns and removed positions", () => {
+  const mini = buildPositions("miniSoccer", "7", []);
+  const few = layoutTeam(mini, [{ name: "A", assignedPosition: "bek" }], "miniSoccer").spots;
+  assert.equal(few.length, 7);
+  assert.deepEqual(few.filter((s) => s.name).map((s) => s.name), ["A"]);
+  const futsal = buildPositions("futsal", "7", []);
+  const team = layoutTeam(futsal, members(futsal), "futsal");
+  assert.equal(team.spots.length, 5);
+  assert.deepEqual(team.turns, ["pemain4", "pemain5"]);
+  assert.ok(layoutTeam(mini, [{ name: "B", assignedPosition: "gone" }], "miniSoccer").spots.some((s) => s.name === "B"));
+});
+
+test("team names and colours", () => {
+  const empty = parseTeamInfo(null, 3);
+  assert.deepEqual(empty.map((t) => t.name), ["", "", ""]);
+  assert.equal(new Set(parseTeamInfo("rusak", 10).map((t) => t.color)).size, 10);
+  const saved = serializeTeamInfo([{ name: "  Garuda  ", color: "#FF0000" }, { name: "x".repeat(99), color: "red" }, null]);
+  const [a, b, c] = parseTeamInfo(saved, 3);
+  assert.deepEqual(a, { name: "Garuda", color: "#ff0000" });
+  assert.equal(b.name.length, 24);
+  assert.equal(b.color, empty[1].color);
+  assert.deepEqual(c, empty[2]);
+  assert.equal(serializeTeamInfo("x"), null);
+  assert.equal(textOn("#ffffff"), "#111827");
+  assert.equal(textOn("#111827"), "#ffffff");
+});

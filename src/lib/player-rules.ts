@@ -4,13 +4,19 @@
 export const MIN_BIRTH_YEAR = 1940;
 export const MIN_AGE = 5;
 
+/** Capitals count: "@Budi10" and "@budi10" are different usernames. */
 export function normalizeUsername(raw: string): string {
-  return raw.trim().toLowerCase();
+  return raw.trim();
 }
 
-/** Expects a normalized username. */
+/** For new accounts; older ones may have only lower case. Expects a normalized username. */
 export function isValidUsername(username: string): boolean {
-  return /^[a-z0-9._]{3,20}$/.test(username);
+  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])[\x21-\x7e]{4,20}$/.test(username);
+}
+
+/** The usernames shown as an example, which would be a login key everybody knows. */
+export function isExampleUsername(username: string): boolean {
+  return /^(@joinfc20(20)?|jo!nfc20)$/i.test(username);
 }
 
 export function cleanNickname(raw: string): string {

@@ -1,0 +1,42 @@
+// Names and colours the admin gives to the teams of an event. Pure functions
+// only, no "@/" imports, so the tests can load this file directly.
+
+export interface TeamInfo {
+  /** Empty until the admin names the team. */
+  name: string;
+  /** #rrggbb */
+  color: string;
+}
+
+export const TEAM_NAME_MAX = 24;
+
+const COLORS = ["#dc2626", "#2563eb", "#facc15", "#ffffff", "#111827", "#f97316", "#9333ea", "#16a34a", "#ec4899", "#06b6d4"];
+
+function toTeamInfo(value: unknown, index: number): TeamInfo {
+  const { name, color } = (value ?? {}) as { name?: unknown; color?: unknown };
+  return {
+    name: typeof name === "string" ? name.trim().slice(0, TEAM_NAME_MAX) : "",
+    color: typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : COLORS[index % COLORS.length],
+  };
+}
+
+/** One entry per team, with defaults for whatever is not set. */
+export function parseTeamInfo(raw: string | null | undefined, teamCount: number): TeamInfo[] {
+  let saved: unknown = null;
+  try {
+    saved = JSON.parse(raw || "[]");
+  } catch { /* use the defaults */ }
+  const list = Array.isArray(saved) ? saved : [];
+  return Array.from({ length: teamCount }, (_, i) => toTeamInfo(list[i], i));
+}
+
+/** The cleaned JSON for the database, or null when it is not a list. */
+export function serializeTeamInfo(value: unknown): string | null {
+  return Array.isArray(value) ? JSON.stringify(value.slice(0, 100).map(toTeamInfo)) : null;
+}
+
+/** Dark or white, whichever is readable on the colour. */
+export function textOn(color: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#111827" : "#ffffff";
+}

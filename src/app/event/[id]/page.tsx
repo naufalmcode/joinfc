@@ -46,7 +46,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [settings, setSettings] = useState<{ primaryColor: string; accentColor: string } | null>(null);
-  const [form, setForm] = useState({ phone: "", position: "player" });
+  const [form, setForm] = useState({ position: "player" });
   const [prefs, setPrefs] = useState<string[]>([]);
   // Match mode: goalkeeper or player is chosen first, before any ranking
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
@@ -234,24 +234,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {error && <div className="p-4 rounded-lg mb-4 bg-red-900/50 text-red-300">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
               <p className="text-gray-300">{t("registerAs")} <Link href="/profil" className="font-semibold text-white underline">{nickname}</Link></p>
-              <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("phone")}</label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  pattern="[+]?[0-9]{8,15}"
-                  maxLength={16}
-                  value={form.phone}
-                  onChange={(e) => {
-                    // "+" only allowed as the first character, digits elsewhere
-                    const raw = e.target.value;
-                    const phone = (raw.startsWith("+") ? "+" : "") + raw.replace(/\D/g, "");
-                    setForm((f) => ({ ...f, phone }));
-                  }}
-                  placeholder="08xxxxxxxxxx"
-                  className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
-                />
-              </div>
               {event.matchMode ? (
               <>
               {goalkeeper && (

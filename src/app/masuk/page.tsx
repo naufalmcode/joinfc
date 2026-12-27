@@ -35,7 +35,7 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (view === "register" && nicknameKey(nickname) === normalizeUsername(username)) return setError("nicknameIsUsername");
+    if (view === "register" && nicknameKey(nickname) === normalizeUsername(username).toLowerCase()) return setError("nicknameIsUsername");
     setLoading(true);
     setError("");
     const [path, body] = view === "login"

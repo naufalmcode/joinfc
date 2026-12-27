@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import TeamImages from "./TeamImages";
+import { parseTeamInfo, TEAM_NAME_MAX, type TeamInfo } from "@/lib/team-info";
 import { futsalTurns, paidOrder } from "@/lib/formations";
 import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
 import { formatStoredWib } from "@/lib/event-time";
@@ -27,6 +29,10 @@ export default function MatchDetail({
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [groupError, setGroupError] = useState("");
+  // Names and colours being edited; null when they are as saved
+  const [draft, setDraft] = useState<TeamInfo[] | null>(null);
+  const [savingTeams, setSavingTeams] = useState(false);
+  const [teamsError, setTeamsError] = useState("");
 
   const positions = parseMatchPositions(ev.matchPositions);
   const goalkeeperId = goalkeeperPosition(positions)?.id;
@@ -75,6 +81,36 @@ export default function MatchDetail({
       setSaving(false);
     }
   }
+
+  const savedTeams = parseTeamInfo(ev.teamInfo, ev.teamCount);
+  const teams = savedTeams.map((team, i) => draft?.[i] ?? team);
+  const teamName = (number: number) => teams[number - 1]?.name.trim() || `${t("teamLabel")} ${number}`;
+  const shownTeams = teams.map((team, i) => ({ color: team.color, name: teamName(i + 1) }));
+
+  function editTeam(index: number, patch: Partial<TeamInfo>) {
+    setDraft(teams.map((team, i) => (i === index ? { ...team, ...patch } : team)));
+  }
+
+  async function saveTeams() {
+    setSavingTeams(true);
+    setTeamsError("");
+    try {
+      const res = await fetch(`/api/events/${ev.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teamInfo: teams }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error();
+      await onChanged();
+      setDraft(null);
+    } catch {
+      setTeamsError(t("teamInfoSaveFailed"));
+    } finally {
+      setSavingTeams(false);
+    }
+  }
+
   const memberIds = groups.map((g) => g.members.map((r) => r.id));
 
   const issueText = (issue: (typeof issues)[number]) => {
@@ -148,7 +184,7 @@ export default function MatchDetail({
                       <td className="py-1.5 text-xs">
                         {r.teamNumber !== null ? (
                           <>
-                            {t("teamLabel")} {r.teamNumber} · {posName(r.assignedPosition)}
+                            {teamName(r.teamNumber)} · {posName(r.assignedPosition)}
                             {rank < 0 && <span className="text-yellow-400"> ({t("outsideChoices")})</span>}
                           </>
                         ) : r.status === "waiting" ? <span className="text-yellow-400">{t("waitingListLabel")}</span>
@@ -230,6 +266,34 @@ export default function MatchDetail({
           )}
         </div>
 
+        {ev.teamCount > 1 && (
+          <div className="mb-4">
+            <h4 className="text-white font-semibold">{t("teamInfoTitle")}</h4>
+            <p className="text-gray-400 text-sm mb-2">{t("teamInfoHint")}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {teams.map((team, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <label className="relative w-9 h-9 shrink-0 rounded-full border-2 border-white/80 cursor-pointer" style={{ backgroundColor: team.color }}
+                    title={t("teamColor")}>
+                    <input type="color" value={team.color} onChange={(e) => editTeam(i, { color: e.target.value })}
+                      aria-label={`${t("teamColor")} ${i + 1}`} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                  </label>
+                  <input value={team.name} onChange={(e) => editTeam(i, { name: e.target.value })} maxLength={TEAM_NAME_MAX}
+                    placeholder={`${t("teamLabel")} ${i + 1}`} aria-label={`${t("teamNameLabel")} ${i + 1}`}
+                    className="w-full px-3 py-1.5 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input text-sm" />
+                </div>
+              ))}
+            </div>
+            {draft && (
+              <button type="button" onClick={saveTeams} disabled={savingTeams}
+                className="mt-2 px-3 py-1.5 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
+                {savingTeams ? t("loading") : t("save")}
+              </button>
+            )}
+            {teamsError && <p className="text-red-400 text-sm mt-2">{teamsError}</p>}
+          </div>
+        )}
+
         {!hasTeams ? (
           <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
         ) : (
@@ -250,7 +314,10 @@ export default function MatchDetail({
               if (ev.gameType !== "futsal" && unknown.length > 0) rows.push(["?", unknown]);
               return (
                 <div key={team} className="bg-gray-700/60 rounded-lg p-3">
-                  <h5 className="text-white font-semibold mb-2">{t("teamLabel")} {team} ({inTeam.length})</h5>
+                  <h5 className="text-white font-semibold mb-2 flex items-center gap-2">
+                    <span className="w-4 h-4 rounded-full border border-white/70 shrink-0" style={{ backgroundColor: teams[team - 1].color }} />
+                    <span>{teamName(team)} ({inTeam.length})</span>
+                  </h5>
                   {rows.map(([label, members], i) => (
                     <div key={i} className="text-sm mb-1">
                       <span className="text-gray-400">{label}:</span>{" "}
@@ -269,6 +336,9 @@ export default function MatchDetail({
           <p className="text-sm text-yellow-300 mt-3">{t("noTeamYet")}: {withoutTeam.map((r) => r.name).join(", ")}. {t("reshuffleToInclude")}</p>
         )}
       </div>
+
+      {/* A new key drops pictures that no longer match */}
+      {hasTeams && <TeamImages key={JSON.stringify([shownTeams, ev])} ev={ev} teams={shownTeams} />}
 
       <MatchGuide />
     </div>

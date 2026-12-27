@@ -26,6 +26,7 @@ export interface EventItem {
   maxGoalkeepers: number;
   status: string;
   gameType: string | null;
+  teamInfo: string | null;
   matchMode: boolean;
   teamCount: number;
   matchPositions: string;

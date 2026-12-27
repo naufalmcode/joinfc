@@ -40,7 +40,7 @@ test("game type is stored and unknown values are dropped", async () => {
 
 test("futsal needs no ranking", async () => {
   const event = await newEvent({ matchMode: true, gameType: "futsal", teamCount: 2, maxPlayers: 10, matchPositions: JSON.stringify(buildPositions("futsal", "5", [])) });
-  const [a, b] = [await player("futsal1", "Futsal Satu"), await player("futsal2", "Futsal Dua")];
+  const [a, b] = [await player("@Futsal1", "Futsal Satu"), await player("@Futsal2", "Futsal Dua")];
   assert.equal((await a.post(`/api/events/${event.id}/register`, { position: "player" })).status, 201);
   assert.equal((await b.post(`/api/events/${event.id}/register`, { position: "goalkeeper" })).status, 201);
   const regs = await db.eventRegistration.findMany({ where: { eventId: event.id }, orderBy: { createdAt: "asc" } });
@@ -50,7 +50,7 @@ test("futsal needs no ranking", async () => {
 
 test("mini soccer players still have to rank", async () => {
   const { event } = await matchEvent(0);
-  const p = await player("ranker", "Si Ranker");
+  const p = await player("@Ranker1", "Si Ranker");
   assert.equal((await p.post(`/api/events/${event.id}/register`, { position: "player" })).status, 400);
 });
 
@@ -85,7 +85,7 @@ test("groups are saved, replaced and cleared", async () => {
 test("only admins make groups and players never see them", async () => {
   const boss = await admin();
   const { event, ids } = await matchEvent(4);
-  const p = await player("intip", "Si Intip");
+  const p = await player("@Intip1", "Si Intip");
   for (const v of [visitor(), p]) assert.equal((await v.send("PUT", `/api/events/${event.id}/groups`, { groups: [ids(1, 2)] })).status, 401);
   assert.equal((await boss.send("PUT", `/api/events/${event.id}/groups`, { groups: [ids(1, 2)] })).status, 200);
   assert.ok((await boss.get(`/api/events/${event.id}`)).text.includes("groupNumber"));
@@ -135,4 +135,15 @@ test("the report shows who is on the waiting list", async () => {
     assert.ok(status("P0").has("Terdaftar"));
     assert.ok(status("P1").has("Waiting List"));
   }
+});
+
+test("team names and colours are cleaned and kept", async () => {
+  const boss = await admin();
+  const { event } = await matchEvent(0);
+  const save = (teamInfo: unknown) => boss.send("PUT", `/api/events/${event.id}`, { teamInfo });
+  const res = await save([{ name: " Garuda ", color: "#FF0000", extra: 1 }, { name: "Elang", color: "javascript:x" }]);
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(res.data.teamInfo), [{ name: "Garuda", color: "#ff0000" }, { name: "Elang", color: "#2563eb" }]);
+  assert.equal((await boss.send("PUT", `/api/events/${event.id}`, { title: "Baru" })).data.teamInfo, res.data.teamInfo);
+  assert.equal((await (await player("@Warna1", "Si Warna")).send("PUT", `/api/events/${event.id}`, { teamInfo: [] })).status, 401);
 });

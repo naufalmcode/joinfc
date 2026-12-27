@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { isValidNickname, isValidUsername, normalizeUsername } from "@/lib/player-rules";
+import { isExampleUsername, isValidNickname, isValidUsername, normalizeUsername } from "@/lib/player-rules";
 
 /** Username or nickname input that says whether the name is still free. */
 export default function NameField({ kind, value, onChange, current }: {
@@ -15,7 +15,8 @@ export default function NameField({ kind, value, onChange, current }: {
   const { t } = useI18n();
   const [checked, setChecked] = useState<{ value: string; free: boolean } | null>(null);
   const valid = kind === "username" ? isValidUsername(normalizeUsername(value)) : isValidNickname(value);
-  const shouldCheck = valid && value !== current;
+  const isExample = kind === "username" && isExampleUsername(normalizeUsername(value));
+  const shouldCheck = valid && !isExample && value !== current;
 
   useEffect(() => {
     if (!shouldCheck) return;
@@ -29,7 +30,7 @@ export default function NameField({ kind, value, onChange, current }: {
   }, [kind, value, shouldCheck]);
 
   // An answer for something typed earlier says nothing about the current text
-  const free = shouldCheck && checked?.value === value ? checked.free : null;
+  const free = isExample ? false : shouldCheck && checked?.value === value ? checked.free : null;
 
   return (
     <label className="block">
@@ -47,7 +48,7 @@ export default function NameField({ kind, value, onChange, current }: {
       <span className={`block text-xs mt-1 ${free === null ? "text-gray-400" : free ? "text-green-400" : "text-red-400"}`}>
         {free === null
           ? t(kind === "username" ? "usernameInvalid" : "nicknameInvalid")
-          : free ? `✓ ${t("nameFree")}` : `✗ ${t(kind === "username" ? "usernameTaken" : "nicknameTaken")}`}
+          : free ? `✓ ${t("nameFree")}` : `✗ ${t(isExample ? "usernameExample" : kind === "username" ? "usernameTaken" : "nicknameTaken")}`}
       </span>
     </label>
   );

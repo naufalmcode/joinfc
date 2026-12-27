@@ -4,6 +4,7 @@ import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrat
 import { jakartaNow } from "@/lib/db/prisma";
 import { PlayerError } from "@/lib/services/player.service";
 import { isGameType, paidOrder } from "@/lib/formations";
+import { serializeTeamInfo } from "@/lib/team-info";
 import {
   CHOICE_MODES,
   goalkeeperPosition,
@@ -28,6 +29,7 @@ export function normalizeMatchFields<T extends Partial<Event>>(data: T, current?
   if (out.choiceMode !== undefined && !CHOICE_MODES.includes(out.choiceMode as ChoiceMode)) {
     out.choiceMode = "rankAll";
   }
+  if (out.teamInfo !== undefined) out.teamInfo = serializeTeamInfo(out.teamInfo);
   if (out.gameType !== undefined && !isGameType(out.gameType)) out.gameType = null;
   const matchMode = out.matchMode ?? current?.matchMode ?? false;
   if (matchMode) {
@@ -102,6 +104,7 @@ export class EventService implements IEventService {
       matchPositions: match.matchPositions!,
       choiceMode: match.choiceMode!,
       gameType: match.gameType ?? null,
+      teamInfo: null,
     });
   }
 
@@ -117,7 +120,7 @@ export class EventService implements IEventService {
 
   async register(
     eventId: string,
-    data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }
+    data: { player: { id: string; nickname: string }; position: string; positionPrefs?: string[] }
   ): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
@@ -141,7 +144,7 @@ export class EventService implements IEventService {
       const registration = await this.createRegistration({
         eventId,
         name: data.player.nickname,
-        phone: data.phone,
+        phone: "",
         position: prefs[0] === goalkeeper?.id ? "goalkeeper" : "player",
         status,
         paymentStatus: "unpaid",
@@ -167,7 +170,7 @@ export class EventService implements IEventService {
     const registration = await this.createRegistration({
       eventId,
       name: data.player.nickname,
-      phone: data.phone,
+      phone: "",
       position,
       status,
       paymentStatus: "unpaid",

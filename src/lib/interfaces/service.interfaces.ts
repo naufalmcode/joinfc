@@ -62,7 +62,7 @@ export interface IEventService {
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;
-  register(eventId: string, data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
+  register(eventId: string, data: { player: { id: string; nickname: string }; position: string; positionPrefs?: string[] }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
   updateRegistration(id: string, data: { status?: string; position?: string; paymentStatus?: string }): Promise<EventRegistration>;
   removeRegistration(id: string): Promise<void>;
   splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
