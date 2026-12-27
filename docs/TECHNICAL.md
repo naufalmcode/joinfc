@@ -370,6 +370,8 @@ GET konten (events, news, highlights, jerseys, votes, calendar) menjawab 401 kal
 - `events.gameType` (`futsal` | `miniSoccer` | `football` | null untuk event lama). Posisi dan formasi ada di `src/lib/formations.ts`; `buildPositions` mempertahankan `id` posisi yang sudah ada karena dirujuk `positionPrefs`
 - `event_registrations.groupNumber`: nomor yang sama berarti minta satu tim. Diatur lewat `PUT /api/events/[id]/groups` (admin), tidak dikirim ke pemain
 - `events.teamInfo` (JSON `[{ name, color, captain }]`): nama, warna, dan kapten (id pendaftaran) tim, dibersihkan di `src/lib/team-info.ts`. Gambar PNG dibuat di browser oleh `src/lib/team-canvas.ts`; letak pemain dihitung di `src/lib/pitch-layout.ts`
+- Panduan posisi: teks tugas per posisi (ID/EN) di `src/lib/position-guide-text.ts`, area dan gerakan di `src/lib/position-guide.ts`, gambar SVG di `src/components/PositionGuide.tsx`
+- Pemain melihat `teamNumber`, `assignedPosition`, dan `turn` (giliran futsal) semua pendaftar. Giliran dihitung di server (`src/lib/event-view.ts`) karena urutannya berasal dari waktu bayar, yang tidak boleh dilihat pemain
 - `src/lib/team-split.ts`: siapa yang main ditentukan tanpa melihat kelompok, lalu kelompok ditempatkan utuh. `GroupError` (`groupTooBig`, `groupsDontFit`) kalau mustahil, dan tim lama tidak berubah
 - Bagi tim juga mengubah status: tidak kebagian tempat menjadi `waiting`, kebagian tempat dari `waiting` menjadi `registered`
 

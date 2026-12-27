@@ -49,6 +49,12 @@ Semua halaman publik baru terbuka setelah masuk.
 3. Klik **"Daftar Sekarang"**
 4. Jika kuota posisi masih tersedia -> status **Registered**
 5. Jika kuota penuh -> otomatis masuk **Waiting List**
+
+**Panduan posisi (event mode match)**
+
+- Saat mendaftar, tekan **Lihat panduan** di bawah tiap posisi untuk melihat animasi area main, tugas, dan peringatan keluar posisi
+- Setelah admin membagi tim, halaman event menampilkan **Posisi kamu**, tim kamu, panduannya, dan daftar semua tim
+- Tombol **Jeda**, **Putar**, **Ulang**, **Kembali**, dan **Lanjut** mengatur animasinya. Kalau HP disetel mengurangi gerakan, animasi baru jalan setelah **Putar** ditekan
 6. Admin bisa mengubah status ke Confirmed/Registered/Waiting dari dashboard
 7. Satu akun hanya bisa mendaftar satu kali per event
 

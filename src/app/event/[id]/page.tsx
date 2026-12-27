@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useCallback, useEffect, useState, use } from "react";
 import { formatEventTime } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import PositionGuide from "@/components/PositionGuide";
+import PositionGuideModal from "@/components/PositionGuideModal";
+import TeamCards, { type TeamMember } from "@/components/TeamCards";
+import { parseTeamInfo } from "@/lib/team-info";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { isGameType } from "@/lib/formations";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
 
-interface EventReg {
-  id: string;
-  name: string;
+interface EventReg extends TeamMember {
   position: string;
   status: string;
-  isMe: boolean;
 }
 
 interface EventDetail {
@@ -32,6 +33,7 @@ interface EventDetail {
   maxGoalkeepers: number;
   status: string;
   gameType: string | null;
+  teamInfo: string | null;
   matchMode: boolean;
   teamCount: number;
   matchPositions: string;
@@ -51,6 +53,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   // Match mode: goalkeeper or player is chosen first, before any ranking
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
   const [loading, setLoading] = useState(false);
+  // Position whose guide is open
+  const [guideFor, setGuideFor] = useState<string | null>(null);
+  const closeGuide = useCallback(() => setGuideFor(null), []);
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState("");
 
@@ -129,6 +134,16 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const mine = event.registrations.find((r) => r.isMe);
   const activeRegs = event.registrations.filter((r) => r.status === "confirmed" || r.status === "registered");
   const waitingRegs = event.registrations.filter((r) => r.status === "waiting");
+
+  const teams = parseTeamInfo(event.teamInfo, event.teamCount);
+  const hasTeams = event.matchMode && event.registrations.some((r) => r.teamNumber !== null);
+  const myTeam = mine?.teamNumber ? teams[mine.teamNumber - 1] : undefined;
+  const myPosition = positions.find((p) => p.id === mine?.assignedPosition);
+  const guideLink = (posId: string) => (
+    <button type="button" onClick={() => setGuideFor(posId)} className="block mx-auto mt-1 px-2 py-1 text-xs text-blue-300 underline hover:text-blue-200">
+      👀 {t("guideOpen")}
+    </button>
+  );
 
   function chooseRole(next: "player" | "goalkeeper") {
     if (next === role) return;
@@ -227,6 +242,33 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <div className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
             {mine.status === "waiting" ? `⏳ ${t("youAreWaiting")}` : `✓ ${t("registeredSuccess")}`}
             <p className="text-sm font-normal text-gray-300 mt-1">{mine.name}</p>
+            {event.matchMode && (myTeam ? (
+              <div className="mt-4 bg-gray-800 rounded-xl p-4 text-white">
+                <p className="text-sm font-normal text-gray-400">{t("yourPosition")}</p>
+                <p className="text-2xl font-bold break-words">{myPosition?.name ?? "-"}</p>
+                <p className="mt-1 flex items-center justify-center gap-2">
+                  <span className="w-4 h-4 rounded-full border border-white/70 shrink-0" style={{ backgroundColor: myTeam.color }} />
+                  <span className="min-w-0 break-words">{myTeam.name || `${t("teamLabel")} ${mine.teamNumber}`}</span>
+                </p>
+                {myTeam.captain === mine.id && <p className="mt-1 text-yellow-300">Ⓒ {t("youAreCaptain")}</p>}
+                {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
+                  <p className="mt-1 text-sm text-gray-300">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
+                )}
+                {myPosition && (
+                  <div className="mt-4 font-normal"><PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} /></div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-4 text-sm font-normal text-gray-200">
+                {mine.status !== "waiting" && <p>{t("positionLater")}</p>}
+                <p className="mt-2">{t("guideMeanwhile")}</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  {positions.map((p) => (
+                    <button key={p.id} type="button" onClick={() => setGuideFor(p.id)} className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white">👀 {p.name}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         ) : event.status === "open" ? (
           <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
@@ -240,20 +282,26 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("registerAs")} <span className="text-red-400">*</span></label>
                 <div className="grid grid-cols-2 gap-3">
+                  <div>
                   <button type="button" onClick={() => chooseRole("player")} aria-pressed={role === "player"}
-                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                    className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
                       role === "player" ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
                     }`}>
                     <span className="text-lg">⚽</span>
                     <span className="text-white font-medium">{t("player")}</span>
                   </button>
+                  {outfield.length === 1 && guideLink(outfield[0].id)}
+                  </div>
+                  <div>
                   <button type="button" onClick={() => chooseRole("goalkeeper")} aria-pressed={role === "goalkeeper"}
-                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                    className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
                       role === "goalkeeper" ? "border-blue-500 bg-blue-900/30" : "border-gray-600 bg-gray-700"
                     }`}>
                     <span className="text-lg">🧤</span>
                     <span className="text-white font-medium">{t("goalkeeper")}</span>
                   </button>
+                  {guideLink(goalkeeper.id)}
+                  </div>
                 </div>
               </div>
               )}
@@ -268,8 +316,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     const rank = prefs.indexOf(p.id);
                     const selected = rank >= 0;
                     return (
-                      <button key={p.id} type="button" onClick={() => togglePref(p.id)}
-                        className={`relative flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
+                      <div key={p.id}>
+                      <button type="button" onClick={() => togglePref(p.id)} aria-pressed={selected}
+                        className={`relative w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
                           selected ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
                         }`}>
                         {selected && choiceMode !== "single" && (
@@ -277,6 +326,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         )}
                         <span className="text-white font-medium">{p.name}</span>
                       </button>
+                      {guideLink(p.id)}
+                      </div>
                     );
                   })}
                 </div>
@@ -328,8 +379,16 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
 
+        {guideFor && <PositionGuideModal positions={positions} positionId={guideFor} gameType={event.gameType} onClose={closeGuide} />}
+
         {event.matchMode && (
           <>
+            {hasTeams && (
+              <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
+                <h2 className="text-xl font-bold mb-4">{t("teamsTitle")}</h2>
+                <TeamCards teams={teams} members={event.registrations} positions={positions} />
+              </div>
+            )}
             <div className="mt-6"><MatchGuide /></div>
             <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
               <h2 className="text-xl font-bold mb-4">{t("participants")} ({activeRegs.length})</h2>
