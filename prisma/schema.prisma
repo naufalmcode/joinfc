@@ -62,6 +62,7 @@ model Event {
   location       String
   locationUrl    String?
   eventDate      DateTime
+  endDate        DateTime? // null for events created before end times existed
   bankAccount    String
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)

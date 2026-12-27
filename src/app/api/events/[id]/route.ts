@@ -19,6 +19,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   const { id } = await params;
   const body = await request.json();
   if (body.eventDate) body.eventDate = new Date(body.eventDate);
+  if (body.endDate !== undefined) body.endDate = body.endDate ? new Date(body.endDate) : null;
   if (body.maxPlayers) body.maxPlayers = Number(body.maxPlayers);
   if (body.maxGoalkeepers) body.maxGoalkeepers = Number(body.maxGoalkeepers);
   if (body.matchMode !== undefined) body.matchMode = !!body.matchMode;

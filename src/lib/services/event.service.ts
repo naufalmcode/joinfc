@@ -64,6 +64,7 @@ export class EventService implements IEventService {
     location: string;
     locationUrl?: string;
     eventDate: Date;
+    endDate?: Date | null;
     bankAccount: string;
     maxPlayers: number;
     maxGoalkeepers: number;
@@ -86,6 +87,7 @@ export class EventService implements IEventService {
       location: data.location,
       locationUrl: data.locationUrl ?? null,
       eventDate: data.eventDate,
+      endDate: data.endDate ?? null,
       bankAccount: data.bankAccount,
       maxPlayers: match.maxPlayers!,
       maxGoalkeepers: match.maxGoalkeepers!,

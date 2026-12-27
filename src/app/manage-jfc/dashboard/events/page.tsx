@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { format } from "date-fns";
+import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
-import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
-import { EMPTY_BANK_ACCOUNT, formatBankAccount, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
+import EventForm from "./EventForm";
+import { parseMatchPositions, parsePrefs } from "@/lib/team-split";
+import { formatBankAccount } from "@/lib/bank-account";
+import { formatEventTime } from "@/lib/event-time";
 
 interface EventReg {
   id: string;
@@ -31,6 +32,7 @@ interface EventItem {
   location: string;
   locationUrl: string | null;
   eventDate: string;
+  endDate: string | null;
   bankAccount: string;
   maxPlayers: number;
   maxGoalkeepers: number;
@@ -42,31 +44,13 @@ interface EventItem {
   registrations: EventReg[];
 }
 
-const EMPTY_FORM = {
-  title: "", description: "", location: "", locationUrl: "", eventDate: "",
-  bank: EMPTY_BANK_ACCOUNT, maxPlayers: 22, maxGoalkeepers: 3,
-  matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
-  matchPositions: [] as MatchPosition[],
-};
-
-// An emptied number input is kept as NaN (not 0) so it can be cleared and retyped.
-function numberInputValue(n: number) {
-  return Number.isNaN(n) ? "" : n;
-}
-
-function newPositionId() {
-  return "p" + Math.random().toString(36).slice(2, 9);
-}
-
 export default function EventsPage() {
   const { primary } = useAdminTheme();
   const { t } = useI18n();
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [form, setForm] = useState(EMPTY_FORM);
   const [splitting, setSplitting] = useState<string | null>(null);
   const [splitMsg, setSplitMsg] = useState<{ eventId: string; text: string; error?: boolean } | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState<EventItem | null>(null);
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteRegId, setDeleteRegId] = useState<string | null>(null);
@@ -78,42 +62,6 @@ export default function EventsPage() {
   }
 
   useEffect(() => { loadData(); }, []);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-
-    const { bank, ...rest } = form;
-    const payload = {
-      ...rest,
-      bankAccount: serializeBankAccount(bank),
-      maxPlayers: Number(form.maxPlayers) || 0,
-      maxGoalkeepers: Number(form.maxGoalkeepers) || 0,
-      teamCount: Number(form.teamCount) || 0,
-      matchPositions: form.matchPositions
-        .filter((p) => p.name.trim())
-        .map((p) => ({ ...p, name: p.name.trim(), perTeam: Number(p.perTeam) || 0 })),
-    };
-
-    if (editing) {
-      await fetch(`/api/events/${editing}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } else {
-      await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    }
-
-    setForm(EMPTY_FORM);
-    setEditing(null);
-    setLoading(false);
-    loadData();
-  }
 
   async function handleDelete(id: string) {
     await fetch(`/api/events/${id}`, { method: "DELETE" });
@@ -176,51 +124,11 @@ export default function EventsPage() {
     loadData();
   }
 
-  function updateBank(patch: Partial<BankAccount>) {
-    setForm((f) => ({ ...f, bank: { ...f.bank, ...patch } }));
-  }
-
-  function updatePosition(index: number, patch: Partial<MatchPosition>) {
-    setForm((f) => ({
-      ...f,
-      matchPositions: f.matchPositions.map((p, i) => (i === index ? { ...p, ...patch } : p)),
-    }));
-  }
-
-  // Only one position can be the goalkeeper
-  function toggleGoalkeeper(index: number, checked: boolean) {
-    setForm((f) => ({
-      ...f,
-      matchPositions: f.matchPositions.map((p, i) => ({ ...p, isGoalkeeper: checked && i === index })),
-    }));
-  }
-
   async function deleteReg(regId: string) {
     await fetch(`/api/events/registrations/${regId}`, { method: "DELETE" });
     setDeleteRegId(null);
     loadData();
   }
-
-  function handleEdit(ev: EventItem) {
-    setEditing(ev.id);
-    setForm({
-      title: ev.title,
-      description: ev.description || "",
-      location: ev.location,
-      locationUrl: ev.locationUrl || "",
-      eventDate: new Date(ev.eventDate).toISOString().slice(0, 16),
-      // Unreadable old text goes to the bank name so the admin can sort it out
-      bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
-      maxPlayers: ev.maxPlayers,
-      maxGoalkeepers: ev.maxGoalkeepers,
-      matchMode: ev.matchMode,
-      teamCount: ev.teamCount,
-      choiceMode: (ev.choiceMode as ChoiceMode) || "rankAll",
-      matchPositions: parseMatchPositions(ev.matchPositions),
-    });
-  }
-
-  const ic = "w-full px-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
 
   function downloadReport(url: string) {
     window.open(url, "_blank");
@@ -238,145 +146,17 @@ export default function EventsPage() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-gray-800 rounded-xl p-6 mb-8 space-y-4 max-w-2xl">
-        <h2 className="text-lg font-semibold text-white">{editing ? t("editEvent") : t("createEvent")}</h2>
-        <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-          placeholder={t("eventTitle")} className={ic} required />
-        <textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder={t("descOptional")} rows={2} className={ic} />
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("location")}</label>
-            <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-              placeholder="Lapangan ABC" className={ic} required />
-          </div>
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("dateTime")}</label>
-            <input type="datetime-local" value={form.eventDate} onChange={(e) => setForm((f) => ({ ...f, eventDate: e.target.value }))}
-              className={ic} required />
-          </div>
-        </div>
-        <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("locationLinkLabel")}</label>
-          <input value={form.locationUrl} onChange={(e) => setForm((f) => ({ ...f, locationUrl: e.target.value }))}
-            placeholder={t("locationLinkPlaceholder")} className={ic} />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("bankName")}</label>
-            <input value={form.bank.bankName} onChange={(e) => updateBank({ bankName: e.target.value })}
-              placeholder="BCA" className={ic} required />
-          </div>
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("bankAccount")}</label>
-            <input value={form.bank.accountNumber} onChange={(e) => updateBank({ accountNumber: e.target.value.replace(/\D/g, "") })}
-              placeholder="123456789" inputMode="numeric" className={ic} required />
-          </div>
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("accountName")}</label>
-            <input value={form.bank.accountName} onChange={(e) => updateBank({ accountName: e.target.value })}
-              placeholder="John" className={ic} required />
-          </div>
-        </div>
-        {!form.matchMode && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("maxPlayers")}</label>
-            <input type="number" min={1} value={numberInputValue(form.maxPlayers)} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: e.target.valueAsNumber }))}
-              className={ic} required />
-          </div>
-          <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("maxGoalkeepers")}</label>
-            <input type="number" min={0} value={numberInputValue(form.maxGoalkeepers)} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: e.target.valueAsNumber }))}
-              className={ic} required />
-          </div>
-        </div>
-        )}
+      <div className="bg-gray-800 rounded-xl p-6 mb-8 max-w-2xl">
+        <h2 className="text-lg font-semibold text-white mb-4">{t("createEvent")}</h2>
+        <EventForm onSaved={loadData} />
+      </div>
 
-        {/* Match mode */}
-        <div className="border border-gray-700 rounded-lg p-4 space-y-4">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" checked={form.matchMode}
-              onChange={(e) => setForm((f) => ({
-                ...f,
-                matchMode: e.target.checked,
-                matchPositions: e.target.checked && f.matchPositions.length === 0
-                  ? [{ id: newPositionId(), name: "", perTeam: 1 }]
-                  : f.matchPositions,
-              }))}
-              className="mt-1" />
-            <span>
-              <span className="block text-white font-medium">{t("matchMode")}</span>
-              <span className="block text-gray-400 text-sm">{t("matchModeHint")}</span>
-            </span>
-          </label>
-
-          {form.matchMode && (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-gray-300 text-sm mb-1">{t("teamCount")}</label>
-                  <input type="number" min={1} value={numberInputValue(form.teamCount)}
-                    onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
-                    className={ic} required />
-                </div>
-                <div>
-                  <label className="block text-gray-300 text-sm mb-1">{t("choiceModeLabel")}</label>
-                  <select value={form.choiceMode}
-                    onChange={(e) => setForm((f) => ({ ...f, choiceMode: e.target.value as ChoiceMode }))}
-                    className={ic}>
-                    <option value="rankAll">{t("choiceRankAll")}</option>
-                    <option value="rankSome">{t("choiceRankSome")}</option>
-                    <option value="single">{t("choiceSingle")}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm mb-2">{t("positionsPerTeam")}</label>
-                <div className="space-y-2">
-                  {form.matchPositions.map((p, i) => (
-                    <div key={p.id} className="flex gap-2 items-center">
-                      <input value={p.name} onChange={(e) => updatePosition(i, { name: e.target.value })}
-                        placeholder={t("positionName")} className={ic} required />
-                      <input type="number" min={1} value={numberInputValue(p.perTeam)} title={t("perTeam")}
-                        onChange={(e) => updatePosition(i, { perTeam: e.target.valueAsNumber })}
-                        className={`${ic} !w-24`} required />
-                      <label className="flex items-center gap-1 text-sm text-gray-300 whitespace-nowrap cursor-pointer">
-                        <input type="checkbox" checked={goalkeeperPosition(form.matchPositions)?.id === p.id}
-                          onChange={(e) => toggleGoalkeeper(i, e.target.checked)} />
-                        🧤 {t("goalkeeper")}
-                      </label>
-                      <button type="button"
-                        onClick={() => setForm((f) => ({ ...f, matchPositions: f.matchPositions.filter((_, j) => j !== i) }))}
-                        className="px-3 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm">✕</button>
-                    </div>
-                  ))}
-                </div>
-                <button type="button"
-                  onClick={() => setForm((f) => ({ ...f, matchPositions: [...f.matchPositions, { id: newPositionId(), name: "", perTeam: 1 }] }))}
-                  className="mt-2 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm">{t("addPosition")}</button>
-                <p className="text-gray-400 text-xs mt-2">{t("goalkeeperFlagHint")}</p>
-                <p className="text-gray-400 text-sm mt-2">
-                  {t("totalSlotsLabel")}: <span className="text-white font-semibold">
-                    {totalSlots(form.matchPositions, Number(form.teamCount) || 0)}
-                  </span> ({Number(form.teamCount) || 0} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
-                </p>
-              </div>
-              <MatchGuide />
-            </>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <button type="submit" disabled={loading} className="px-6 py-2 admin-btn-primary rounded-lg transition disabled:opacity-50">
-            {loading ? t("loading") : t("save")}
-          </button>
-          {editing && (
-            <button type="button" onClick={() => { setEditing(null); setForm(EMPTY_FORM); }}
-              className="px-6 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition">{t("cancel")}</button>
-          )}
-        </div>
-      </form>
+      {editing && (
+        <EditEventModal title={t("editEvent")} closeLabel={t("cancel")} onClose={() => setEditing(null)}>
+          <EventForm key={editing.id} event={editing} onCancel={() => setEditing(null)}
+            onSaved={() => { setEditing(null); loadData(); }} />
+        </EditEventModal>
+      )}
 
       <div className="space-y-4">
         {events.map((ev) => {
@@ -397,7 +177,7 @@ export default function EventsPage() {
                     )}
                   </div>
                   <p className="text-sm mt-1" style={{ color: primary }}>
-                    {format(new Date(ev.eventDate), "EEEE, dd MMMM yyyy - HH:mm", { locale: idLocale })}
+                    {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)}
                   </p>
                   <p className="text-gray-400 text-sm">
                     📍 {ev.location}
@@ -431,7 +211,7 @@ export default function EventsPage() {
                     style={ev.status !== "open" ? { backgroundColor: primary } : undefined}>
                     {ev.status === "open" ? t("closeStatus") : t("openStatus")}
                   </button>
-                  <button onClick={() => handleEdit(ev)} className="px-3 py-1 bg-blue-600 text-white rounded text-sm">{t("editEvent")}</button>
+                  <button onClick={() => setEditing(ev)} className="px-3 py-1 bg-blue-600 text-white rounded text-sm">{t("editEvent")}</button>
                   <button onClick={() => setDeleteId(ev.id)} className="px-3 py-1 bg-red-600 text-white rounded text-sm">{t("delete")}</button>
                 </div>
               </div>
@@ -528,6 +308,41 @@ export default function EventsPage() {
         onConfirm={() => deleteRegId && deleteReg(deleteRegId)}
         onCancel={() => setDeleteRegId(null)}
       />
+    </div>
+  );
+}
+
+// Clicking outside does not close it, so typed changes are not lost by accident
+function EditEventModal({ title, closeLabel, onClose, children }: {
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title}
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 max-w-2xl w-full max-h-full flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700">
+          <h2 className="text-lg font-semibold text-white">{title}</h2>
+          <button type="button" onClick={onClose} aria-label={closeLabel}
+            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white text-lg">✕</button>
+        </div>
+        <div className="p-6 overflow-y-auto">{children}</div>
+      </div>
     </div>
   );
 }

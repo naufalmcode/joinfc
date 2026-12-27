@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { format } from "date-fns";
+import { formatEventTime } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
@@ -25,6 +25,7 @@ interface EventDetail {
   location: string;
   locationUrl: string | null;
   eventDate: string;
+  endDate: string | null;
   bankAccount: string;
   maxPlayers: number;
   maxGoalkeepers: number;
@@ -150,7 +151,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <h1 className="text-3xl font-bold">{event.title}</h1>
           <div className="mt-4 space-y-2">
             <p style={{ color: accent }}>
-              {format(new Date(event.eventDate), "EEEE, dd MMMM yyyy - HH:mm", { locale: dateLocale })}
+              {formatEventTime(event.eventDate, event.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
             </p>
             <p className="text-gray-400">
               📍 {event.location}

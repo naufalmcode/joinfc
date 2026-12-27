@@ -48,6 +48,7 @@ export interface IEventService {
     location: string;
     locationUrl?: string;
     eventDate: Date;
+    endDate?: Date | null;
     bankAccount: string;
     maxPlayers: number;
     maxGoalkeepers: number;

@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
   const event = await eventService.create({
     ...body,
     eventDate: new Date(body.eventDate),
+    endDate: body.endDate ? new Date(body.endDate) : null,
     maxPlayers: Number(body.maxPlayers || 0),
     maxGoalkeepers: Number(body.maxGoalkeepers ?? 3),
     matchMode: !!body.matchMode,

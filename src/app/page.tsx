@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useI18n, LanguageToggle } from "@/lib/i18n";
 import { formatBankAccount } from "@/lib/bank-account";
+import { formatEventTime, toWib } from "@/lib/event-time";
 
 interface SiteSettings {
   siteName: string;
@@ -52,6 +53,7 @@ interface EventItem {
   location: string;
   locationUrl: string | null;
   eventDate: string;
+  endDate: string | null;
   bankAccount: string;
   maxPlayers: number;
   maxGoalkeepers: number;
@@ -189,7 +191,7 @@ export default function HomePage() {
               const firstDay = new Date(year, month, 1).getDay();
               const daysInMonth = new Date(year, month + 1, 0).getDate();
               const eventDates = events.reduce<Record<number, EventItem[]>>((acc, ev) => {
-                const d = new Date(ev.eventDate);
+                const d = toWib(ev.eventDate);
                 if (d.getFullYear() === year && d.getMonth() === month) {
                   const day = d.getDate();
                   if (!acc[day]) acc[day] = [];
@@ -198,7 +200,7 @@ export default function HomePage() {
                 return acc;
               }, {});
               const monthEvents = events.filter((ev) => {
-                const d = new Date(ev.eventDate);
+                const d = toWib(ev.eventDate);
                 return d.getFullYear() === year && d.getMonth() === month;
               });
               const dayNames = locale === "id"
@@ -242,7 +244,7 @@ export default function HomePage() {
                             <div className={`absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-1 w-40 bg-gray-900 border border-gray-700 rounded-lg p-2 shadow-xl pointer-events-none transition ${tappedDay === day ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
                               {dayEvts.map((ev) => (
                                 <div key={ev.id} className="text-[10px] text-white py-0.5">
-                                  <span className="font-semibold">{format(new Date(ev.eventDate), "HH:mm")}</span>{" "}
+                                  <span className="font-semibold">{format(toWib(ev.eventDate), "HH:mm")}</span>{" "}
                                   {ev.title}
                                 </div>
                               ))}
@@ -260,7 +262,7 @@ export default function HomePage() {
                         <Link key={ev.id} href={`/event/${ev.id}`} className="block p-2 rounded-lg bg-gray-700/50 hover:bg-gray-700 transition">
                           <p className="text-xs font-semibold text-white truncate">{ev.title}</p>
                           <p className="text-[10px] mt-0.5" style={{ color: accent }}>
-                            {format(new Date(ev.eventDate), "dd MMM - HH:mm", { locale: dateLocale })}
+                            {formatEventTime(ev.eventDate, ev.endDate, "dd MMM", dateLocale)}
                           </p>
                           <p className="text-[10px] text-gray-400 truncate">📍 {ev.location}</p>
                         </Link>
@@ -369,7 +371,7 @@ export default function HomePage() {
                           <div>
                             <h3 className="text-lg font-bold text-white">{ev.title}</h3>
                             <p className="text-sm mt-1" style={{ color: accent }}>
-                              {format(new Date(ev.eventDate), "EEEE, dd MMMM yyyy - HH:mm", { locale: dateLocale })}
+                              {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
                             </p>
                             <p className="text-gray-400 text-sm">
                               📍 {ev.location}
