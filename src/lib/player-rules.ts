@@ -1,0 +1,57 @@
+// Rules for player accounts. Pure functions only, no "@/" imports, so the
+// tests can load this file directly.
+
+const MIN_BIRTH_YEAR = 1940;
+const MIN_AGE = 5;
+
+export function normalizeUsername(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+/** Expects a normalized username. */
+export function isValidUsername(username: string): boolean {
+  return /^[a-z0-9._]{3,20}$/.test(username);
+}
+
+export function cleanNickname(raw: string): string {
+  return raw.normalize("NFKC").trim().replace(/\s+/g, " ");
+}
+
+/** Two nicknames with the same key count as the same name. */
+export function nicknameKey(raw: string): string {
+  return cleanNickname(raw).toLowerCase();
+}
+
+export function isValidNickname(raw: string): boolean {
+  const length = [...cleanNickname(raw)].length;
+  return length >= 2 && length <= 20;
+}
+
+/** Age by birth month, in Jakarta time. Turns over on the first of the month. */
+export function ageFromBirth(month: number, year: number, now: Date = new Date()): number {
+  const wib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const age = wib.getUTCFullYear() - year;
+  return wib.getUTCMonth() + 1 < month ? age - 1 : age;
+}
+
+export function isValidBirth(month: number, year: number, now: Date = new Date()): boolean {
+  return (
+    Number.isInteger(month) && month >= 1 && month <= 12 &&
+    Number.isInteger(year) && year >= MIN_BIRTH_YEAR &&
+    ageFromBirth(month, year, now) >= MIN_AGE
+  );
+}
+
+/** Where to go after login: a path on this site, otherwise the home page. */
+export function safeNextPath(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith("/")) return "/";
+  try {
+    const url = new URL(raw, "http://x");
+    if (url.origin !== "http://x" || url.pathname === "/masuk") return "/";
+    // A path such as "//evil.com" would leave the site when used as a link
+    if (url.pathname.startsWith("//")) return "/";
+    return url.pathname + url.search;
+  } catch {
+    return "/";
+  }
+}
