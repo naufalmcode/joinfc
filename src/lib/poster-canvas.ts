@@ -1,9 +1,10 @@
 // Draws the match poster to share, entirely in the browser.
 import type { Scorer } from "@/lib/match-result";
+import type { Box, Layer, Outline, Outlines, Picture } from "@/lib/poster-layers";
 import { cropFor, photoCells, type Framing, type PosterLayout } from "@/lib/poster-layout";
 
 export interface PosterPhoto extends Framing { image: HTMLImageElement }
-export interface Sponsor { name: string; logo: HTMLImageElement | null }
+export interface Sponsor { name: string; logo: Picture | null }
 
 export interface Poster {
   width: number;
@@ -18,20 +19,51 @@ export interface Poster {
   layout: PosterLayout;
   sponsors: Sponsor[];
   sponsorLabel: string;
-  logo: HTMLImageElement | null;
+  logo: Picture | null;
   /** Only for a sparring match. */
-  opponentLogo: HTMLImageElement | null;
+  opponentLogo: Picture | null;
   sparring: boolean;
   /** Colour of the writing, and of the hashtag. */
   color: string;
   accent: string;
+  outlines: Outlines;
+  /** Writing and pictures added by hand, drawn on top in this order. */
+  layers: Layer[];
 }
 
-export function drawPoster(p: Poster): string {
+const silhouettes = new WeakMap<Picture, { key: string; canvas: HTMLCanvasElement }>();
+
+/** The picture with a line around its shape, on a canvas that is `width` larger on every side. */
+function outlined(image: Picture, w: number, h: number, outline: Outline): HTMLCanvasElement {
+  const t = outline.width;
+  const key = `${Math.round(w)}x${Math.round(h)} ${t} ${outline.color}`;
+  const known = silhouettes.get(image);
+  if (known?.key === key) return known.canvas;
+
+  const make = () => {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(w + 2 * t);
+    c.height = Math.ceil(h + 2 * t);
+    return [c, c.getContext("2d")!] as const;
+  };
+  const [shape, shapeCtx] = make();
+  shapeCtx.drawImage(image, t, t, w, h);
+  shapeCtx.globalCompositeOperation = "source-in";
+  shapeCtx.fillStyle = outline.color;
+  shapeCtx.fillRect(0, 0, shape.width, shape.height);
+  // The shape drawn all around a circle makes the line
+  const [canvas, ctx] = make();
+  for (let i = 0; i < 32; i++) ctx.drawImage(shape, Math.cos((i * Math.PI) / 16) * t, Math.sin((i * Math.PI) / 16) * t);
+  ctx.drawImage(image, t, t, w, h);
+  silhouettes.set(image, { key, canvas });
+  return canvas;
+}
+
+/** Draws on the canvas and says where the added layers ended up. */
+export function drawPoster(canvas: HTMLCanvasElement, p: Poster): Box[] {
   const { width: W, height: H } = p;
   // Everything was drawn up for 1080 x 1350; shorter posters shrink it
   const u = Math.min(1, H / 1350);
-  const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
@@ -58,22 +90,35 @@ export function drawPoster(p: Poster): string {
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, W, H);
 
-  // Shrinks the text until it fits
-  const text = (value: string, x: number, y: number, size: number, width: number, color = p.color, weight = 700) => {
-    let s = Math.round(size);
-    font(s, weight);
-    while (s > 14 && ctx.measureText(value).width > width) font(--s, weight);
+  // Writes with its outline behind it
+  const write = (value: string, x: number, y: number, color: string, outline: Outline, width?: number) => {
+    if (outline.width > 0) {
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = outline.color;
+      ctx.lineWidth = 2 * outline.width * u;
+      ctx.strokeText(value, x, y, width);
+    }
     ctx.fillStyle = color;
     ctx.fillText(value, x, y, width);
   };
-  // A picture inside a square, keeping its shape
-  const inside = (image: HTMLImageElement, x: number, y: number, size: number) => {
-    const scale = size / Math.max(image.width, image.height);
-    const w = image.width * scale;
-    const h = image.height * scale;
-    ctx.drawImage(image, x - w / 2, y - h / 2, w, h);
+  // Shrinks the text until it fits
+  const text = (value: string, x: number, y: number, size: number, width: number, color = p.color, weight = 700, outline = p.outlines.text) => {
+    let s = Math.round(size);
+    font(s, weight);
+    while (s > 14 && ctx.measureText(value).width > width) font(--s, weight);
+    write(value, x, y, color, outline, width);
   };
-  const badge = (image: HTMLImageElement | null, name: string, x: number, y: number) => {
+  // A picture inside a square, keeping its shape
+  const picture = (image: Picture, x: number, y: number, w: number, h: number, outline: Outline) => {
+    if (outline.width === 0) return ctx.drawImage(image, x - w / 2, y - h / 2, w, h);
+    const t = outline.width;
+    ctx.drawImage(outlined(image, w, h, outline), x - w / 2 - t, y - h / 2 - t);
+  };
+  const inside = (image: Picture, x: number, y: number, size: number) => {
+    const scale = size / Math.max(image.width, image.height);
+    picture(image, x, y, image.width * scale, image.height * scale, { ...p.outlines.logo, width: p.outlines.logo.width * u });
+  };
+  const badge = (image: Picture | null, name: string, x: number, y: number) => {
     if (image) return inside(image, x, y, 220 * u);
     ctx.fillStyle = "#334155";
     ctx.beginPath();
@@ -118,7 +163,7 @@ export function drawPoster(p: Poster): string {
     badge(p.opponentLogo, p.sides[1], W / 2 + side, badgeY);
   }
   const hasScore = p.score[0] !== "" || p.score[1] !== "";
-  text(hasScore ? `${p.score[0] || "-"}  :  ${p.score[1] || "-"}` : "VS", W / 2, badgeY, 150 * u, 420 * u);
+  text(hasScore ? `${p.score[0] || "-"}  :  ${p.score[1] || "-"}` : "VS", W / 2, badgeY, 150 * u, 420 * u, p.color, 700, p.outlines.score);
   const nameX = p.sparring ? side : 270 * u;
   text(p.sides[0], W / 2 - nameX, badgeY + 160 * u, 46 * u, 360 * u);
   text(p.sides[1], W / 2 + nameX, badgeY + 160 * u, 46 * u, 360 * u);
@@ -128,5 +173,26 @@ export function drawPoster(p: Poster): string {
     text(`⚽ ${s.name}${s.goals !== null ? ` (${s.goals})` : ""}`, x, badgeY + 230 * u + (i % rows) * line, 34 * u, columns === 2 ? W * 0.42 : W - 160, p.color, 400);
   });
 
-  return canvas.toDataURL("image/png");
+  // What was added by hand goes on top
+  return p.layers.map((layer) => {
+    const x = layer.x * W;
+    const y = layer.y * H;
+    let w = 0;
+    let h = 0;
+    if (layer.type === "image") {
+      w = layer.size * Math.min(W, H);
+      h = (w * layer.cut.image.height) / layer.cut.image.width;
+      picture(layer.cut.image, x, y, w, h, { ...layer.outline, width: layer.outline.width * u });
+    } else {
+      const size = layer.size * u;
+      ctx.font = `${layer.italic ? "italic " : ""}${layer.bold ? 700 : 400} ${size}px ${family}`;
+      const lines = layer.text.split("\n");
+      h = lines.length * size * 1.2;
+      lines.forEach((line, i) => {
+        w = Math.max(w, ctx.measureText(line).width);
+        write(line, x, y - h / 2 + (i + 0.5) * size * 1.2, layer.color, layer.outline);
+      });
+    }
+    return { id: layer.id, x: (x - w / 2) / W, y: (y - h / 2) / H, w: w / W, h: h / H };
+  });
 }

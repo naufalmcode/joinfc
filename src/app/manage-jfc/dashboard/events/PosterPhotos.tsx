@@ -29,7 +29,7 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
   }
 
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="min-w-0 space-y-2">
       <legend className="text-gray-300 text-sm mb-1">{t("posterPhoto")}</legend>
       {photos.length < MAX_PHOTOS && (
         <input type="file" accept="image/*" multiple aria-label={t("posterPhoto")} onChange={(e) => add(e.target)}

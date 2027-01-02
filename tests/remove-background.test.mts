@@ -26,3 +26,36 @@ test("a picture without one plain background stays as it is", () => {
   removeBackground(data, W, W);
   assert.deepEqual(data, before);
 });
+
+const white = [250, 250, 250, 255];
+const auto = { auto: true, tolerance: 48, everywhere: false, trim: 0, picks: [] };
+
+test("the background colour inside the logo goes too, when asked", () => {
+  const data = picture(white);
+  removeBackground(data, W, W, { ...auto, everywhere: true });
+  assert.deepEqual([alpha(data, 0, 0), alpha(data, 4, 4), alpha(data, 2, 4)], [0, 0, 255]);
+});
+
+test("a tapped part is removed with everything of that colour joined to it", () => {
+  const data = picture(white);
+  // A tap on the ring, with the automatic removal off
+  removeBackground(data, W, W, { ...auto, auto: false, picks: [{ x: 2.5 / W, y: 4.5 / W }] });
+  assert.deepEqual([alpha(data, 2, 4), alpha(data, 6, 4), alpha(data, 0, 0), alpha(data, 4, 4)], [0, 0, 255, 255]);
+});
+
+test("a higher tolerance takes colours further from the background", () => {
+  const nearWhite = (tolerance: number) => {
+    const data = picture(white);
+    data.set([200, 200, 200, 255], (4 * W + 4) * 4);
+    removeBackground(data, W, W, { ...auto, tolerance, everywhere: true });
+    return alpha(data, 4, 4);
+  };
+  assert.deepEqual([nearWhite(48), nearWhite(100)], [255, 0]);
+});
+
+test("trimming takes a rim off the edge of what is left", () => {
+  const data = picture(white);
+  removeBackground(data, W, W, { ...auto, everywhere: true, trim: 1 });
+  // The one pixel wide ring is all rim
+  assert.deepEqual([alpha(data, 2, 4), alpha(data, 6, 6)], [0, 0]);
+});

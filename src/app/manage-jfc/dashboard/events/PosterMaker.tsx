@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { useI18n } from "@/lib/i18n";
@@ -13,7 +13,12 @@ import { POSTER_SIZES, type PosterLayout, type PosterSizeId } from "@/lib/poster
 import PosterPhotos from "./PosterPhotos";
 import PosterSponsors, { MAX_SPONSORS, type SponsorRow } from "./PosterSponsors";
 import { loadImage } from "@/lib/read-image";
-import { prepareLogo } from "@/lib/logo-image";
+import { makeCutout, readCutout, toCanvas } from "@/lib/logo-image";
+import { DEFAULT_CUTOUT } from "@/lib/remove-background";
+import { NO_OUTLINES, type Cutout, type Layer, type Outlines } from "@/lib/poster-layers";
+import CutoutControls from "./CutoutControls";
+import OutlineControls from "./OutlineControls";
+import PosterLayers from "./PosterLayers";
 import type { EventItem } from "./types";
 
 const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
@@ -38,7 +43,13 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [logoId, setLogoId] = useState("");
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
-  const [opponentLogo, setOpponentLogo] = useState<HTMLImageElement | null>(null);
+  const [opponentLogo, setOpponentLogo] = useState<Cutout | null>(null);
+  const [outlines, setOutlines] = useState<Outlines>(NO_OUTLINES);
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const preview = useRef<HTMLCanvasElement>(null);
+  /** Where in the dragged layer the pointer took hold. */
+  const grab = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const [photos, setPhotos] = useState<PosterPhoto[]>([]);
   const [layout, setLayout] = useState<PosterLayout>("big");
   const [sizeId, setSizeId] = useState<PosterSizeId>("feed");
@@ -53,7 +64,11 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       const saved: { id: string; name: string; image: string; kind: string }[] = d.data;
       // Saved sponsors are filled in at once; they can still be changed or removed
       const rows = await Promise.all(saved.filter((l) => l.kind === "sponsor").slice(0, MAX_SPONSORS)
-        .map(async (l, i) => ({ id: i + 1, name: l.name, logo: await loadImage(l.image) })));
+        .map(async (l, i) => {
+          const logo = await loadImage(l.image);
+          const cut = logo ? makeCutout(toCanvas(logo), { ...DEFAULT_CUTOUT, auto: false }) : undefined;
+          return { id: i + 1, name: l.name, logo, cut };
+        }));
       if (!open) return;
       setLibrary(saved.filter((l) => l.kind !== "sponsor"));
       setSponsors((list) => [...rows, ...list].slice(0, MAX_SPONSORS));
@@ -73,16 +88,41 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const poster = useMemo(() => {
     const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
     const { width, height } = POSTER_SIZES.find((x) => x.id === sizeId)!;
-    return drawPoster({
+    const canvas = document.createElement("canvas");
+    const boxes = drawPoster(canvas, {
       width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
       title: `${sparring ? "Sparing" : "Internal"} Match`.toUpperCase(),
       subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring, color, accent,
+      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, color, accent, outlines, layers,
     });
-  }, [ev, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, t]);
+    return { canvas, boxes };
+  }, [ev, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, outlines, layers, t]);
+
+  useEffect(() => {
+    const shown = preview.current!;
+    shown.width = poster.canvas.width;
+    shown.height = poster.canvas.height;
+    shown.getContext("2d")!.drawImage(poster.canvas, 0, 0);
+  }, [poster]);
+
+  /** The pointer as a part of the poster. */
+  function at(e: React.PointerEvent) {
+    const box = preview.current!.getBoundingClientRect();
+    return { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height };
+  }
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  const moveLayer = (id: number, to: (l: Layer) => { x: number; y: number }) =>
+    setLayers((list) => list.map((l) => (l.id === id ? { ...l, ...to(l) } : l)));
+
+  function download() {
+    const link = document.createElement("a");
+    link.href = poster.canvas.toDataURL("image/png");
+    link.download = `poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+    link.click();
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
@@ -119,11 +159,9 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             </label>
             <label className="block text-gray-300 text-sm">{t("posterOpponentLogo")}
               <input type="file" accept="image/*" className={`${ic} mt-1`}
-                onChange={async (e) => {
-                  const url = await prepareLogo(e.target.files?.[0]);
-                  setOpponentLogo(url ? await loadImage(url) : null);
-                }} />
+                onChange={async (e) => setOpponentLogo(await readCutout(e.target.files?.[0]))} />
             </label>
+            {opponentLogo && <CutoutControls cut={opponentLogo} onChange={setOpponentLogo} />}
           </>
         )}
         <div className="grid grid-cols-2 gap-3">
@@ -147,11 +185,46 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             <button type="button" onClick={() => { setColor(TEXT_COLOR); setAccent(HASHTAG_COLOR); }} className="pb-2 text-blue-400 text-sm underline">{t("posterColorReset")}</button>
           )}
         </div>
+        <fieldset className="min-w-0 space-y-2">
+          <legend className="text-gray-300 text-sm mb-1">{t("outline")}</legend>
+          {([["logo", "outlineLogo"], ["text", "outlineText"], ["score", "outlineScore"]] as const).map(([key, label]) => (
+            <OutlineControls key={key} label={t(label)} value={outlines[key]} onChange={(outline) => setOutlines((o) => ({ ...o, [key]: outline }))} />
+          ))}
+        </fieldset>
+        <PosterLayers layers={layers} onChange={setLayers} selected={selected} onSelect={setSelected} />
         <p className="text-gray-400 text-xs">{t("posterHint")}</p>
-        {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
-        <img src={poster} alt={t("posterTitle")} className="w-full rounded-lg" />
-        <a href={poster} download={`poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`}
-          className="block text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t("posterDownload")}</a>
+        <div className="relative">
+          <canvas ref={preview} role="img" aria-label={t("posterTitle")} className="block w-full rounded-lg" />
+          {/* Only these take the finger, so the rest of the poster still scrolls the page */}
+          {poster.boxes.map((box, i) => (
+            <button key={box.id} type="button" aria-label={`${t("layerDrag")} ${i + 1}`}
+              style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
+              className={`absolute touch-none cursor-move rounded ${selected === box.id ? "border-2 border-dashed border-yellow-300" : "border border-dashed border-white/40"}`}
+              onPointerDown={(e) => {
+                const layer = layers.find((l) => l.id === box.id)!;
+                const p = at(e);
+                grab.current = { id: box.id, dx: layer.x - p.x, dy: layer.y - p.y };
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setSelected(box.id);
+              }}
+              onPointerMove={(e) => {
+                const held = grab.current;
+                if (held?.id !== box.id) return;
+                const p = at(e);
+                moveLayer(box.id, () => ({ x: clamp(p.x + held.dx), y: clamp(p.y + held.dy) }));
+              }}
+              onPointerUp={() => { grab.current = null; }}
+              onPointerCancel={() => { grab.current = null; }}
+              onKeyDown={(e) => {
+                const step: Record<string, [number, number]> = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] };
+                if (!step[e.key]) return;
+                e.preventDefault();
+                moveLayer(box.id, (l) => ({ x: clamp(l.x + step[e.key][0]), y: clamp(l.y + step[e.key][1]) }));
+              }} />
+          ))}
+        </div>
+        <button type="button" onClick={download}
+          className="block w-full text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t("posterDownload")}</button>
         <button type="button" onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("close")}</button>
       </div>
     </div>
