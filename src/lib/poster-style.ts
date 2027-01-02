@@ -18,7 +18,7 @@ export interface Writing { font: PosterFont; size: number; bold: boolean; italic
 export type Writings = Record<Part, Writing>;
 
 /** The turmeric yellow of the club's logo. */
-const CLUB_YELLOW = "#feaa03";
+export const CLUB_YELLOW = "#feaa03";
 
 const usual = (bold: boolean, color = "#ffffff"): Writing => ({ font: "default", size: 1, bold, italic: false, color, outline: NO_OUTLINE });
 export const NO_STYLES: Writings = {

@@ -12,6 +12,14 @@ function utcFieldsAsLocal(value: string, addMinutes = 0): Date {
   );
 }
 
+/** The event to work on: the next one to come (or still today), else the last one that was. */
+export function currentEvent<T extends { eventDate: string }>(events: T[], now: Date = new Date()): T | null {
+  const time = (e: T) => new Date(e.eventDate).getTime();
+  const sorted = [...events].sort((a, b) => time(a) - time(b));
+  // An event stays current for the rest of the day it is played
+  return sorted.find((e) => time(e) >= now.getTime() - 12 * 60 * 60 * 1000) ?? sorted.at(-1) ?? null;
+}
+
 /** A Date whose local fields (hours, day, ...) read as WIB. For display only. */
 export function toWib(value: string): Date {
   return utcFieldsAsLocal(value, WIB_OFFSET_MINUTES);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cropFor, photoCells, POSTER_LAYOUTS, POSTER_SIZES, posterScale } from "../src/lib/poster-layout.ts";
+import { cropFor, flowRows, photoCells, POSTER_LAYOUTS, POSTER_SIZES, posterScale } from "../src/lib/poster-layout.ts";
 
 test("sizes for feed, square, story and landscape", () => {
   assert.deepEqual(POSTER_SIZES.map((s) => [s.id, s.width, s.height]),
@@ -40,4 +40,14 @@ test("the resolution is kept, raised or lowered, within what a phone can draw", 
   assert.equal(posterScale("photo", "big", [], 1080, 1350), 1);
   const scale = posterScale("photo", "big", [{ ...photo, width: 12000, height: 15000 }], 1080, 1350);
   assert.ok(1080 * 1350 * scale * scale <= 16_000_001 && scale > 3);
+});
+
+test("sponsors stand side by side in the middle, and take another row when one is full", () => {
+  // x is the left edge of each, counted from the middle of the poster
+  assert.deepEqual(flowRows([200], 1000, 40), [{ x: -100, row: 0 }]);
+  assert.deepEqual(flowRows([200, 300], 1000, 40), [{ x: -270, row: 0 }, { x: -30, row: 0 }]);
+  assert.deepEqual(flowRows([600, 500, 300], 1000, 40), [{ x: -300, row: 0 }, { x: -420, row: 1 }, { x: 120, row: 1 }]);
+  // One that is too wide still gets its own row
+  assert.deepEqual(flowRows([1200], 1000, 40), [{ x: -600, row: 0 }]);
+  assert.deepEqual(flowRows([], 1000, 40), []);
 });

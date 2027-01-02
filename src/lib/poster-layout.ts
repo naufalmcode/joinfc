@@ -13,6 +13,32 @@ export const POSTER_LAYOUTS = ["big", "columns", "rows", "grid"] as const;
 export type PosterLayout = (typeof POSTER_LAYOUTS)[number];
 export const MAX_PHOTOS = 4;
 
+/**
+ * Places items side by side, centred, starting a new row when one is full.
+ * `x` is each item's left edge, counted from the middle.
+ */
+export function flowRows(widths: number[], maxWidth: number, gap: number): { x: number; row: number }[] {
+  const rows: number[][] = [];
+  let used = 0;
+  for (const width of widths) {
+    if (rows.length === 0 || used + gap + width > maxWidth) {
+      rows.push([width]);
+      used = width;
+    } else {
+      rows.at(-1)!.push(width);
+      used += gap + width;
+    }
+  }
+  return rows.flatMap((items, row) => {
+    let x = -(items.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1)) / 2;
+    return items.map((width) => {
+      const place = { x, row };
+      x += width + gap;
+      return place;
+    });
+  });
+}
+
 export interface Cell { x: number; y: number; w: number; h: number }
 /** zoom from 1; x and y from 0 (left, top) to 100 (right, bottom). */
 export interface Framing { zoom: number; x: number; y: number }

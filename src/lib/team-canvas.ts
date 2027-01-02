@@ -1,6 +1,7 @@
 // Draws the team pictures in the browser. Only images from this site, so the
 // canvas can always be saved.
 import type { Spot } from "@/lib/pitch-layout";
+import { CLUB_YELLOW } from "@/lib/poster-style";
 import { textOn } from "@/lib/team-info";
 
 const WIDTH = 1080;
@@ -223,6 +224,15 @@ function drawJersey(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   return centre;
 }
 
+/** The club's hashtag, centred at height `y`. */
+function hashtag(ctx: CanvasRenderingContext2D, font: (size: number, weight?: number) => void, y: number) {
+  ctx.textAlign = "center";
+  ctx.fillStyle = CLUB_YELLOW;
+  font(40, 700);
+  ctx.fillText("#JoinTheGame", WIDTH / 2, y);
+  ctx.textAlign = "left";
+}
+
 /** One team in its formation. */
 export function drawFormation({ title, subtitle, team, color, spots, emptyLabel, logo }: {
   logo: HTMLImageElement | null;
@@ -235,7 +245,7 @@ export function drawFormation({ title, subtitle, team, color, spots, emptyLabel,
 }): string {
   const top = 230;
   const pitchHeight = 1330;
-  const { canvas, ctx, font } = newCanvas(top + pitchHeight + 40);
+  const { canvas, ctx, font } = newCanvas(top + pitchHeight + 100);
 
   const room = drawLogo(ctx, logo);
   dot(ctx, PAD + 38, 88, 36, color);
@@ -295,9 +305,7 @@ export function drawFormation({ title, subtitle, team, color, spots, emptyLabel,
     ctx.globalAlpha = 1;
   }
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff";
-  font(32);
+  hashtag(ctx, font, canvas.height - 50);
   return canvas.toDataURL("image/png");
 }
 
@@ -320,11 +328,15 @@ export function drawList({ title, subtitle, teams, waiting, logo }: {
   measure.font(30);
   const waitingLines = waiting ? wrap(measure.ctx, waiting, WIDTH - 2 * PAD) : [];
   const top = 220;
-  const { canvas, ctx, font } = newCanvas(top + heights.reduce((a, h) => a + h + gap, 0) + (waitingLines.length ? waitingLines.length * 44 + 20 : 0) + 30);
+  const { canvas, ctx, font } = newCanvas(top + heights.reduce((a, h) => a + h + gap, 0) + (waitingLines.length ? waitingLines.length * 44 + 20 : 0) + 90);
 
   const room = drawLogo(ctx, logo);
   ctx.fillStyle = "#ffffff";
-  font(54, 700);
+  // A long match name gets smaller before it is cut off
+  for (let size = 54; size >= 36; size -= 2) {
+    font(size, 700);
+    if (ctx.measureText(title).width <= room) break;
+  }
   ctx.fillText(fit(ctx, title, room), PAD, 88);
   font(30);
   ctx.fillStyle = "#9ca3af";
@@ -364,5 +376,6 @@ export function drawList({ title, subtitle, teams, waiting, logo }: {
   font(30);
   ctx.fillStyle = "#fde047";
   waitingLines.forEach((line, i) => ctx.fillText(line, PAD, y + 20 + i * 44));
+  hashtag(ctx, font, canvas.height - 45);
   return canvas.toDataURL("image/png");
 }

@@ -181,7 +181,7 @@ export default function EventsPage() {
                   <FeeText fee={ev.fee} goalkeeperFee={ev.goalkeeperFee} className="text-white text-sm" icon="💵 " />
                   <p className="text-white text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <ResultCard result={ev.result} opponent={ev.opponent} eventType={ev.eventType} teamInfo={ev.teamInfo} />
-                  <button type="button" onClick={() => setPackFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
+                  <button type="button" onClick={() => setPackFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterLineup")}</button>
                   {ev.status !== "open" && (
                     <button type="button" onClick={() => setClosing(ev)} className="mt-2 text-blue-400 text-sm underline">{t("resultEdit")}</button>
                   )}

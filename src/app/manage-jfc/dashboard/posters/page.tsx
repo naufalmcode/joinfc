@@ -4,41 +4,42 @@ import { useEffect, useState } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { WhenLoaded } from "@/components/LoadingBar";
 import { useI18n } from "@/lib/i18n";
-import { formatEventTime } from "@/lib/event-time";
-import { matchup } from "@/lib/event-type";
+import { currentEvent, formatEventTime } from "@/lib/event-time";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import PosterMaker from "../events/PosterMaker";
 import type { EventItem } from "../events/types";
 
-/** The poster maker, for whichever event is chosen here. */
+/** The poster maker, opened straight away for the next event. */
 export default function PostersPage() {
   const { t } = useI18n();
   const [events, setEvents] = useState<EventItem[] | null>(null);
-  const [posterFor, setPosterFor] = useState<EventItem | null>(null);
+  const [eventId, setEventId] = useState<string | null>(null);
 
-  const load = () => fetch("/api/events").then((r) => r.json()).then((d) => d.data && setEvents(d.data)).catch(() => {});
+  const load = () => fetch("/api/events").then((r) => r.json()).then((d) => {
+    if (!d.data) return;
+    setEvents(d.data);
+    setEventId((id) => id ?? currentEvent<EventItem>(d.data)?.id ?? null);
+  }).catch(() => {});
   useEffect(() => { load(); }, []);
   useRefreshOnReturn(load);
 
+  const ev = events?.find((e) => e.id === eventId);
+
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold text-white">{t("posterTitle")}</h1>
       <p className="text-sm text-white">{t("posterMenuHint")}</p>
       {!events && <WhenLoaded>{null}</WhenLoaded>}
       {events?.length === 0 && <p className="text-sm text-white">{t("posterNoEvents")}</p>}
-      {posterFor && <PosterMaker ev={posterFor} onClose={() => setPosterFor(null)} />}
-      <ul className="space-y-3">
-        {events?.map((ev) => (
-          <li key={ev.id} className="flex flex-wrap items-center gap-4 rounded-xl bg-gray-800 p-4">
-            <div className="flex-1 min-w-[180px]">
-              <p className="text-white font-semibold">{ev.title}</p>
-              <p className="text-sm text-white">{matchup(ev.opponent, ev.title)}</p>
-              <p className="text-sm text-white">{formatEventTime(ev.eventDate, ev.endDate, "yyyy/MM/dd", idLocale)}</p>
-            </div>
-            <button type="button" onClick={() => setPosterFor(ev)} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
-          </li>
-        ))}
-      </ul>
+      {ev && (
+        <PosterMaker key={ev.id} ev={ev} source={
+          <label className="block text-white text-sm">{t("posterFromEvent")}
+            <select value={ev.id} onChange={(e) => setEventId(e.target.value)} className="mt-1 w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
+              {events!.map((e) => <option key={e.id} value={e.id}>{e.title} · {formatEventTime(e.eventDate, e.endDate, "yyyy/MM/dd", idLocale)}</option>)}
+            </select>
+          </label>
+        } />
+      )}
     </div>
   );
 }

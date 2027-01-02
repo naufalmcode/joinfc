@@ -1,5 +1,6 @@
 // Draws the pictures of an event's teams in the browser.
 import { id as idLocale } from "date-fns/locale";
+import { foeName } from "@/lib/event-type";
 import { formatEventTime } from "@/lib/event-time";
 import type { TranslationKey } from "@/lib/i18n/translations";
 import { layoutTeam } from "@/lib/pitch-layout";
@@ -25,8 +26,10 @@ export async function teamPictures(ev: EventItem, teams: TeamInfo[], t: Translat
   const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
   const note = (label: TranslationKey, names: string[]) => (names.length > 0 ? `${t(label)}: ${names.join(", ")}` : null);
   const footer = [note("waitingListLabel", lists.waiting), note("noTeamYet", lists.unplaced)].filter(Boolean).join(" · ") || null;
+  const foe = foeName(ev.eventType, ev.opponent, t("opponentUnknown"));
+  const heading = `LINE UP · ${foe ? `Join FC vs ${foe}` : ev.title}`;
   const list = (shown: Parameters<typeof drawList>[0]["teams"], waiting: string | null) =>
-    drawList({ logo, title: ev.title, subtitle, teams: shown, waiting });
+    drawList({ logo, title: heading, subtitle, teams: shown, waiting });
 
   if (!lists.split) {
     if (lists.registered.length === 0 && lists.waiting.length === 0) return [];
@@ -42,7 +45,7 @@ export async function teamPictures(ev: EventItem, teams: TeamInfo[], t: Translat
       title: `${t("pictureFormation")} · ${team.name}`,
       file: pictureFile(ev.title, String(i + 1), team.name),
       url: drawFormation({
-        logo, title: ev.title, subtitle, team: team.name, color: team.color,
+        logo, title: heading, subtitle, team: team.name, color: team.color,
         spots: layoutTeam(lists.positions, team.members, ev.gameType).spots, emptyLabel: t("emptySpot"),
       }),
     })),

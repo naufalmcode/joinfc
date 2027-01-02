@@ -202,12 +202,12 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Lawan dan hasil:** isi **Nama lawan** (centang **Ada lawan**) saat membuat atau mengubah event. Saat klik **Tutup**, muncul pop up untuk skor, pencetak gol, dan jumlah golnya; semuanya boleh dikosongkan. Setelah ditutup, hasilnya bisa diubah lewat **Isi / ubah hasil**. Hasil tampil di halaman event (lewat link event-nya).
 
-**Dua tombol Buat poster:**
+**Line up dan poster:**
 
-- Di **kartu event**: sekali ketuk jadi satu paket, yaitu poster pertandingan, satu gambar formasi per tim, dan satu daftar semua pemain beserta timnya (4 tim = 6 gambar). Sebelum tim dibagi isinya poster dan daftar pendaftar. Download semua sekaligus atau satu per satu.
-- Di **menu kiri**: pembuat poster dengan foto, font, dan tulisan sendiri. Pilih event-nya dulu.
+- **Generate Line-Up**, tombolnya di kartu event: sekali ketuk langsung jadi line up: satu gambar formasi per tim dan satu daftar semua pemain beserta timnya (2 tim = 3 gambar, 4 tim = 5 gambar), berlogo Join FC dan #JoinTheGame. Sebelum tim dibagi isinya daftar pendaftar. Download semua sekaligus atau satu per satu.
+- **Buat poster**, ada di menu kiri: poster pertandingan dengan foto, font, dan tulisan sendiri. Langsung terbuka untuk event terdekat; event lain bisa dipilih di bagian atas.
 
-**Poster:** buka menu **Buat poster**, lalu ketuk **Buat poster** di event yang dimaksud. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, klik salah satu logo Join FC dari daftar gambarnya, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Ukuran poster bisa dipilih (Feed, Kotak, Story, Melebar). Foto latar bisa sampai 4 dengan beberapa susunan, dan tiap foto bisa diperbesar serta digeser. Sponsor (logo dan nama, sampai 6) tampil di bagian bawah. Sponsor yang disimpan di menu **Logo** (pilih Jenis: Sponsor) otomatis terisi; namanya bisa diedit atau dihapus untuk poster itu saja. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
+**Poster:** buka menu **Buat poster**. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, klik salah satu logo Join FC dari daftar gambarnya, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Ukuran poster bisa dipilih (Feed, Kotak, Story, Melebar). Foto latar bisa sampai 4 dengan beberapa susunan, dan tiap foto bisa diperbesar serta digeser. Sponsor (logo dan nama, sampai 6) tampil di bagian bawah. Sponsor yang disimpan di menu **Logo** (pilih Jenis: Sponsor) otomatis terisi; namanya bisa diedit atau dihapus untuk poster itu saja. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
 
 **Diajak siapa:** pemain boleh mengisinya saat daftar; hanya admin yang melihat.
 

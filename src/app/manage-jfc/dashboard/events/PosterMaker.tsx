@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { parseResult } from "@/lib/match-result";
 import { loadLogo } from "@/lib/team-canvas";
@@ -29,7 +29,8 @@ const PART_KEYS = { title: "writingTitle", subtitle: "writingSubtitle", score: "
 const RESOLUTION_KEYS = { photo: "resolutionPhoto", "0.5": "resolutionSmall", "1": "resolutionNormal", "1.5": "resolutionLarge", "2": "resolutionLargest" } as const;
 const SIZE_KEYS = { feed: "sizeFeed", square: "sizeSquare", story: "sizeStory", landscape: "sizeLandscape" } as const;
 
-export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
+/** `source` is where the page lets the admin change which event the poster is about. */
+export default function PosterMaker({ ev, source }: { ev: EventItem; source?: ReactNode }) {
   const { t } = useI18n();
   const saved = parseResult(ev.result);
   const eventType = eventTypeOf(ev.eventType, ev.opponent);
@@ -97,7 +98,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     const { width, height } = POSTER_SIZES.find((x) => x.id === sizeId)!;
     const canvas = document.createElement("canvas");
     const content: Poster = {
-      width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
+      width, height, photos, layout, sponsors,
       ...posterWords(ev, kind, opponent, t),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
@@ -144,9 +145,8 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
-      <div className="max-w-md mx-auto mt-6 bg-gray-800 rounded-xl p-5 space-y-3">
-        <h2 className="text-white font-bold text-lg">{t("posterTitle")}</h2>
+    <div className="max-w-md bg-gray-800 rounded-xl p-5 space-y-3">
+        {source}
         <div>
           <p className="text-white text-sm mb-1">{t("posterOwnLogo")}</p>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -255,8 +255,6 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
         {failed && <p role="alert" className="text-red-400 text-sm">{t("resolutionFailed")}</p>}
         <button type="button" onClick={download} disabled={saving}
           className="disabled:opacity-50 block w-full text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t(saving ? "loading" : "posterDownload")}</button>
-        <button type="button" onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("close")}</button>
-      </div>
     </div>
   );
 }

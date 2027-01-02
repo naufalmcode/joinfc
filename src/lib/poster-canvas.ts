@@ -3,7 +3,7 @@ import type { Scorer } from "@/lib/match-result";
 import { fontFamily } from "@/lib/poster-fonts";
 import { fontCss, type Part, type Writings } from "@/lib/poster-style";
 import type { Box, Layer, Outline, Picture } from "@/lib/poster-layers";
-import { cropFor, photoCells, type Framing, type PosterLayout } from "@/lib/poster-layout";
+import { cropFor, flowRows, photoCells, type Framing, type PosterLayout } from "@/lib/poster-layout";
 
 /** `original` is the photo before AI changed it. */
 export interface PosterPhoto extends Framing { image: HTMLImageElement; original?: HTMLImageElement }
@@ -21,7 +21,6 @@ export interface Poster {
   photos: PosterPhoto[];
   layout: PosterLayout;
   sponsors: Sponsor[];
-  sponsorLabel: string;
   logo: Picture | null;
   /** Only for a sparring match. */
   opponentLogo: Picture | null;
@@ -143,21 +142,31 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
   // Hashtag at the bottom, sponsors above it
   const hashtagY = H - 70 * u;
   text("hashtag", "#JoinTheGame", W / 2, hashtagY, 60 * u, W - 100);
-  const sponsors = p.sponsors.filter((s) => s.logo || s.name.trim());
-  if (sponsors.length > 0) {
-    const slot = Math.min(240 * u, (W - 80) / sponsors.length);
-    text("sponsors", p.sponsorLabel.toUpperCase(), W / 2, hashtagY - 190 * u, 22 * u, W - 100, { bold: false });
-    sponsors.forEach((s, i) => {
-      const x = W / 2 + (i - (sponsors.length - 1) / 2) * slot;
-      const name = s.name.trim();
-      if (s.logo) inside(s.logo, x, hashtagY - 130 * u, Math.min(90 * u, slot - 20));
-      if (name) text("sponsors", name, x, hashtagY - (s.logo ? 68 : 120) * u, 26 * u, slot - 12);
-    });
-  }
+  // Each sponsor is its logo, a space, then its name, side by side in the middle
+  const style = p.styles.sponsors;
+  ctx.font = fontCss(style, Math.round(26 * u * style.size), fontFamily(style.font));
+  const space = 16 * u;
+  const sponsors = p.sponsors.filter((s) => s.logo || s.name.trim()).map((s) => {
+    const name = s.name.trim();
+    const scale = s.logo ? Math.min((140 * u) / s.logo.width, (80 * u) / s.logo.height) : 0;
+    const logo = s.logo ? { image: s.logo, w: s.logo.width * scale, h: s.logo.height * scale } : null;
+    const before = logo ? logo.w + (name ? space : 0) : 0;
+    const textW = name ? Math.min(ctx.measureText(name).width, W - 80 - before) : 0;
+    return { name, logo, textW, width: before + textW };
+  });
+  const places = flowRows(sponsors.map((s) => s.width), W - 80, 44 * u);
+  const sponsorRows = places.length ? places.at(-1)!.row + 1 : 0;
+  sponsors.forEach((s, i) => {
+    const { x, row } = places[i];
+    const left = W / 2 + x;
+    const y = hashtagY - (95 + (sponsorRows - 1 - row) * 96) * u;
+    if (s.logo) picture(s.logo.image, left + s.logo.w / 2, y, s.logo.w, s.logo.h, { ...p.logoOutline, width: p.logoOutline.width * u });
+    if (s.name) text("sponsors", s.name, left + s.width - s.textW / 2, y, 26 * u, s.textW);
+  });
 
   // Score and scorers sit in the middle of the room that is left
   const top = 380 * u;
-  const bottom = hashtagY - (sponsors.length > 0 ? 220 : 60) * u;
+  const bottom = hashtagY - (sponsorRows > 0 ? 160 + (sponsorRows - 1) * 96 : 60) * u;
   const line = 44 * u;
   const room = Math.max(1, Math.floor((bottom - top - 300 * u) / line));
   const columns = p.scorers.length > room ? 2 : 1;
