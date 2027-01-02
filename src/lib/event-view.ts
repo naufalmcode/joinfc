@@ -29,6 +29,8 @@ function turnsOf(event: WithRegistrations): Map<string, number> {
 export function toPlayerEvent<T extends WithRegistrations>(event: T, playerId: string | null) {
   const { registrations, ...rest } = event;
   const turns = turnsOf(event);
+  // Teams and positions are for players who have paid
+  const seesTeams = registrations.some((r) => isMine(r, playerId) && r.status !== "cancelled" && r.paymentStatus === "paid");
   return {
     ...rest,
     // Someone who cancelled is only shown to themselves
@@ -37,9 +39,9 @@ export function toPlayerEvent<T extends WithRegistrations>(event: T, playerId: s
       name: r.name,
       position: r.position,
       status: r.status,
-      teamNumber: r.teamNumber,
-      assignedPosition: r.assignedPosition,
-      turn: turns.get(r.id) ?? null,
+      teamNumber: seesTeams ? r.teamNumber : null,
+      assignedPosition: seesTeams ? r.assignedPosition : null,
+      turn: seesTeams ? turns.get(r.id) ?? null : null,
       isMe: isMine(r, playerId),
     })),
   };

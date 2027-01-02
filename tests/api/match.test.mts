@@ -163,10 +163,12 @@ test("every team gets a captain, whom the admin can change", async () => {
   assert.deepEqual((await info()).map((t: { captain: string }) => t.captain), [other.id, teams[1].captain]);
 });
 
-test("players see the teams but neither payments nor groups", async () => {
+test("a paid player sees the teams but neither payments nor groups", async () => {
   const boss = await admin();
-  const { event } = await matchEvent(14);
+  const { event, ids } = await matchEvent(14);
   const p = await player("@Lihat1", "Si Lihat");
+  const me = await db.player.findFirstOrThrow({ where: { nickname: "Si Lihat" } });
+  await db.eventRegistration.update({ where: { id: ids(1)[0] }, data: { playerId: me.id, paymentStatus: "paid" } });
   assert.ok((await p.get(`/api/events/${event.id}`)).data.registrations.every((r: { teamNumber: number | null }) => r.teamNumber === null));
   await boss.post(`/api/events/${event.id}/split-teams`);
   const seen = await p.get(`/api/events/${event.id}`);

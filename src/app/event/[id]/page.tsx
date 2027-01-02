@@ -71,7 +71,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [error, setError] = useState("");
 
   function loadEvent() {
-    return fetch(`/api/events/${id}`).then((r) => r.json()).then((data) => {
+    return fetch(`/api/events/${id}?view=player`).then((r) => r.json()).then((data) => {
       if (data.data) setEvent(data.data);
     });
   }

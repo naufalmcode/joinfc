@@ -329,6 +329,17 @@ export class EventService implements IEventService {
    * reshuffles the teams. Throws a GroupError, and changes nothing, when the
    * groups cannot be kept together.
    */
+  async resetTeams(eventId: string): Promise<void> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event) throw new Error("Event not found");
+    // Team names, colours and numbers stay for the next split
+    await this.registrationRepo.saveTeamAssignments(
+      eventId,
+      event.teamInfo,
+      event.registrations.map((r) => ({ id: r.id, assignedPosition: null, teamNumber: null, status: r.status }))
+    );
+  }
+
   async splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");

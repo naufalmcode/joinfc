@@ -72,6 +72,15 @@ export default function MatchDetail({
   const [moveError, setMoveError] = useState("");
 
   /** Changes one registration and reloads; says what went wrong otherwise. */
+  async function cancelSplit() {
+    if (!window.confirm(t("cancelSplitConfirm"))) return;
+    setSaving(true);
+    const res = await fetch(`/api/events/${ev.id}/split-teams`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) await onChanged();
+    else window.alert(t("saveFailed"));
+    setSaving(false);
+  }
+
   async function send(url: string, method: string, body: unknown): Promise<boolean> {
     setMoveError("");
     const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -296,6 +305,12 @@ export default function MatchDetail({
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>
+          {hasTeams && (
+            <button type="button" onClick={cancelSplit} disabled={splitting || saving}
+              className="px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">
+              {t("cancelSplit")}
+            </button>
+          )}
           {splitMsg && (
             <span className={`text-sm ${splitMsg.error ? "text-red-400" : "text-yellow-300"}`}>{splitMsg.text}</span>
           )}

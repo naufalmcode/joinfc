@@ -68,6 +68,7 @@ export interface IEventService {
   updateRegistration(id: string, data: { status?: string; position?: string; paymentStatus?: string; positionPrefs?: unknown }): Promise<EventRegistration>;
   movePlayer(eventId: string, move: { id: string; withId?: string; teamNumber: number; positionId: string }): Promise<void>;
   removeRegistration(id: string): Promise<void>;
+  resetTeams(eventId: string): Promise<void>;
   splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
   saveGroups(eventId: string, groups: string[][]): Promise<void>;
   addGuest(eventId: string, data: { name: string; position: string; paid: boolean }): Promise<EventRegistration>;

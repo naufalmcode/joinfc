@@ -32,7 +32,9 @@ test("an admin adds a friend without an account", async () => {
   assert.equal((await add({ name: "Bebas", position: "" })).status, 201);
   assert.equal((await add({ name: " ", position: "cm" })).error, "guestName");
   assert.equal((await add({ name: "X", position: "libero" })).error, "guestPosition");
-  const [a, b, c] = await regsOf(event.id);
+  // By name: times are kept to the second, so quick additions have no order
+  const all = await regsOf(event.id);
+  const [a, b, c] = ["Teman Budi", "Kiper Tamu", "Bebas"].map((name) => all.find((r) => r.name === name)!);
   assert.deepEqual([a.name, a.playerId, a.paymentStatus, !!a.paidAt, a.position, JSON.parse(a.positionPrefs)], ["Teman Budi", null, "paid", true, "player", ["cm", "cb", "rm", "lm", "st"]]);
   assert.deepEqual([b.position, b.positionPrefs, b.paymentStatus], ["goalkeeper", '["kiper"]', "unpaid"]);
   assert.deepEqual(JSON.parse(c.positionPrefs), ["cb", "cm", "rm", "lm", "st"]);

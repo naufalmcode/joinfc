@@ -82,7 +82,7 @@ export class EventRegistrationRepository implements IEventRegistrationRepository
 
   async saveTeamAssignments(
     eventId: string,
-    teamInfo: string,
+    teamInfo: string | null,
     updates: { id: string; assignedPosition: string | null; teamNumber: number | null; status: string }[]
   ): Promise<void> {
     await prisma.$transaction([

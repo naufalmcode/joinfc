@@ -64,7 +64,7 @@ export interface IEventRegistrationRepository {
   countByEventIdAndPosition(eventId: string, position: string): Promise<number>;
   saveTeamAssignments(
     eventId: string,
-    teamInfo: string,
+    teamInfo: string | null,
     updates: { id: string; assignedPosition: string | null; teamNumber: number | null; status: string }[]
   ): Promise<void>;
   saveGroups(eventId: string, groups: string[][]): Promise<void>;

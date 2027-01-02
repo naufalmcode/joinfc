@@ -9,14 +9,16 @@ import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, { params }: Params) {
+export async function GET(request: NextRequest, { params }: Params) {
   const viewer = await getViewer();
   if (!viewer) return errorResponse("Unauthorized", 401);
   const { id } = await params;
   const event = await eventService.getById(id);
   if (!event) return errorResponse("Event not found", 404);
   const playerId = viewer.player?.id ?? null;
-  return successResponse(viewer.isAdmin ? toAdminEvent(event, playerId) : toPlayerEvent(event, playerId));
+  // The event page asks for what players see, so an admin looking at it sees the same
+  const full = viewer.isAdmin && request.nextUrl.searchParams.get("view") !== "player";
+  return successResponse(full ? toAdminEvent(event, playerId) : toPlayerEvent(event, playerId));
 }
 
 export async function PUT(request: NextRequest, { params }: Params) {
