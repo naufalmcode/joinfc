@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatEventTime } from "@/lib/event-time";
 import { futsalTurns, paidOrder } from "@/lib/formations";
 import { layoutTeam } from "@/lib/pitch-layout";
-import { shirtNumbers } from "@/lib/shirt-numbers";
+import { positionOrder, shirtNumbers } from "@/lib/shirt-numbers";
 import { drawFormation, drawList, loadLogo } from "@/lib/team-canvas";
 import { goalkeeperPosition, parseMatchPositions } from "@/lib/team-split";
 import type { TeamInfo } from "@/lib/team-info";
@@ -66,7 +66,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
           subtitle,
           teams: teams.map((team, i) => {
             const { turns } = futsalTurns(members[i].filter((r) => r.assignedPosition !== goalkeeperId));
-            const order = (id: string | null) => { const n = positions.findIndex((p) => p.id === id); return n < 0 ? positions.length : n; };
+            const order = positionOrder(positions);
             const rows = [...members[i]].sort((a, b) => order(a.assignedPosition) - order(b.assignedPosition) || a.number - b.number).map((r) => {
               const turn = ev.gameType === "futsal" ? turns.indexOf(r) : -1;
               return {

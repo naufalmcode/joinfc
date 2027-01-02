@@ -17,7 +17,6 @@ import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import { parseTeamInfo } from "@/lib/team-info";
 import { phoneInput } from "@/lib/player-rules";
-import { shirtNumbers } from "@/lib/shirt-numbers";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { isGameType } from "@/lib/formations";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
@@ -152,9 +151,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const hasTeams = event.matchMode && event.registrations.some((r) => r.teamNumber !== null);
   const myTeam = mine?.teamNumber ? teams[mine.teamNumber - 1] : undefined;
   const myPosition = positions.find((p) => p.id === mine?.assignedPosition);
-  const myNumber = mine && myTeam
-    ? shirtNumbers(positions, event.registrations.filter((r) => r.teamNumber === mine.teamNumber), myTeam.numbers).get(mine.id)
-    : undefined;
   const guideLink = (posId: string) => (
     <button type="button" onClick={() => setGuideFor(posId)} className="block mx-auto mt-1 px-2 py-1 text-xs text-blue-300 underline hover:text-blue-200">
       👀 {t("guideOpen")}
@@ -274,7 +270,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <span className="w-4 h-4 rounded-full border border-white/70 shrink-0" style={{ backgroundColor: myTeam.color }} />
                   <span className="min-w-0 break-words">{myTeam.name || `${t("teamLabel")} ${mine.teamNumber}`}</span>
                 </p>
-                <p className="mt-1">👕 {t("shirtNumber")} <span className="font-bold">{myNumber}</span></p>
                 {myTeam.captain === mine.id && <p className="mt-1 text-yellow-300">Ⓒ {t("youAreCaptain")}</p>}
                 {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
                   <p className="mt-1 text-sm text-gray-300">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>

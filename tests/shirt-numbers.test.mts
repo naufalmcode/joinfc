@@ -39,3 +39,14 @@ test("the number goes with the player onto the pitch", () => {
   const { spots } = layoutTeam(positions, [{ name: "A", assignedPosition: "bek", number: 12 }], "miniSoccer");
   assert.equal(spots.find((s) => s.name === "A")!.number, 12);
 });
+
+test("each place in the formation has its own number, however many have signed up", () => {
+  const one = (id: string, assignedPosition: string) => ({ id, name: id, assignedPosition });
+  // GK 1, Bek 2-3, Tengah 4, Sayap 5-6, Striker 7
+  assert.deepEqual([...shirtNumbers(positions, [one("t", "tengah")], {})], [["t", 4]]);
+  const two = shirtNumbers(positions, [one("s", "striker"), one("w", "sayap")], {});
+  assert.deepEqual([two.get("w"), two.get("s")], [5, 7]);
+  // More players in a position than it holds: they get numbers after the formation
+  const full = shirtNumbers(positions, [one("a", "tengah"), one("b", "tengah"), one("s", "striker")], {});
+  assert.deepEqual([full.get("a"), full.get("b"), full.get("s")], [4, 8, 7]);
+});
