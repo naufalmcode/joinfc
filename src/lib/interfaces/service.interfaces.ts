@@ -54,6 +54,7 @@ export interface IEventService {
     endDate?: Date | null;
     bankAccount: string;
     fee?: number | null;
+    goalkeeperFee?: number | null;
     opponent?: string | null;
     eventType?: string | null;
     maxPlayers: number;

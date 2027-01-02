@@ -65,6 +65,7 @@ model Event {
   endDate        DateTime? // null for events created before end times existed
   bankAccount    String
   fee            Int? // entry fee (HTM) in rupiah; null when none is set
+  goalkeeperFee  Int? // the goalkeeper's own fee; null is the same as fee, 0 is free
   opponent       String?
   /// "sparring", "internal" or a name the admin gave
   eventType      String?

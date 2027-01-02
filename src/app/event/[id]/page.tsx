@@ -1,11 +1,11 @@
 "use client";
 
+import FeeText from "@/components/FeeText";
 import LoadingBar from "@/components/LoadingBar";
 import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
-import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useRef, useState, use } from "react";
 import { slowScrollTo } from "@/lib/slow-scroll";
 import { eventTimeLines } from "@/lib/event-time";
@@ -46,6 +46,7 @@ interface EventDetail {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  goalkeeperFee: number | null;
   opponent: string | null;
   eventType: string | null;
   result: string | null;
@@ -217,7 +218,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             </p>
             {event.description && <p className="text-white">{event.description}</p>}
             <div className="p-3 bg-gray-700 rounded-lg mt-4">
-              {event.fee && <p className="text-white text-lg font-bold mb-2">HTM {formatRupiah(event.fee)}</p>}
+              <div className="mb-2 empty:hidden"><FeeText fee={event.fee} goalkeeperFee={event.goalkeeperFee} className="text-white text-lg font-bold" /></div>
               <p className="text-sm text-white">{t("transferTo")}</p>
               <BankAccountInfo value={event.bankAccount} />
             </div>

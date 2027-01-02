@@ -22,3 +22,19 @@ test("the entry fee is saved, changed, cleared and shown to players", async () =
   assert.equal((await boss.post("/api/events", { ...base, fee: "abc" })).status, 400);
   assert.equal((await boss.post("/api/events", base)).data.fee, null);
 });
+
+test("the goalkeeper can have a fee of their own", async () => {
+  const boss = await admin();
+  const made = await boss.post("/api/events", { ...base, fee: 50000, goalkeeperFee: 25000 });
+  assert.equal(made.data.goalkeeperFee, 25000);
+  const me = await player("@HtmKiper2027", "Si Kiper");
+  assert.equal((await me.get(`/api/events/${made.data.id}`)).data.goalkeeperFee, 25000);
+
+  const put = (body: Record<string, unknown>) => boss.put(`/api/events/${made.data.id}`, body);
+  assert.equal((await put({ goalkeeperFee: 0 })).data.goalkeeperFee, 0);
+  assert.equal((await put({ goalkeeperFee: -5 })).status, 400);
+  assert.equal((await put({ title: "Baru" })).data.goalkeeperFee, 0);
+  assert.equal((await put({ goalkeeperFee: null })).data.goalkeeperFee, null);
+  assert.equal((await boss.post("/api/events", { ...base, goalkeeperFee: "abc" })).status, 400);
+  assert.equal((await boss.post("/api/events", base)).data.goalkeeperFee, null);
+});

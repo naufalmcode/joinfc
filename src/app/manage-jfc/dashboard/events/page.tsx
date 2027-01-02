@@ -1,5 +1,6 @@
 "use client";
 
+import FeeText from "@/components/FeeText";
 import { WhenLoaded } from "@/components/LoadingBar";
 import { matchup } from "@/lib/event-type";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
@@ -7,7 +8,6 @@ import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import CloseEventModal from "./CloseEventModal";
 import PosterMaker from "./PosterMaker";
-import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -178,7 +178,7 @@ export default function EventsPage() {
                     )}
                   </p>
                   {cleanSurface(ev.surface) && <p className="text-white text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
-                  {ev.fee && <p className="text-white text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
+                  <FeeText fee={ev.fee} goalkeeperFee={ev.goalkeeperFee} className="text-white text-sm" icon="💵 " />
                   <p className="text-white text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <ResultCard result={ev.result} opponent={ev.opponent} teamInfo={ev.teamInfo} />
                   <button type="button" onClick={() => setPosterFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>

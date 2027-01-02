@@ -1,12 +1,12 @@
 ﻿"use client";
 
+import FeeText from "@/components/FeeText";
 import LoadingBar from "@/components/LoadingBar";
 import { matchup } from "@/lib/event-type";
 import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanSurface } from "@/lib/surface";
 import { cleanLocationUrl } from "@/lib/location-url";
-import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, useRef } from "react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -64,6 +64,7 @@ interface EventItem {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  goalkeeperFee: number | null;
   opponent: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
@@ -415,7 +416,7 @@ export default function HomePage() {
                                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-800 text-yellow-300">{t("goalkeepersFull")}</span>
                               )}
                             </div>
-                            {ev.fee && <p className="text-white text-sm font-semibold mt-1">💵 HTM {formatRupiah(ev.fee)}</p>}
+                            <FeeText fee={ev.fee} goalkeeperFee={ev.goalkeeperFee} className="text-white text-sm font-semibold mt-1" icon="💵 " />
                             <p className="text-white text-sm mt-1">💳 {formatBankAccount(ev.bankAccount)}</p>
                           </div>
                           <Link href={`/event/${ev.id}`}

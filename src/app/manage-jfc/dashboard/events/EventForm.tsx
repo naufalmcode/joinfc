@@ -28,6 +28,7 @@ export interface EditableEvent {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  goalkeeperFee: number | null;
   opponent: string | null;
   eventType: string | null;
   surface: string | null;
@@ -44,7 +45,7 @@ export interface EditableEvent {
 
 const EMPTY_FORM = {
   description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
-  bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
+  bank: EMPTY_BANK_ACCOUNT, fee: null as number | null, goalkeeperFee: null as number | null,
   hasOpponent: false, opponent: "", eventType: INTERNAL as string, surface: "", strategy: "",
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
@@ -73,6 +74,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     // Unreadable old text goes to the bank name so the admin can sort it out
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     fee: ev.fee,
+    goalkeeperFee: ev.goalkeeperFee,
     hasOpponent: !!ev.opponent,
     opponent: ev.opponent || "",
     surface: ev.surface || "",
@@ -344,13 +346,17 @@ export default function EventForm({ event, onSaved, onCancel }: {
         </div>
       </div>
       </fieldset>
-      <div>
-        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-fee" className="text-white text-sm">{t("feeLabel")}</label><InfoTip field="fee" label={t("feeLabel")} /></div>
-        <div className="flex items-center gap-2 sm:w-64">
-          <span className="text-white font-medium">Rp</span>
-          <input id="event-fee" value={form.fee === null ? "" : groupThousands(form.fee)} inputMode="numeric" placeholder="50.000"
-            onChange={(e) => setForm((f) => ({ ...f, fee: feeDigits(e.target.value) }))} className={ic} />
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {([["fee", "event-fee", "feeLabel", "50.000"], ["goalkeeperFee", "event-keeper-fee", "keeperFeeLabel", t("keeperFeeSame")]] as const).map(([key, id, label, hint]) => (
+          <div key={key}>
+            <div className="flex items-center gap-1.5 mb-1"><label htmlFor={id} className="text-white text-sm">{t(label)}</label><InfoTip field={key} label={t(label)} /></div>
+            <div className="flex items-center gap-2">
+              <span className="text-white font-medium">Rp</span>
+              <input id={id} value={form[key] === null ? "" : groupThousands(form[key])} inputMode="numeric" placeholder={hint}
+                onChange={(e) => setForm((f) => ({ ...f, [key]: feeDigits(e.target.value) }))} className={ic} />
+            </div>
+          </div>
+        ))}
       </div>
       {!form.matchMode && (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -9,7 +9,7 @@ import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
 import { getViewer } from "@/lib/player-auth";
 import { toAdminEvent, toPlayerEvent } from "@/lib/event-view";
-import { cleanFee } from "@/lib/rupiah";
+import { cleanFee, cleanKeeperFee } from "@/lib/rupiah";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 export async function GET() {
@@ -34,11 +34,13 @@ export async function POST(request: NextRequest) {
   }
 
   const fee = cleanFee(body.fee);
-  if (fee === undefined) return errorResponse("Invalid entry fee");
+  const goalkeeperFee = cleanKeeperFee(body.goalkeeperFee);
+  if (fee === undefined || goalkeeperFee === undefined) return errorResponse("Invalid entry fee");
 
   const event = await eventService.create({
     ...body,
     fee,
+    goalkeeperFee,
     locationUrl: cleanLocationUrl(body.locationUrl) ?? undefined,
     eventType: cleanEventType(body.eventType),
     opponent: cleanShortText(body.opponent),

@@ -24,6 +24,7 @@ export interface EventItem {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  goalkeeperFee: number | null;
   opponent: string | null;
   eventType: string | null;
   surface: string | null;

@@ -3,7 +3,7 @@
 
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
-  | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
+  | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "goalkeeperFee" | "maxPlayers" | "maxGoalkeepers"
   | "matchMode" | "gameType" | "formation" | "teamSize" | "teamCount" | "choiceMode" | "positions" | "strategy";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
@@ -20,7 +20,8 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     accountNumber: ["Nomor yang ditransfer pemain. Pemain bisa menyalinnya.", "Hanya angka, tanpa spasi atau titik."],
     accountName: ["Nama pemilik rekening, supaya pemain yakin transfernya benar.", "Tulis sesuai nama di rekening."],
     opponent: ["Centang kalau main melawan tim lain.", "Isi nama lawannya, misalnya Garuda FC. Namanya tampil di event dan poster."],
-    fee: ["Biaya daftar per orang (HTM).", "Ketik angkanya saja, titik ribuan muncul sendiri. Boleh kosong."],
+    fee: ["Biaya daftar per pemain (HTM).", "Ketik angkanya saja, titik ribuan muncul sendiri. Boleh kosong."],
+    goalkeeperFee: ["HTM khusus kiper, kalau beda dari pemain.", "Boleh kosong, artinya sama dengan pemain. Isi 0 kalau kiper gratis."],
     maxPlayers: ["Batas jumlah pemain.", "Kalau sudah penuh, pendaftar berikutnya masuk waiting list."],
     maxGoalkeepers: ["Batas jumlah kiper, dihitung terpisah dari pemain.", "Kalau sudah penuh, kiper berikutnya masuk waiting list."],
     matchMode: ["Pemain memilih posisi, lalu kamu membagi mereka ke tim dengan tombol Bagi Tim.", "Centang kalau mau pakai pembagian tim. Jumlah pemain mengikuti jumlah tim dan posisi."],
@@ -45,7 +46,8 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     accountNumber: ["The number players transfer to. They can copy it.", "Digits only, without spaces or dots."],
     accountName: ["The account holder, so players know they are paying the right person.", "Write it as it appears on the account."],
     opponent: ["Tick it when you play another team.", "Type their name, such as Garuda FC. It is shown on the event and the poster."],
-    fee: ["The registration fee per person.", "Type the digits only, separators appear by themselves. Optional."],
+    fee: ["The registration fee per player.", "Type the digits only, separators appear by themselves. Optional."],
+    goalkeeperFee: ["The goalkeeper's own fee, when it differs from a player's.", "Optional: empty means the same as a player's. Type 0 when goalkeepers play free."],
     maxPlayers: ["The most players who can play.", "Once full, later registrations go to the waiting list."],
     maxGoalkeepers: ["The most goalkeepers, counted apart from players.", "Once full, later goalkeepers go to the waiting list."],
     matchMode: ["Players choose positions, then you put them into teams with Split Teams.", "Tick it to use teams. The number of players follows the teams and positions."],

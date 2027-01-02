@@ -206,7 +206,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Diajak siapa:** pemain boleh mengisinya saat daftar; hanya admin yang melihat.
 
-**HTM:** saat membuat atau mengubah event, isi **HTM (biaya daftar)** dengan angka saja; titik pemisah ribuan muncul sendiri. Kalau dikosongkan, HTM tidak ditampilkan.
+**HTM:** saat membuat atau mengubah event, isi **HTM Pemain** dengan angka saja; titik pemisah ribuan muncul sendiri. Kalau dikosongkan, HTM tidak ditampilkan. **HTM Kiper** opsional: kosong berarti sama dengan pemain, isi 0 kalau kiper gratis. Kalau beda, pemain melihat dua baris harga.
 
 **Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Acak Ulang Tim** akan membatalkan tukaran.
 

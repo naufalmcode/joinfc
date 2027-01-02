@@ -19,3 +19,14 @@ export function cleanFee(value: unknown): number | null | undefined {
   if (value === undefined || value === null || value === "" || value === 0) return null;
   return typeof value === "number" && Number.isInteger(value) && value > 0 && value < 10 ** MAX_DIGITS ? value : undefined;
 }
+
+/** For the server: the goalkeeper's own fee. null means the same as a player's, 0 means free. */
+export function cleanKeeperFee(value: unknown): number | null | undefined {
+  return value === 0 ? 0 : cleanFee(value);
+}
+
+/** The prices to show: one for everybody, unless the goalkeeper's differs. */
+export function feeList(fee: number | null, goalkeeperFee: number | null): { who: "all" | "player" | "goalkeeper"; amount: number }[] {
+  if (goalkeeperFee === null || goalkeeperFee === fee) return fee ? [{ who: "all", amount: fee }] : [];
+  return [...(fee ? [{ who: "player" as const, amount: fee }] : []), { who: "goalkeeper" as const, amount: goalkeeperFee }];
+}

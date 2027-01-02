@@ -9,7 +9,7 @@ import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
 import { getViewer } from "@/lib/player-auth";
 import { toAdminEvent, toPlayerEvent } from "@/lib/event-view";
-import { cleanFee } from "@/lib/rupiah";
+import { cleanFee, cleanKeeperFee } from "@/lib/rupiah";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
@@ -35,6 +35,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (body.fee !== undefined) {
     body.fee = cleanFee(body.fee);
     if (body.fee === undefined) return errorResponse("Invalid entry fee");
+  }
+  if (body.goalkeeperFee !== undefined) {
+    body.goalkeeperFee = cleanKeeperFee(body.goalkeeperFee);
+    if (body.goalkeeperFee === undefined) return errorResponse("Invalid entry fee");
   }
   if (body.opponent !== undefined) body.opponent = cleanShortText(body.opponent);
   if (body.eventType !== undefined) body.eventType = cleanEventType(body.eventType);
