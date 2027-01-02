@@ -23,7 +23,7 @@ test("nonsense is left out", () => {
 });
 
 test("without an opponent the score is between the first two teams", () => {
-  assert.deepEqual(sideNames("Garuda", [{ name: "Merah" }], "Tim"), ["JOIN FC", "Garuda"]);
+  assert.deepEqual(sideNames("Garuda", [{ name: "Merah" }], "Tim"), ["Join FC", "Garuda"]);
   assert.deepEqual(sideNames(null, [{ name: "Merah" }, { name: "" }], "Tim"), ["Merah", "Tim 2"]);
   assert.deepEqual(sideNames(null, [], "Tim"), ["Tim 1", "Tim 2"]);
 });

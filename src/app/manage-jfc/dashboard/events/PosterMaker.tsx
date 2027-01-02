@@ -26,20 +26,21 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const sparring = kind === "sparring";
   const [library, setLibrary] = useState<{ id: string; name: string; image: string }[]>([]);
   const [logoId, setLogoId] = useState("");
-  const [logo, setLogo] = useState<HTMLImageElement | null>(null);
+  const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
+  const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
   const [opponentLogo, setOpponentLogo] = useState<HTMLImageElement | null>(null);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setLogo(image));
+    Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setDefaultLogo(image));
     fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLibrary(d.data)).catch(() => {});
   }, []);
 
+  /** One of Join FC's own logos from the Logo menu; the built-in one otherwise. */
   async function chooseLogo(id: string) {
     setLogoId(id);
     const chosen = library.find((l) => l.id === id);
-    if (chosen && !opponent.trim()) setOpponent(chosen.name);
-    setOpponentLogo(chosen ? await loadImage(chosen.image) : null);
+    setOwnLogo(chosen ? await loadImage(chosen.image) : null);
   }
 
   // Redrawn whenever something changes; nothing is sent anywhere
@@ -51,9 +52,9 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      background: photo, logo, opponentLogo: sparring ? opponentLogo : null, sparring,
+      background: photo, logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring,
     });
-  }, [ev, sparring, opponent, home, away, photo, logo, opponentLogo, t]);
+  }, [ev, sparring, opponent, home, away, photo, ownLogo, defaultLogo, opponentLogo, t]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
@@ -65,20 +66,23 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             <option value="internal">Internal</option>
           </select>
         </label>
+        <label className="block text-gray-300 text-sm">{t("posterOwnLogo")}
+          <select value={logoId} onChange={(e) => chooseLogo(e.target.value)} className={`${ic} mt-1`}>
+            <option value="">{t("posterDefaultLogo")}</option>
+            {library.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        </label>
         {sparring && (
           <>
             <label className="block text-gray-300 text-sm">{t("opponentLabel")}
               <input value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={60} className={`${ic} mt-1`} />
             </label>
             <label className="block text-gray-300 text-sm">{t("posterOpponentLogo")}
-              <select value={logoId} onChange={(e) => chooseLogo(e.target.value)} className={`${ic} mt-1`}>
-                <option value="">{t("posterNoLogo")}</option>
-                {library.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-              </select>
-            </label>
-            <label className="block text-gray-400 text-xs">{t("posterOtherLogo")}
               <input type="file" accept="image/*" className={`${ic} mt-1`}
-                onChange={async (e) => { setLogoId(""); const url = await prepareLogo(e.target.files?.[0]); setOpponentLogo(url ? await loadImage(url) : null); }} />
+                onChange={async (e) => {
+                  const url = await prepareLogo(e.target.files?.[0]);
+                  setOpponentLogo(url ? await loadImage(url) : null);
+                }} />
             </label>
           </>
         )}
