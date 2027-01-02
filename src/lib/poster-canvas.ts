@@ -66,7 +66,8 @@ export function drawPoster(p: Poster): string {
     text(name.slice(0, 1).toUpperCase(), x, y, 100, 150);
   };
 
-  if (p.logo) inside(p.logo, W / 2, 110, 150);
+  // A sparring poster already has the logo beside the score
+  if (p.logo && !p.sparring) inside(p.logo, W / 2, 110, 150);
   text(p.title, W / 2, 250, 96, W - 100);
   text(p.subtitle, W / 2, 330, 34, W - 100, "#cbd5e1", 400);
 
