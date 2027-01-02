@@ -28,7 +28,7 @@ export default function StrategyModal({ title, gameType, positions, strategy, on
         </div>
         <StrategySelect value={strategy} gameType={gameType} positions={positions} onChange={onChange}
           className="w-full mb-4 px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" />
-        <StrategyGuide gameType={gameType} positions={positions} strategy={strategy} heading={false} />
+        <StrategyGuide gameType={gameType} positions={positions} strategy={strategy} heading={false} tools />
       </div>
     </div>
   );

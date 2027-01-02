@@ -16,8 +16,8 @@ const TRAIL = 12;
 const LIFT = 14;
 const button = "rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm py-2 px-2 disabled:opacity-40";
 
-/** The tactics of the club in 4-3-3 (Defend), with the controls of a tactics board. */
-export default function TacticBoard({ mine }: { mine?: Us }) {
+/** The tactics of the club in 4-3-3 (Defend). The admin also gets the tools of a tactics board. */
+export default function TacticBoard({ mine, tools = false }: { mine?: Us; tools?: boolean }) {
   const { t, locale } = useI18n();
   const say = (words: [string, string]) => words[locale === "en" ? 1 : 0];
   const [tab, setTab] = useState(0);
@@ -153,40 +153,42 @@ export default function TacticBoard({ mine }: { mine?: Us }) {
           </div>
           {mine && <p className="mt-2 rounded-lg bg-gray-700 p-3 text-base font-semibold leading-snug text-yellow-300">👉 {say(ROLE[mine])}</p>}
 
-          <div className="mt-3 flex items-center gap-2" role="group" aria-label={t("tacticSpeed")}>
-            <span className="text-sm text-white shrink-0">{t("tacticSpeed")}</span>
-            {SPEEDS.map((s) => (
-              <button key={s} type="button" aria-pressed={s === speed} onClick={() => setSpeed(s)}
-                className={`flex-1 rounded-lg py-1.5 text-sm ${s === speed ? "bg-yellow-400 text-gray-900 font-semibold" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
-                {s}×
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {([["trail", "tacticTrail"], ["lines", "tacticLines"], ["foes", "tacticFoes"], ["zone", "tacticZone"]] as const).map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={show[key]} onClick={() => setShow({ ...show, [key]: !show[key] })}
-                className={`rounded-lg px-2 py-1.5 text-xs ${show[key] ? "bg-blue-600 text-white" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
-                {show[key] ? "✓ " : ""}{t(label)}
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-3 mb-1 text-sm font-semibold text-white">{t("tacticSteps")}</p>
-          <ol className="max-h-64 overflow-y-auto space-y-1">
-            {scenario.steps.map((s, i) => (
-              <li key={s.frame}>
-                <button type="button" aria-current={i === picture.step ? "step" : undefined} onClick={() => pauseAt(s.frame)}
-                  className={`flex w-full gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${i === picture.step ? "bg-yellow-400 text-gray-900" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
-                  <span className="w-12 shrink-0 tabular-nums">{seconds(s.frame)}s</span>
-                  <span>{say(s.text)}</span>
+          {tools && (<>
+            <div className="mt-3 flex items-center gap-2" role="group" aria-label={t("tacticSpeed")}>
+              <span className="text-sm text-white shrink-0">{t("tacticSpeed")}</span>
+              {SPEEDS.map((s) => (
+                <button key={s} type="button" aria-pressed={s === speed} onClick={() => setSpeed(s)}
+                  className={`flex-1 rounded-lg py-1.5 text-sm ${s === speed ? "bg-yellow-400 text-gray-900 font-semibold" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
+                  {s}×
                 </button>
-              </li>
-            ))}
-          </ol>
+              ))}
+            </div>
 
-          <p className="mt-2 text-xs text-white tabular-nums">FPS: {(running && fps) || "–"} · {t("tacticTarget")} {FPS * speed}</p>
-          <p className="hidden md:block text-xs text-white">{t("tacticKeys")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {([["trail", "tacticTrail"], ["lines", "tacticLines"], ["foes", "tacticFoes"], ["zone", "tacticZone"]] as const).map(([key, label]) => (
+                <button key={key} type="button" aria-pressed={show[key]} onClick={() => setShow({ ...show, [key]: !show[key] })}
+                  className={`rounded-lg px-2 py-1.5 text-xs ${show[key] ? "bg-blue-600 text-white" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
+                  {show[key] ? "✓ " : ""}{t(label)}
+                </button>
+              ))}
+            </div>
+
+            <p className="mt-3 mb-1 text-sm font-semibold text-white">{t("tacticSteps")}</p>
+            <ol className="max-h-64 overflow-y-auto space-y-1">
+              {scenario.steps.map((s, i) => (
+                <li key={s.frame}>
+                  <button type="button" aria-current={i === picture.step ? "step" : undefined} onClick={() => pauseAt(s.frame)}
+                    className={`flex w-full gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${i === picture.step ? "bg-yellow-400 text-gray-900" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
+                    <span className="w-12 shrink-0 tabular-nums">{seconds(s.frame)}s</span>
+                    <span>{say(s.text)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-2 text-xs text-white tabular-nums">FPS: {(running && fps) || "–"} · {t("tacticTarget")} {FPS * speed}</p>
+            <p className="hidden md:block text-xs text-white">{t("tacticKeys")}</p>
+          </>)}
         </div>
       </div>
     </div>
