@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { eventLists } from "../src/lib/team-lists.ts";
+import { draftTeams, eventLists } from "../src/lib/team-lists.ts";
 import { parseTeamInfo } from "../src/lib/team-info.ts";
 
 const positions = [{ id: "gk", name: "GK", perTeam: 1 }, { id: "cb", name: "CB", perTeam: 1 }, { id: "st", name: "ST", perTeam: 1 }];
@@ -10,7 +10,7 @@ let clock = 0;
 const reg = (name: string, more: Record<string, unknown> = {}) => ({
   id: name, name, position: "player", status: "confirmed", paymentStatus: "paid",
   paidAt: new Date(2027, 0, 1, 0, ++clock).toISOString(), createdAt: new Date(2027, 0, 1).toISOString(),
-  assignedPosition: null as string | null, teamNumber: null as number | null, ...more,
+  assignedPosition: null as string | null, teamNumber: null as number | null, positionPrefs: "[]", groupNumber: null as number | null, ...more,
 });
 
 test("each team has its own players, goalkeeper first, with numbers and the captain", () => {
@@ -57,4 +57,34 @@ test("before the teams are made there is one list of everybody registered", () =
     { number: 2, name: "Ani", label: "Pemain", captain: false },
   ]);
   assert.deepEqual(lists.waiting, ["Dodo"]);
+});
+
+test("before the split a draft shows the teams as they would be, without saving anything", () => {
+  const pick = (ids: string[]) => ({ positionPrefs: JSON.stringify(ids), groupNumber: null });
+  const open = { status: "registered", assignedPosition: null, teamNumber: null };
+  const registrations = [
+    reg("Ani", { ...open, ...pick(["st"]) }),
+    reg("Budi", { ...open, ...pick(["gk"]), position: "goalkeeper" }),
+    reg("Cici", { ...open, ...pick(["cb"]) }),
+    reg("Dodo", { ...open, ...pick(["st"]) }),
+    reg("Eko", { ...open, ...pick(["cb"]), paymentStatus: "unpaid", paidAt: null }),
+    reg("Fani", { ...open, ...pick(["cb"]), status: "cancelled" }),
+  ];
+  const ev = { matchMode: true, matchPositions: JSON.stringify(positions), teamCount: 2, registrations };
+  const draft = draftTeams(ev)!;
+  const placed = draft.filter((r) => r.teamNumber !== null);
+  assert.deepEqual(placed.map((r) => r.name).sort(), ["Ani", "Budi", "Cici", "Dodo", "Eko"]);
+  assert.deepEqual(draft.filter((r) => r.name === "Ani" || r.name === "Budi").map((r) => r.assignedPosition), ["st", "gk"]);
+  // The same every time it is opened, and the event itself is left alone
+  assert.deepEqual(draftTeams(ev), draft);
+  assert.ok(registrations.every((r) => r.teamNumber === null && r.assignedPosition === null));
+
+  // With one team there are three places: the unpaid one waits
+  const full = draftTeams({ ...ev, teamCount: 1 })!;
+  assert.deepEqual(full.filter((r) => r.status === "waiting").map((r) => r.name).sort(), ["Dodo", "Eko"]);
+
+  // Nothing to draft: not a match, already split, or nobody there
+  assert.equal(draftTeams({ ...ev, matchMode: false }), null);
+  assert.equal(draftTeams({ ...ev, registrations: draft }), null);
+  assert.equal(draftTeams({ ...ev, registrations: [] }), null);
 });

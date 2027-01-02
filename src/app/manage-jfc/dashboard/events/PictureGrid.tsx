@@ -8,13 +8,16 @@ export interface Picture { file: string; url: string; title: string }
 export const pictureFile = (...parts: string[]) =>
   parts.map((p) => p.replace(/[\\/:*?"<>|\s]+/g, "-").replace(/^[-.]+|[-.]+$/g, "")).filter(Boolean).join("-") + ".png";
 
-function download(image: Picture) {
+// Saved as a file in memory: phones often refuse a long data: link
+async function download(image: Picture) {
+  const href = URL.createObjectURL(await (await fetch(image.url)).blob());
   const a = document.createElement("a");
-  a.href = image.url;
+  a.href = href;
   a.download = image.file;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
 }
 
 /** Finished pictures: all at once or one by one. */
@@ -25,7 +28,7 @@ export default function PictureGrid({ images }: { images: Picture[] }) {
   async function downloadAll() {
     setBusy(true);
     for (const image of images) {
-      download(image);
+      await download(image);
       // Browsers drop downloads that start at the same moment
       await new Promise((resolve) => setTimeout(resolve, 400));
     }
