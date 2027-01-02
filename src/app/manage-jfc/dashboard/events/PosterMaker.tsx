@@ -8,8 +8,11 @@ import { toWib } from "@/lib/event-time";
 import { parseResult, sideNames } from "@/lib/match-result";
 import { parseTeamInfo } from "@/lib/team-info";
 import { loadLogo } from "@/lib/team-canvas";
-import { drawPoster } from "@/lib/poster-canvas";
-import { loadImage, readImage } from "@/lib/read-image";
+import { drawPoster, type PosterPhoto } from "@/lib/poster-canvas";
+import { POSTER_SIZES, type PosterLayout, type PosterSizeId } from "@/lib/poster-layout";
+import PosterPhotos from "./PosterPhotos";
+import PosterSponsors, { type SponsorRow } from "./PosterSponsors";
+import { loadImage } from "@/lib/read-image";
 import { prepareLogo } from "@/lib/logo-image";
 import type { EventItem } from "./types";
 
@@ -18,6 +21,8 @@ const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 
 const TEXT_COLOR = "#ffffff";
 const HASHTAG_COLOR = "#4ade80";
+
+const SIZE_KEYS = { feed: "sizeFeed", square: "sizeSquare", story: "sizeStory", landscape: "sizeLandscape" } as const;
 
 export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
   const { t } = useI18n();
@@ -34,7 +39,10 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
   const [opponentLogo, setOpponentLogo] = useState<HTMLImageElement | null>(null);
-  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [photos, setPhotos] = useState<PosterPhoto[]>([]);
+  const [layout, setLayout] = useState<PosterLayout>("big");
+  const [sizeId, setSizeId] = useState<PosterSizeId>("feed");
+  const [sponsors, setSponsors] = useState<SponsorRow[]>([]);
 
   useEffect(() => {
     Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setDefaultLogo(image));
@@ -51,15 +59,17 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   // Redrawn whenever something changes; nothing is sent anywhere
   const poster = useMemo(() => {
     const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
+    const { width, height } = POSTER_SIZES.find((x) => x.id === sizeId)!;
     return drawPoster({
+      width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
       title: `${sparring ? "Sparing" : "Internal"} Match`.toUpperCase(),
       subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      background: photo, logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring, color, accent,
+      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring, color, accent,
     });
-  }, [ev, sparring, opponent, home, away, photo, ownLogo, defaultLogo, opponentLogo, color, accent, t]);
+  }, [ev, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, t]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
@@ -84,6 +94,11 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             <option value="internal">Internal</option>
           </select>
         </label>
+        <label className="block text-gray-300 text-sm">{t("posterSize")}
+          <select value={sizeId} onChange={(e) => setSizeId(e.target.value as PosterSizeId)} className={`${ic} mt-1`}>
+            {POSTER_SIZES.map((x) => <option key={x.id} value={x.id}>{t(SIZE_KEYS[x.id])} ({x.width}×{x.height})</option>)}
+          </select>
+        </label>
         {sparring && (
           <>
             <label className="block text-gray-300 text-sm">{t("opponentLabel")}
@@ -106,9 +121,8 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             <input value={away} onChange={(e) => setAway(digits(e.target.value))} inputMode="numeric" className={`${ic} mt-1`} />
           </label>
         </div>
-        <label className="block text-gray-300 text-sm">{t("posterPhoto")}
-          <input type="file" accept="image/*" onChange={async (e) => setPhoto(await readImage(e.target.files?.[0]))} className={`${ic} mt-1`} />
-        </label>
+        <PosterPhotos photos={photos} onChange={setPhotos} layout={layout} onLayout={setLayout} />
+        <PosterSponsors sponsors={sponsors} onChange={setSponsors} />
         <div className="flex flex-wrap items-end gap-4">
           <label className="text-gray-300 text-sm">{t("posterTextColor")}
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
