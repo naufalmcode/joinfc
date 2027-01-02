@@ -168,7 +168,7 @@ Mengelola berita dan artikel:
 Di form event, klik ikon **ⓘ** di sebelah tiap kolom untuk melihat kegunaan dan cara mengisinya.
 
 Mengelola open events (main bareng):
-- **Buat Event Baru** - Isi judul, lokasi, link Google Maps, tanggal, rekening bank, maks pemain, maks kiper
+- **Buat Event Baru** (tombol, formnya muncul sebagai pop up) - Isi judul, lokasi, link Google Maps, tanggal, rekening bank, maks pemain, maks kiper
 - **Lihat Peserta** - Klik "Lihat" pada event untuk melihat daftar pendaftar
   - Daftar terpisah: Kiper di atas, Pemain di bawah
   - Waiting list otomatis ketika kuota posisi penuh
@@ -184,7 +184,7 @@ Mengelola open events (main bareng):
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
-- **Urutan tim** (di sebelah tombol Bagi Tim): **Berurutan** (bawaan) mengisi tim nomor urut 1 dulu saat jumlah pemain antar tim sama (nomornya sesuai daftar **Nama dan warna tim**); **Acak** memilih timnya secara acak. Jumlah pemain tetap dibuat rata.
+- **Urutan tim** dipilih saat **membuat event** (atau lewat Edit Event): **Berurutan** (bawaan) memasukkan yang lunas duluan ke Tim 1, berikutnya Tim 2, dan seterusnya (nomornya sesuai daftar **Nama dan warna tim**); **Acak** mengundi timnya. Posisi tetap mengikuti prioritas, dan jumlah pemain tetap dibuat rata. Bagi Tim dan Generate Line-Up memakai pilihan yang sama.
 - **Nama dan warna tim** (kalau timnya lebih dari satu): klik lingkaran untuk memilih warna, isi namanya, lalu **Simpan**
 - **Kapten**: terpilih acak setiap kali Bagi Tim, dan bisa diganti lewat pilihan **Kapten** di kartu tim. Di gambar tim, kapten bertanda **C**
 - **Nomor punggung**: otomatis per tim mengikuti tempat di formasi, kiper nomor 1 lalu berurutan dari belakang ke depan, tidak tergantung siapa yang daftar duluan. Bisa diganti lewat **Atur nomor punggung** di kartu tim (1-99, tidak bisa kembar)
@@ -204,7 +204,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Line up dan poster:**
 
-- **Generate Line-Up**, tombolnya di kartu event: sekali ketuk langsung jadi line up: satu gambar formasi per tim dan satu daftar semua pemain beserta timnya (2 tim = 3 gambar, 4 tim = 5 gambar), berlogo Join FC dan #JoinTheGame. Sebelum tim dibagi, gambarnya **SEMENTARA** (bertanda di judul dan nama file): pembagiannya tidak disimpan, pemain tidak melihatnya, dan hasil Bagi tim bisa berbeda. Download semua sekaligus atau satu per satu.
+- **Generate Line-Up**, tombolnya di kartu event: sekali ketuk langsung jadi line up: satu gambar formasi per tim dan satu daftar semua pemain beserta timnya (2 tim = 3 gambar, 4 tim = 5 gambar), berlogo Join FC dan #JoinTheGame. Sebelum tim dibagi, gambarnya **SEMENTARA** (bertanda di judul dan nama file): pembagiannya tidak disimpan, pemain tidak melihatnya. Susunannya sama dengan hasil Bagi tim tanpa memilih kapten, selama pendaftar dan pembayarannya belum berubah. Download semua sekaligus atau satu per satu.
 - **Buat poster**, ada di menu kiri: poster pertandingan dengan foto, font, dan tulisan sendiri. Langsung terbuka untuk event terdekat; event lain bisa dipilih di bagian atas.
 
 **Poster:** buka menu **Buat poster**. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, klik salah satu logo Join FC dari daftar gambarnya, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Ukuran poster bisa dipilih (Feed, Kotak, Story, Melebar). Foto latar bisa sampai 4 dengan beberapa susunan, dan tiap foto bisa diperbesar serta digeser. Sponsor (logo dan nama, sampai 6) tampil di bagian bawah. Sponsor yang disimpan di menu **Logo** (pilih Jenis: Sponsor) otomatis terisi; namanya bisa diedit atau dihapus untuk poster itu saja. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
@@ -213,11 +213,11 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **HTM:** saat membuat atau mengubah event, isi **HTM Pemain** dengan angka saja; titik pemisah ribuan muncul sendiri. Kalau dikosongkan, HTM tidak ditampilkan. **HTM Kiper** opsional: kosong berarti sama dengan pemain, isi 0 kalau kiper gratis. Kalau beda, pemain melihat dua baris harga.
 
-**Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Acak Ulang Tim** akan membatalkan tukaran.
+**Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Bagi Ulang Tim** akan membatalkan tukaran.
 
 **Siapa yang melihat tim:** pemain baru melihat posisi, tim, dan panduan posisinya kalau sudah **Lunas** dan tim sudah dibagi. Setelah itu formasi tiap tim tampil dengan nama pemainnya. Nomor punggung tidak ditampilkan ke pemain.
 
-**Batal bagi tim:** tombol merah di sebelah Acak Ulang Tim. Tim, posisi, kapten, dan nomor punggung yang diatur manual dihapus, dan yang masuk waiting list karena pembagian kembali terdaftar. Pendaftaran, pembayaran, nama dan warna tim tetap.
+**Batal bagi tim:** tombol merah di sebelah Bagi Ulang Tim. Tim, posisi, kapten, dan nomor punggung yang diatur manual dihapus, dan yang masuk waiting list karena pembagian kembali terdaftar. Pendaftaran, pembayaran, nama dan warna tim tetap.
 
 **Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan; setelah tim dibagi, yang cocok dengan tempat kosong didahulukan, misalnya kiper diganti kiper), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
 

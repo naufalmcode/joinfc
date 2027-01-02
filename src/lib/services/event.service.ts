@@ -13,6 +13,8 @@ import {
   placeCaptains,
   placeLatecomer,
   splitTeams,
+  firstDraw,
+  cleanTeamOrder,
   totalSlots,
   validatePrefs,
   type ChoiceMode,
@@ -86,6 +88,7 @@ export class EventService implements IEventService {
     gameType?: string | null;
     surface?: string | null;
     strategy?: string | null;
+    teamOrder?: string;
   }): Promise<Event> {
     const match = normalizeMatchFields({
       matchMode: !!data.matchMode,
@@ -120,6 +123,7 @@ export class EventService implements IEventService {
       teamInfo: null,
       surface: data.surface ?? null,
       strategy: data.strategy ?? null,
+      teamOrder: cleanTeamOrder(data.teamOrder),
     });
   }
 
@@ -352,7 +356,7 @@ export class EventService implements IEventService {
     await this.fillFreedPlaces(eventId);
   }
 
-  async splitTeams(eventId: string, fill: "ordered" | "random" = "ordered", captains: "none" | "draw" | string[] = "none"): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
+  async splitTeams(eventId: string, order?: "ordered" | "random", captains: "none" | "draw" | string[] = "none"): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
     if (!event.matchMode) throw new Error("Event is not in match mode");
@@ -360,11 +364,16 @@ export class EventService implements IEventService {
     if (totalSlots(positions, event.teamCount) === 0) throw new Error("No positions configured");
 
     const coming = event.registrations.filter((r) => r.status !== "cancelled");
+    // The first split is the one the line-up showed beforehand. After that only a
+    // random order draws anew; in order there is nothing to draw
+    const fill = order ?? cleanTeamOrder(event.teamOrder);
+    const again = coming.some((r) => r.teamNumber !== null);
+    const random = fill === "random" && again ? Math.random : firstDraw(coming.map((r) => r.id));
     const result = splitTeams(
       paidOrder(coming).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
       positions,
       event.teamCount,
-      Math.random,
+      random,
       fill
     );
 

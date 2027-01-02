@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
     gameType: body.gameType ?? null,
     surface: cleanSurface(body.surface),
     strategy: cleanStrategy(body.strategy),
+    teamOrder: body.teamOrder,
   });
   await rememberBankAccounts([event.bankAccount]);
   return successResponse(event, 201);

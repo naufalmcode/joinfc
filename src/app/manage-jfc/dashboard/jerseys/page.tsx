@@ -1,5 +1,6 @@
 "use client";
 
+import { saveFromServer } from "@/lib/save-file";
 import LoadingBar, { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useRef, useState } from "react";
@@ -229,19 +230,7 @@ export default function JerseysPage() {
 
   async function downloadReport(url: string) {
     try {
-      const res = await fetch(url, { credentials: "include" });
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      const disposition = res.headers.get("Content-Disposition");
-      const match = disposition?.match(/filename="?([^"]+)"?/);
-      a.download = match ? match[1] : "report.xlsx";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      await saveFromServer(url);
     } catch {
       setActionError("Download gagal. Pastikan sesi admin masih aktif.");
       setTimeout(() => setActionError(null), 4000);

@@ -191,3 +191,15 @@ test("in order, a lone group also starts at team 1", () => {
     assert.deepEqual([...result.assignments.values()].map((x) => x.teamNumber), [1, 1]);
   });
 });
+
+test("in order, nothing is drawn: who paid first goes to team 1, the next to team 2, and so on", () => {
+  const cm: MatchPosition[] = [{ id: "cm", name: "CM", perTeam: 2 }];
+  const players = ["a", "b", "c", "d"].map((id) => ({ id, prefs: ["cm"] }));
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const { assignments } = splitTeams(players, cm, 2, rng(seed));
+    assert.deepEqual(players.map((p) => assignments.get(p.id)!.teamNumber), [1, 2, 1, 2], `seed ${seed}`);
+  }
+  // Random still draws
+  const seen = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => JSON.stringify([...splitTeams(players, cm, 2, rng(seed), "random").assignments].map(([id, a]) => id + a.teamNumber).sort())));
+  assert.ok(seen.size > 1);
+});

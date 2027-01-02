@@ -62,7 +62,7 @@ export interface IEventService {
     matchMode?: boolean;
     teamCount?: number;
     matchPositions?: string;
-    gameType?: string | null; choiceMode?: string; surface?: string | null; strategy?: string | null;
+    gameType?: string | null; choiceMode?: string; surface?: string | null; strategy?: string | null; teamOrder?: string;
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;
@@ -71,7 +71,7 @@ export interface IEventService {
   movePlayer(eventId: string, move: { id: string; withId?: string; teamNumber: number; positionId: string }): Promise<void>;
   removeRegistration(id: string): Promise<void>;
   resetTeams(eventId: string): Promise<void>;
-  splitTeams(eventId: string, fill?: "ordered" | "random", captains?: "none" | "draw" | string[]): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
+  splitTeams(eventId: string, order?: "ordered" | "random", captains?: "none" | "draw" | string[]): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
   saveGroups(eventId: string, groups: string[][]): Promise<void>;
   addGuest(eventId: string, data: { name: string; position: string; paid: boolean }): Promise<EventRegistration>;
 }

@@ -4,7 +4,7 @@
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
   | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "goalkeeperFee" | "maxPlayers" | "maxGoalkeepers"
-  | "matchMode" | "gameType" | "formation" | "teamSize" | "teamCount" | "choiceMode" | "positions" | "strategy";
+  | "matchMode" | "gameType" | "formation" | "teamSize" | "teamCount" | "teamOrder" | "choiceMode" | "positions" | "strategy";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
   id: {
@@ -29,6 +29,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     formation: ["Susunan satu tim. Posisi per tim di bawah terisi otomatis.", "Pilih formasinya. Posisinya masih bisa diubah."],
     teamSize: ["Berapa orang dalam satu tim, termasuk kiper.", "Mini Soccer: 7, 8, atau 9. Sepak Bola selalu 11."],
     teamCount: ["Berapa tim yang akan dibuat.", "Misalnya 2. Total slot = jumlah tim × pemain per tim."],
+    teamOrder: ["Cara pemain dibagi ke tim, dipakai Bagi Tim dan Generate Line-Up.", "Berurutan: yang lunas duluan masuk Tim 1, berikutnya Tim 2, dan seterusnya. Acak: timnya diundi. Posisi tetap mengikuti prioritas."],
     choiceMode: ["Cara pemain memilih posisi saat daftar.", "Satu posisi saja, urutkan sebagian (minimal 1), atau wajib urutkan semua."],
     strategy: ["Cara main tim. Animasinya tampil ke pemain, mengikuti formasi.", "Yang bertanda bintang cocok untuk formasi ini, tapi semua boleh dipilih. Bawaannya Strategi Join FC."],
     positions: ["Posisi yang ada di tiap tim dan berapa orang di tiap posisi.", "Pilih posisinya, isi jumlah orang di kotak angka, ✕ untuk menghapus, atau tambah posisi baru."],
@@ -56,6 +57,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     teamSize: ["How many players a team has, goalkeeper included.", "Mini Soccer: 7, 8 or 9. Football is always 11."],
     strategy: ["How the team plays. Players see it animated in the formation.", "Those under the star suit this formation, but any can be chosen. Join FC tactics is the default."],
     teamCount: ["How many teams to make.", "For example 2. Places = teams × players per team."],
+    teamOrder: ["How players are shared among the teams, by Split teams and Generate Line-Up.", "In order: who paid first goes to team 1, the next to team 2, and so on. Random: the teams are drawn. Positions still follow priority."],
     choiceMode: ["How players choose positions when registering.", "One position, rank some (at least 1), or rank them all."],
     positions: ["The positions in each team and how many players each takes.", "Pick the position, enter the number, ✕ removes it, or add another."],
   },

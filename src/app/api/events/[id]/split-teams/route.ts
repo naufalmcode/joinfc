@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { id } = await params;
   const { order, captains } = await readJson(request);
   try {
-    const result = await eventService.splitTeams(id, order === "random" ? "random" : "ordered", Array.isArray(captains) ? captains.map((c) => (typeof c === "string" ? c : "")) : captains === "draw" ? "draw" : "none");
+    const result = await eventService.splitTeams(id, order === "random" || order === "ordered" ? order : undefined, Array.isArray(captains) ? captains.map((c) => (typeof c === "string" ? c : "")) : captains === "draw" ? "draw" : "none");
     return successResponse(result);
   } catch (err: unknown) {
     return errorResponse(err instanceof Error ? err.message : "Team split failed");

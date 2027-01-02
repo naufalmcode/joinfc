@@ -60,6 +60,21 @@ export function parsePrefs(raw: string | null | undefined): string[] {
   }
 }
 
+/**
+ * The numbers for splitting in order: the same every time for the same people,
+ * so the line-up shown before splitting is what "Split teams" then makes. Only
+ * groups that want the same team still need them.
+ */
+export function firstDraw(ids: string[]): () => number {
+  let state = [...ids].sort().join().split("").reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let n = Math.imul(state ^ (state >>> 15), 1 | state);
+    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
+    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function totalSlots(positions: MatchPosition[], teamCount: number): number {
   return positions.reduce((sum, p) => sum + p.perTeam, 0) * teamCount;
 }
@@ -199,7 +214,9 @@ function dealToTeams(
   // Scarce positions (fewest players per team) first, so balancing has the most room later
   const order = positions.map((p, index) => ({ p, index })).sort((a, b) => a.p.perTeam - b.p.perTeam);
   for (const { p, index } of order) {
-    for (const playerId of shuffle(byPosition.get(p.id) ?? [], random)) {
+    // In order, nothing is drawn: they are dealt as they queue, first paid first
+    const queue = byPosition.get(p.id) ?? [];
+    for (const playerId of fill === "random" ? shuffle(queue, random) : queue) {
       // The smallest team with room; between equal teams, see FillOrder
       const free = open.map((_, t) => t).filter((t) => open[t][index] > 0);
       const teams = fill === "random" ? shuffle(free, random) : free;
@@ -384,6 +401,8 @@ const PLACEMENTS_TO_TRY = 20;
  */
 /** Between equally full teams: Tim 1 first, or whichever chance picks. */
 export type FillOrder = "ordered" | "random";
+/** An event's team order; anything unknown is "in order". */
+export const cleanTeamOrder = (value: unknown): FillOrder => (value === "random" ? "random" : "ordered");
 
 export function splitTeams(
   players: SplitPlayer[],

@@ -30,6 +30,9 @@ export default function EventsPage() {
   const [splitting, setSplitting] = useState<string | null>(null);
   const [splitMsg, setSplitMsg] = useState<{ eventId: string; text: string; error?: boolean } | null>(null);
   const [editing, setEditing] = useState<EventItem | null>(null);
+  const [creating, setCreating] = useState(false);
+  // Says the new event was saved, once its pop-up has closed
+  const [created, setCreated] = useState(false);
   const [closing, setClosing] = useState<EventItem | null>(null);
   const [packFor, setPackFor] = useState<EventItem | null>(null);
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
@@ -90,13 +93,13 @@ export default function EventsPage() {
     loadData();
   }
 
-  async function handleSplitTeams(eventId: string, order: "ordered" | "random", captains: "none" | "draw" | string[]) {
+  async function handleSplitTeams(eventId: string, captains: "none" | "draw" | string[]) {
     setSplitting(eventId);
     setSplitMsg(null);
     const res = await fetch(`/api/events/${eventId}/split-teams`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ order, captains }),
+      body: JSON.stringify({ captains }),
     });
     const data = await res.json();
     if (data.success) {
@@ -134,18 +137,25 @@ export default function EventsPage() {
         </button>
       </div>
 
-      <div className="bg-gray-800 rounded-xl p-6 mb-8 max-w-2xl">
-        <h2 className="text-lg font-semibold text-white mb-4">{t("createEvent")}</h2>
-        <EventForm onSaved={loadData} />
+      <div className="mb-8">
+        <button type="button" onClick={() => { setCreated(false); setCreating(true); }}
+          className="px-5 py-3 admin-btn-primary rounded-lg font-medium transition">➕ {t("createEvent")}</button>
+        {created && <p role="status" className="mt-2 text-sm text-green-400">{t("eventSaved")}</p>}
       </div>
+      {creating && (
+        <EventModal title={t("createEvent")} closeLabel={t("cancel")} onClose={() => setCreating(false)}>
+          <EventForm onCancel={() => setCreating(false)}
+            onSaved={() => { setCreating(false); setCreated(true); loadData(); }} />
+        </EventModal>
+      )}
 
       {closing && <CloseEventModal ev={closing} onClose={() => setClosing(null)} onSaved={() => { setClosing(null); loadData(); }} />}
       {packFor && <PosterPack ev={packFor} onClose={() => setPackFor(null)} />}
       {editing && (
-        <EditEventModal title={t("editEvent")} closeLabel={t("cancel")} onClose={() => setEditing(null)}>
+        <EventModal title={t("editEvent")} closeLabel={t("cancel")} onClose={() => setEditing(null)}>
           <EventForm key={editing.id} event={editing} onCancel={() => setEditing(null)}
             onSaved={() => { setEditing(null); loadData(); }} />
-        </EditEventModal>
+        </EventModal>
       )}
 
       <div className="space-y-4">
@@ -220,7 +230,7 @@ export default function EventsPage() {
                   ev={ev}
                   splitting={splitting === ev.id}
                   splitMsg={splitMsg?.eventId === ev.id ? splitMsg : null}
-                  onSplit={(order, captains) => handleSplitTeams(ev.id, order, captains)}
+                  onSplit={(captains) => handleSplitTeams(ev.id, captains)}
                   onPayment={updateRegPayment}
                   onDelete={(regId) => setDeleteRegId(regId)}
                   onChanged={loadData}
@@ -315,7 +325,7 @@ export default function EventsPage() {
 }
 
 // Clicking outside does not close it, so typed changes are not lost by accident
-function EditEventModal({ title, closeLabel, onClose, children }: {
+function EventModal({ title, closeLabel, onClose, children }: {
   title: string;
   closeLabel: string;
   onClose: () => void;

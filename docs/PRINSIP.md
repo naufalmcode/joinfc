@@ -48,7 +48,8 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Spasi di awal dan akhir username dipotong otomatis; spasi di tengah ditolak.
 - Pesan validasi menyebut **sebab yang memang terjadi**, bukan daftar kemungkinan.
 - Nomor rekening bisa disalin sekali ketuk.
-- **Generate Line-Up** (tombol di kartu event) (langsung line up: formasi tiap tim dan daftar semua pemain, tanpa poster pertandingan; jumlah gambar = jumlah tim + 1, bisa didownload, dan sebelum tim dibagi bertanda SEMENTARA tanpa disimpan) berbeda dari **Buat poster** (menu kiri). Menu kiri langsung ke isiannya, tanpa langkah pilih event dulu.
+- **Generate Line-Up** (tombol di kartu event) (langsung line up: formasi tiap tim dan daftar semua pemain, tanpa poster pertandingan; jumlah gambar = jumlah tim + 1, bisa didownload, dan sebelum tim dibagi bertanda SEMENTARA tanpa disimpan, memakai rumus dan undian yang sama dengan Bagi tim)
+- **Urutan tim** (Berurutan / Acak) ditentukan saat membuat event, bukan saat membagi. Berurutan tidak ada undian: lunas duluan dapat posisi utama, lalu Tim 1, Tim 2, dan seterusnya. berbeda dari **Buat poster** (menu kiri). Menu kiri langsung ke isiannya, tanpa langkah pilih event dulu.
 - Gambar yang diunggah tidak boleh jadi buram: bawaannya resolusi asli, ukuran lain jadi pilihan.
 - Animasi langsung main, tanpa minta izin.
 - Animasi strategi = satu tim (formasi + strategi), tampil di bawah formasi dan di Preview admin. Animasi khusus pemain (posisi, aturan balik, tugas di strategi) dipisah dan baru muncul setelah dapat posisi.

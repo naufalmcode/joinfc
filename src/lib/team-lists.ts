@@ -2,7 +2,7 @@
 // functions only, no "@/" imports, so the tests can load this file directly.
 import { paidOrder } from "./formations.ts";
 import { positionOrder, shirtNumbers } from "./shirt-numbers.ts";
-import { parseMatchPositions, parsePrefs, splitTeams, totalSlots } from "./team-split.ts";
+import { cleanTeamOrder, firstDraw, parseMatchPositions, parsePrefs, splitTeams, totalSlots } from "./team-split.ts";
 import type { TeamInfo } from "./team-info.ts";
 
 export interface ListRow { number: number; name: string; label: string; captain: boolean }
@@ -19,23 +19,12 @@ interface Person {
   teamNumber: number | null;
 }
 
-/** The same numbers every time for the same text, so a draft does not change at every look. */
-function seeded(text: string): () => number {
-  let state = [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let n = Math.imul(state ^ (state >>> 15), 1 | state);
-    n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
-    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /**
  * The registrations as "Split teams" would leave them, for a look before it is
  * done; nothing is saved. Null when there is nothing to draft.
  */
 export function draftTeams<P extends Person & { positionPrefs: string; groupNumber: number | null }>(
-  ev: { registrations: P[]; matchMode: boolean; matchPositions: string; teamCount: number }
+  ev: { registrations: P[]; matchMode: boolean; matchPositions: string; teamCount: number; teamOrder?: string }
 ): P[] | null {
   const positions = parseMatchPositions(ev.matchPositions);
   const coming = ev.registrations.filter((r) => r.status !== "cancelled");
@@ -44,7 +33,7 @@ export function draftTeams<P extends Person & { positionPrefs: string; groupNumb
   try {
     const { assignments } = splitTeams(
       paidOrder(coming).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
-      positions, ev.teamCount, seeded(coming.map((r) => r.id).sort().join())
+      positions, ev.teamCount, firstDraw(coming.map((r) => r.id)), cleanTeamOrder(ev.teamOrder)
     );
     return ev.registrations.map((r) => {
       if (r.status === "cancelled") return r;

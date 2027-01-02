@@ -39,5 +39,6 @@ export interface EventItem {
   teamCount: number;
   matchPositions: string;
   choiceMode: string;
+  teamOrder: string;
   registrations: EventReg[];
 }

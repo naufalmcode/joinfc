@@ -1,5 +1,6 @@
 "use client";
 
+import { saveFile } from "@/lib/save-file";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { parseResult } from "@/lib/match-result";
@@ -132,15 +133,13 @@ export default function PosterMaker({ ev, source }: { ev: EventItem; source?: Re
     setFailed(false);
     const canvas = document.createElement("canvas");
     drawPoster(canvas, poster.content, scaleOf(resolution));
-    const file = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
-    if (file) {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(file);
-      link.download = `poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-    }
-    setFailed(!file);
+    // Lets the button show that it is working before the big picture is encoded
+    await new Promise((done) => setTimeout(done, 30));
+    const url = canvas.toDataURL("image/png");
+    // A canvas too big for the device gives back an empty picture
+    const made = url.startsWith("data:image/png");
+    if (made) saveFile(url, `poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`);
+    setFailed(!made);
     setSaving(false);
   }
 

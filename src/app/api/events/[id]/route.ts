@@ -1,4 +1,5 @@
 import { rememberBankAccounts } from "@/lib/bank-account-store";
+import { cleanTeamOrder } from "@/lib/team-split";
 import { cleanSurface } from "@/lib/surface";
 import { cleanStrategy } from "@/lib/team-strategy";
 import { cleanEventType } from "@/lib/event-type";
@@ -49,6 +50,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (body.result !== undefined) body.result = serializeResult(body.result);
   if (body.surface !== undefined) body.surface = cleanSurface(body.surface);
   if (body.strategy !== undefined) body.strategy = cleanStrategy(body.strategy);
+  if (body.teamOrder !== undefined) body.teamOrder = cleanTeamOrder(body.teamOrder);
   if (body.locationUrl !== undefined) body.locationUrl = cleanLocationUrl(body.locationUrl);
   if (body.eventDate) body.eventDate = new Date(body.eventDate);
   if (body.endDate !== undefined) body.endDate = body.endDate ? new Date(body.endDate) : null;

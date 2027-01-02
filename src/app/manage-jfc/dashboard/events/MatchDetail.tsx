@@ -13,7 +13,7 @@ import TeamNumbers from "./TeamNumbers";
 import { shirtNumbers } from "@/lib/shirt-numbers";
 import { parseTeamInfo, TEAM_NAME_MAX, type TeamInfo } from "@/lib/team-info";
 import { paidOrder } from "@/lib/formations";
-import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
+import { checkGroups, cleanTeamOrder, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
 import { formatStoredWib } from "@/lib/event-time";
 import type { EventItem, EventReg } from "./types";
 
@@ -27,7 +27,7 @@ export default function MatchDetail({
   ev: EventItem;
   splitting: boolean;
   splitMsg: { text: string; error?: boolean } | null;
-  onSplit: (order: "ordered" | "random", captains: "none" | "draw" | string[]) => void;
+  onSplit: (captains: "none" | "draw" | string[]) => void;
   onPayment: (regId: string, choice: PaymentChoice) => void;
   onDelete: (regId: string) => void;
   onChanged: () => Promise<void>;
@@ -36,7 +36,6 @@ export default function MatchDetail({
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
-  const [order, setOrder] = useState<"ordered" | "random">("ordered");
   const [captains, setCaptains] = useState<"none" | "draw" | "pick">("none");
   // Captains chosen by name, at most one per team
   const [captainPicks, setCaptainPicks] = useState<string[]>([]);
@@ -310,14 +309,8 @@ export default function MatchDetail({
         )}
         <div className="flex flex-wrap items-center gap-3 mb-3">
           {ev.teamCount > 1 && (
-            <label className="flex items-center gap-2 text-sm text-white">
-              {t("fillOrderLabel")}
-              <select value={order} onChange={(e) => setOrder(e.target.value === "random" ? "random" : "ordered")}
-                className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
-                <option value="ordered">{t("fillOrdered")}</option>
-                <option value="random">{t("fillRandom")}</option>
-              </select>
-            </label>
+            // Chosen with the event, so the line-up shown beforehand is what comes out
+            <p className="text-sm text-white">{t("fillOrderLabel")}: <b>{t(cleanTeamOrder(ev.teamOrder) === "random" ? "fillRandom" : "fillOrdered")}</b> · {t("fillOrderWhere")}</p>
           )}
           <select value={captains} aria-label={t("captain")} onChange={(e) => setCaptains(e.target.value as "none" | "draw" | "pick")}
             className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
@@ -352,7 +345,7 @@ export default function MatchDetail({
               )}
             </div>
           )}
-          <button onClick={() => onSplit(order, captains === "pick" ? leaders.map((r) => r.id) : captains)} disabled={splitting || saving || blocked || regs.length === 0}
+          <button onClick={() => onSplit(captains === "pick" ? leaders.map((r) => r.id) : captains)} disabled={splitting || saving || blocked || regs.length === 0}
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>

@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import InfoTip from "./InfoTip";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
-import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { cleanTeamOrder, type FillOrder, goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
 import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, sizeOf, TEAM_SIZES, type GameType } from "@/lib/formations";
@@ -40,6 +40,7 @@ export interface EditableEvent {
   teamCount: number;
   matchPositions: string;
   choiceMode: string;
+  teamOrder: string;
   registrations: { positionPrefs: string; status: string }[];
 }
 
@@ -48,7 +49,7 @@ const EMPTY_FORM = {
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null, goalkeeperFee: null as number | null,
   hasOpponent: false, opponent: "", eventType: INTERNAL as string, surface: "", strategy: "",
   maxPlayers: 22, maxGoalkeepers: 3,
-  gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
+  gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode, teamOrder: "ordered" as FillOrder,
   matchPositions: [] as MatchPosition[],
 };
 
@@ -86,6 +87,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     matchMode: ev.matchMode,
     teamCount: ev.teamCount,
     choiceMode: (ev.choiceMode as ChoiceMode) || "rankAll",
+    teamOrder: cleanTeamOrder(ev.teamOrder),
     matchPositions: parseMatchPositions(ev.matchPositions),
   };
 }
@@ -452,6 +454,15 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 <input type="number" min={1} value={numberInputValue(form.teamCount)}
                   onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
                   className={ic} required />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm">{t("fillOrderLabel")}</label><InfoTip field="teamOrder" label={t("fillOrderLabel")} /></div>
+                <select value={form.teamOrder} aria-label={t("fillOrderLabel")}
+                  onChange={(e) => setForm((f) => ({ ...f, teamOrder: cleanTeamOrder(e.target.value) }))}
+                  className={ic}>
+                  <option value="ordered">{t("fillOrdered")}</option>
+                  <option value="random">{t("fillRandom")}</option>
+                </select>
               </div>
               {outfieldCount > 1 && <div>
                 <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm">{t("choiceModeLabel")}</label><InfoTip field="choiceMode" label={t("choiceModeLabel")} /></div>

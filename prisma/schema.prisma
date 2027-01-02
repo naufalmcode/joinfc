@@ -82,6 +82,7 @@ model Event {
   matchPositions String              @default("[]") // JSON: [{ id, role, name, perTeam, isGoalkeeper }]
   teamInfo       String? // JSON: [{ name, color, captain }] per team
   choiceMode     String              @default("rankAll") // single | rankSome | rankAll
+  teamOrder      String              @default("ordered") // ordered | random: how the teams are filled
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
   registrations  EventRegistration[]
