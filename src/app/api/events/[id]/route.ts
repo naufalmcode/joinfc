@@ -1,6 +1,6 @@
 import { cleanEventType, SPARRING } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
-import { cleanShortText, serializeResult } from "@/lib/match-result";
+import { cleanShortText, parseResult, serializeResult } from "@/lib/match-result";
 import { NextRequest } from "next/server";
 import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
@@ -37,6 +37,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (body.eventType !== undefined) {
     body.eventType = cleanEventType(body.eventType);
     if (body.eventType !== SPARRING) body.opponent = null;
+  }
+  if (body.status === "closed") {
+    const result = parseResult(serializeResult(body.result));
+    if (result?.home == null || result.away == null) return errorResponse("scoreRequired");
   }
   if (body.result !== undefined) body.result = serializeResult(body.result);
   if (body.locationUrl !== undefined) body.locationUrl = cleanLocationUrl(body.locationUrl);

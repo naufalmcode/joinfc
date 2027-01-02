@@ -23,7 +23,11 @@ test("closing with a result keeps score and scorers; all of it is optional", asy
   const closed = await boss.put(`/api/events/${event.id}`, { status: "closed", result });
   assert.deepEqual([closed.data.status, JSON.parse(closed.data.result)], ["closed", result]);
   assert.equal((await boss.put(`/api/events/${event.id}`, { status: "open" })).data.result, closed.data.result);
-  assert.equal((await boss.put(`/api/events/${event.id}`, { status: "closed", result: null })).data.result, null);
+  // Closing needs both scores
+  for (const without of [null, { home: 2, away: null, scorers: [] }]) {
+    const res = await boss.put(`/api/events/${event.id}`, { status: "closed", result: without });
+    assert.deepEqual([res.status, res.error], [400, "scoreRequired"]);
+  }
 });
 
 test("a player can say who invited them, and only the admin sees it", async () => {

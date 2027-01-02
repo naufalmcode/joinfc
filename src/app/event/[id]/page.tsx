@@ -18,6 +18,7 @@ import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
+import PriorityPopup from "@/components/PriorityPopup";
 import { eventTypeName, eventTypeOf } from "@/lib/event-type";
 import { phoneInput } from "@/lib/player-rules";
 import BankAccountInfo from "@/components/BankAccountInfo";
@@ -65,6 +66,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [prefs, setPrefs] = useState<string[]>([]);
   // Match mode: goalkeeper or player is chosen first, before any ranking
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
+  const [ranking, setRanking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState("");
   const [invitedBy, setInvitedBy] = useState("");
@@ -166,13 +168,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     setRole(next);
     if (next === "goalkeeper" && goalkeeper) setPrefs([goalkeeper.id]);
     else setPrefs(outfield.length === 1 ? [outfield[0].id] : []);
-  }
-
-  function togglePref(posId: string) {
-    setPrefs((cur) => {
-      if (choiceMode === "single") return cur[0] === posId ? [] : [posId];
-      return cur.includes(posId) ? cur.filter((id) => id !== posId) : [...cur, posId];
-    });
   }
 
   return (
@@ -344,33 +339,24 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               {showRanking && (
               <div>
                 <label className="block text-gray-300 text-sm mb-1">{t("positionPriority")} <span className="text-red-400">*</span></label>
-                <p className="text-xs text-gray-400 mb-2">
-                  {choiceMode === "single" ? t("prefsHintSingle") : choiceMode === "rankAll" ? t("prefsHintRankAll") : t("prefsHintRankSome")}
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  {outfield.map((p) => {
-                    const rank = prefs.indexOf(p.id);
-                    const selected = rank >= 0;
-                    return (
-                      <div key={p.id}>
-                      <button type="button" onClick={() => togglePref(p.id)} aria-pressed={selected}
-                        className={`relative w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition select-none ${
-                          selected ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
-                        }`}>
-                        {selected && choiceMode !== "single" && (
-                          <span className="absolute left-2 w-6 h-6 flex items-center justify-center bg-green-600 text-white rounded-full text-xs font-bold">{rank + 1}</span>
-                        )}
-                        <span className="text-white font-medium">{p.name}</span>
-                      </button>
-                      {guideLink(p.id)}
-                      </div>
-                    );
-                  })}
-                </div>
                 {prefs.length > 0 && (
-                  <button type="button" onClick={() => setPrefs([])} className="mt-2 text-xs text-gray-400 hover:text-white underline">
-                    {t("resetChoices")}
-                  </button>
+                  <ol className="mb-2 flex flex-wrap gap-2">
+                    {prefs.map((id, n) => (
+                      <li key={id} className="flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-green-500 bg-green-900/30 text-sm text-white">
+                        {choiceMode !== "single" && <span className="w-5 h-5 flex items-center justify-center rounded-full bg-green-600 text-xs font-bold">{n + 1}</span>}
+                        {outfield.find((p) => p.id === id)?.name}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <button type="button" onClick={() => setRanking(true)}
+                  className={`w-full px-4 py-3 rounded-lg border-2 font-medium text-white ${prefs.length > 0 ? "border-gray-600 bg-gray-700" : "border-dashed border-green-500 bg-green-900/20"}`}>
+                  {prefs.length > 0 ? `✏️ ${t("rankChange")}` : `👆 ${t("rankChoose")}`}
+                </button>
+                {prefs.length > 0 && !prefsComplete && <p className="text-yellow-300 text-xs mt-1">{t("rankNotDone")}</p>}
+                {ranking && (
+                  <PriorityPopup title={t("positionPriority")} positions={outfield} mode={choiceMode} value={prefs}
+                    onSave={setPrefs} onClose={() => setRanking(false)} onGuide={setGuideFor} />
                 )}
               </div>
               )}

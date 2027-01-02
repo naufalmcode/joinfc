@@ -216,7 +216,8 @@ export default function MatchDetail({
                       <td className="py-1.5">{r.phone || "-"}</td>
                       <td className="py-1.5 text-xs">
                         {gone ? prefs.map(posName).join(", ") || "-" : (
-                          <PrefsEditor positions={positions} goalkeeperId={goalkeeperId} prefs={prefs}
+                          <PrefsEditor name={r.name} positions={positions} goalkeeperId={goalkeeperId} prefs={prefs}
+                            mode={(ev.choiceMode as "single" | "rankSome" | "rankAll") || "rankAll"}
                             onSave={(next) => send(`/api/events/registrations/${r.id}`, "PATCH", { positionPrefs: next })} />
                         )}
                       </td>

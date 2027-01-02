@@ -143,6 +143,9 @@ Mengelola berita dan artikel:
 - Di daftar berita, thumbnail menampilkan max 2 foto + badge "+N" jika lebih
 
 #### 5. Events
+**Pilih prioritas posisi:** tombol membuka pop up; ketuk dari posisi yang paling disukai, yang terpilih jadi daftar bernomor (✕ untuk membatalkan). Kalau semua harus diurutkan, cukup pilih favorit lalu "Isi sisanya otomatis". Admin memakai pop up yang sama lewat tombol Ubah.
+**Tutup event:** skor wajib diisi (tanda *), pencetak gol opsional.
+
 **Jenis acara:** pilih Sparing, Internal, atau Tambah jenis baru. Kolom nama lawan hanya muncul untuk Sparing. Jenis yang pernah dibuat muncul lagi di pilihan, dan dipakai sebagai judul poster ("… Match").
 
 **Warna baju:** di halaman pemain, baju di formasi mengikuti warna tim (sebelum dibagi tim memakai warna Tim 1).
