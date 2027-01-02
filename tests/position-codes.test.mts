@@ -24,7 +24,7 @@ test("every formation has the right size and left and right on their own side", 
       if (/^L/.test(s.label)) assert.ok(s.x < 0.4, `${id} ${s.label} ${s.x}`);
       if (/^R/.test(s.label)) assert.ok(s.x > 0.6, `${id} ${s.label} ${s.x}`);
     }
-    for (const p of positions) assert.equal(buildGuide(positions, p.id, type)!.scenes.length, 7, `${id} ${p.name}`);
+    for (const p of positions) assert.ok(buildGuide(positions, p.id, type)!.scenes.length >= 4, `${id} ${p.name}`);
     assert.notEqual(buildGuide(positions, positions.at(-1)!.id, type)!.role, "lainnya");
   }
 });

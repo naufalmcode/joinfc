@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import MatchRules from "@/components/MatchRules";
+import PriorityNotice from "@/components/PriorityNotice";
 import { useI18n } from "@/lib/i18n";
 import { splitTeams, type MatchPosition } from "@/lib/team-split";
 
@@ -46,7 +47,7 @@ export default function MatchGuide({ defaultOpen = false, tryIt = true }: {
     <details open={defaultOpen} className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 group">
       <summary className="cursor-pointer select-none font-semibold text-white">{t("guideTitle")}</summary>
 
-      <div className="mt-3"><MatchRules /></div>
+      <div className="mt-3">{!tryIt && <PriorityNotice />}<MatchRules /></div>
 
       <p className="text-sm text-gray-400 mt-4 mb-2">{t("guideExample")}</p>
       <div className="overflow-x-auto">

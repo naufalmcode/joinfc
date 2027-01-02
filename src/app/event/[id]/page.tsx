@@ -4,7 +4,8 @@ import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
-import { useCallback, useEffect, useState, use } from "react";
+import { useCallback, useEffect, useRef, useState, use } from "react";
+import { slowScrollTo } from "@/lib/slow-scroll";
 import { eventTimeLines } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
@@ -15,6 +16,7 @@ import FormationPitch from "@/components/FormationPitch";
 import { slotsFromPositions } from "@/lib/custom-formation";
 import RulesPopup from "@/components/RulesPopup";
 import PositionGuide from "@/components/PositionGuide";
+import StrategyGuide from "@/components/StrategyGuide";
 import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
@@ -78,6 +80,16 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const closeGuide = useCallback(() => setGuideFor(null), []);
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState("");
+  // Right after registering, the page glides down to the rules
+  const [justRegistered, setJustRegistered] = useState(false);
+  const rules = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!justRegistered || !rules.current) return;
+    // The form is gone, so first show that it worked
+    status.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    return slowScrollTo(rules.current);
+  }, [justRegistered]);
 
   function loadEvent() {
     return fetch(`/api/events/${id}?view=player`).then((r) => r.json()).then((data) => {
@@ -115,6 +127,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
       if (data.success) {
         await loadEvent(); // the form gives way to the registration status
+        setJustRegistered(true);
       } else {
         setError(apiErrorText(t, data.error, "registrationFailed"));
         if (res.status === 409) await loadEvent(); // already registered, perhaps on another phone
@@ -268,7 +281,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <p className="text-sm font-normal text-gray-300 mt-1">{t("youCancelledHint")}</p>
           </div>
         ) : mine ? (
-          <div className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
+          <div ref={status} className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
             {mine.status === "waiting" ? `⏳ ${t("youAreWaiting")}` : `✓ ${t("registeredSuccess")}`}
             <p className="text-sm font-normal text-gray-300 mt-1">{mine.name}</p>
             {event.matchMode && (myTeam ? (
@@ -287,6 +300,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {myPosition && (
                   <div className="mt-4 font-normal"><PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} /></div>
                 )}
+                <div className="mt-8 border-t border-gray-600 pt-6 font-normal">
+                  <h3 className="text-lg font-bold">{t("strategyTitle")}</h3>
+                  <p className="mt-1 mb-4 text-sm text-gray-300">{t("strategyHint")}</p>
+                  <StrategyGuide gameType={event.gameType} />
+                </div>
               </div>
             ) : (
               <div className="mt-4 text-sm font-normal text-gray-200">
@@ -395,6 +413,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 </div>
               </div>
               )}
+              {event.matchMode && showRanking && (
+                <p className="rounded-lg bg-yellow-900/30 p-3 text-sm text-yellow-200">⚠️ {t("priorityShort")}</p>
+              )}
               <button
                 type="submit"
                 disabled={loading || (event.matchMode && !prefsComplete)}
@@ -430,7 +451,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <div className="max-w-xs mx-auto"><FormationPitch slots={formation} color={teams[0]?.color} marks={formation.map((s) => s.name)} /></div>
               </div>
             )}
-            <div className="mt-6"><MatchGuide tryIt={false} /></div>
+            <div ref={rules} className="mt-6"><MatchGuide tryIt={false} defaultOpen={justRegistered} /></div>
             <RulesPopup eventId={event.id} />
             <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
               <h2 className="text-xl font-bold mb-4">{t("participants")} ({activeRegs.length})</h2>

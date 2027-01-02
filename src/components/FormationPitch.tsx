@@ -66,7 +66,7 @@ export default function FormationPitch({ slots, color, marks, labels, selected, 
             <svg viewBox="-3 0 86 78" className="w-full" aria-hidden="true">
               <path d={SHIRT} fill={color ?? (s.role === "kiper" ? "#2563eb" : "#dc2626")} stroke={crowded ? "#facc15" : selected === i ? "#ffffff" : "#ffffff99"}
                 strokeWidth={crowded || selected === i ? 6 : 3} strokeLinejoin="round" />
-              <text x={40} y={50} textAnchor="middle" fontSize={!marks ? 26 : marks[i].length > 2 ? 19 : 22} fontWeight={700} fill={color ? textOn(color) : "#ffffff"}>{marks ? marks[i] : numbers.get(s)}</text>
+              <text x={40} y={50} textAnchor="middle" fontSize={!marks ? 26 : marks[i].length > 4 ? 13 : marks[i].length > 2 ? 16 : 19} fontWeight={700} fill={color ? textOn(color) : "#ffffff"}>{marks ? marks[i] : numbers.get(s)}</text>
             </svg>
             {(onMove || labels) && <span className="min-w-full max-w-[170%] truncate whitespace-nowrap text-center rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
           </>
