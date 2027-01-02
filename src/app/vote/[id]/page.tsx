@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
@@ -83,7 +84,7 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
   if (!vote) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white">{t("loading")}</div>
+        <LoadingBar />
       </div>
     );
   }

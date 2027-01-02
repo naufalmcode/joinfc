@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useRef, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -232,7 +233,7 @@ export default function NewsPage() {
             </div>
           </div>
         ))}
-        {newsList.length === 0 && <p className="text-white">{t("noNewsYet")}</p>}
+        {newsList.length === 0 && <WhenLoaded><p className="text-white">{t("noNewsYet")}</p></WhenLoaded>}
       </div>
 
       <ConfirmModal

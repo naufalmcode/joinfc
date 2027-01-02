@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useCallback, useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -79,7 +80,7 @@ export default function FormationsPage() {
         <>
           <section>
             <h2 className="text-white font-semibold mb-3">{t("formationsOwn")}</h2>
-            {own.length === 0 ? <p className="text-white text-sm">{t("formationsNone")}</p> : <div className={grid}>{own.map((f) => card(f, true))}</div>}
+            {own.length === 0 ? <WhenLoaded><p className="text-white text-sm">{t("formationsNone")}</p></WhenLoaded> : <div className={grid}>{own.map((f) => card(f, true))}</div>}
           </section>
           <section>
             <h2 className="text-white font-semibold mb-3">{t("formationsBuiltIn")}</h2>

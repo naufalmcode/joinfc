@@ -107,3 +107,36 @@ test("the player is told what to do, by position, formation and strategy", () =>
   const plain = strategyChapters(buildPositions("football", "4-4-2", []), "football", "tiki", "id").chapters[0];
   assert.ok(plain.duties === undefined && plain.steps[0].mine === undefined);
 });
+
+test("the club's own tactics are played in the formation, by the player who watches", () => {
+  for (const [type, id] of all) {
+    const positions = buildPositions(type, id, []);
+    const { spots } = layoutTeam(positions, [], type);
+    for (const lang of ["id", "en"] as const) for (const me of [undefined, ...spots.keys()]) {
+      const { chapters, labels } = strategyChapters(positions, type, null, lang, me);
+      assert.equal(labels.length, spots.length);
+      assert.equal(chapters.some((c) => c.key === "offside"), type === "football");
+      for (const c of chapters) c.steps.forEach((s, i) => {
+        const at = `${type} ${id} ${c.key} ${i} me ${me}`;
+        assert.equal(c.steps.length, c.texts.length, at);
+        assert.ok(c.texts[i].length > 5 && c.texts[i].length <= 120 && !c.texts[i].includes("undefined"), at);
+        assert.equal(s.mates.length, spots.length, at);
+        assert.equal(s.mine, me, at);
+        // The team video speaks about the team
+        if (me === undefined) assert.ok(!c.duties && !/\bkamu\b/i.test(lang === "id" ? c.texts[i] : ""), at);
+        else assert.ok(c.duties![i].length > 5 && c.duties![i].length <= 110, at);
+        const people = [...s.mates, ...s.foes];
+        people.forEach((a, n) => {
+          assert.ok(a[0] >= 0.03 && a[0] <= 0.97 && a[1] >= 0.03 && a[1] <= 0.97, `${at}: ${a}`);
+          people.slice(n + 1).forEach((b) => assert.ok(Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.4) > 0.075, `${at}: ${a} on ${b}`));
+        });
+      });
+      const offside = chapters.find((c) => c.key === "offside");
+      if (offside) {
+        const line = (n: number) => Math.max(...offside.steps[n].foes.slice(0, -1).map((p) => p[1]));
+        const most = (n: number) => Math.max(...offside.steps[n].mates.map((p) => p[1]));
+        assert.ok(most(0) > line(0) + 0.05 && most(1) <= line(1), `${id} offside ${most(1)} ${line(1)}`);
+      }
+    }
+  }
+});

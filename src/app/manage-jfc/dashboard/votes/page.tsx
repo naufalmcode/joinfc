@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, useMemo } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -319,7 +320,7 @@ export default function VotesPage() {
           );
         })}
         {votes.length === 0 && (
-          <p className="text-white text-center py-8">{t("noVotesYet")}</p>
+          <WhenLoaded><p className="text-white text-center py-8">{t("noVotesYet")}</p></WhenLoaded>
         )}
       </div>
 

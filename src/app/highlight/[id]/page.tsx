@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { useEffect, useState, useCallback, use } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
@@ -78,7 +79,7 @@ export default function HighlightPage({ params }: { params: Promise<{ id: string
   if (!highlight) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white">{t("loading")}</div>
+        <LoadingBar />
       </div>
     );
   }

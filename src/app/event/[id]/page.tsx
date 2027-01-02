@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
@@ -144,7 +145,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   if (!event) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white">{t("loading")}</div>
+        <LoadingBar />
       </div>
     );
   }
@@ -302,13 +303,20 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
                   <p className="mt-1 text-sm text-white">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
                 )}
-                <p className="mt-3 rounded-lg bg-blue-900/40 text-blue-200 text-sm font-normal p-3">🔁 {t("swapHint")}</p>
                 {myPosition && (
-                  <div className="mt-4 font-normal"><PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} /></div>
+                  <div className="mt-4 rounded-xl border-2 border-yellow-400 bg-gray-800 p-3 font-normal">
+                    <h3 className="text-lg font-bold text-yellow-300">👤 {t("guideMine")}: {myPosition.name}</h3>
+                    <p className="mt-1 mb-4 text-sm text-white">{t("guideMineHint")}</p>
+                    <PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} />
+                    {myPlace >= 0 && (
+                      <div className="mt-8 border-t border-gray-600 pt-6">
+                        <p className="mb-2 font-bold text-yellow-300">{t("guideMineStrategy")}</p>
+                        <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} mine={myPlace} />
+                      </div>
+                    )}
+                  </div>
                 )}
-                <div className="mt-8 border-t border-gray-600 pt-6 font-normal">
-                  <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} mine={myPlace} />
-                </div>
+                <p className="mt-4 rounded-lg bg-blue-900/40 text-blue-200 text-sm font-normal p-3">🔁 {t("swapHint")}</p>
               </div>
             ) : (
               <div className="mt-4 text-sm font-normal text-white">
@@ -455,12 +463,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <div className="max-w-xs mx-auto"><FormationPitch slots={formation} color={teams[0]?.color} marks={formation.map((s) => s.name)} /></div>
               </div>
             )}
-            {/* Players with a team have it under their position guide */}
-            {!myTeam && (
-              <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6 text-center">
-                <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} />
-              </div>
-            )}
+            {/* The whole team; what one player does is in the guide above, once the teams are made */}
+            <div className="mt-6 rounded-xl border-2 border-blue-400 bg-gray-800 p-4 md:p-8 text-center">
+              <h3 className="text-lg font-bold text-blue-300">👥 {t("guideTeam")}</h3>
+              <p className="mt-1 mb-4 text-sm text-white">{t("guideTeamHint")}</p>
+              <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} />
+            </div>
             <div ref={rules} className="mt-6"><MatchGuide tryIt={false} defaultOpen={justRegistered} /></div>
             <RulesPopup eventId={event.id} />
             <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">

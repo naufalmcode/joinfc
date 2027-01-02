@@ -80,6 +80,11 @@ export default function LogosPage() {
               setStrip(true);
             }} />
         </label>
+        <label className="block text-white text-sm">{t("resolution")}
+          <select value={resolution} onChange={(e) => setResolution(e.target.value as LogoResolution)} className={`${ic} mt-1`}>
+            {LOGO_RESOLUTIONS.map((r) => <option key={r} value={r}>{t(RESOLUTION_KEYS[r])}{r === "original" ? "" : ` (${r} px)`}</option>)}
+          </select>
+        </label>
         {cut && (
           <div className="rounded-xl border border-gray-600 p-3 space-y-3">
             <p className="text-white text-sm">{t("logoPreview")}</p>
@@ -97,11 +102,6 @@ export default function LogosPage() {
               ))}
             </div>
             {strip && <CutoutControls cut={cut} onChange={setCut} />}
-            <label className="block text-white text-sm">{t("resolution")}
-              <select value={resolution} onChange={(e) => setResolution(e.target.value as LogoResolution)} className={`${ic} mt-1`}>
-                {LOGO_RESOLUTIONS.map((r) => <option key={r} value={r}>{t(RESOLUTION_KEYS[r])}{r === "original" ? "" : ` (${r} px)`}</option>)}
-              </select>
-            </label>
             {made && <p className="text-white text-xs">{t("resolutionSaved")}: {made.width}×{made.height}. {t("resolutionHint")}</p>}
           </div>
         )}

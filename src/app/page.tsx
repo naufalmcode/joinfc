@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { matchup } from "@/lib/event-type";
 import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
@@ -138,7 +139,7 @@ export default function HomePage() {
   if (!settings) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white text-xl">{t("loading")}</div>
+        <LoadingBar />
       </div>
     );
   }

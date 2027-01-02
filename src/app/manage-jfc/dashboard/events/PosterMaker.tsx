@@ -171,6 +171,14 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             {POSTER_SIZES.map((x) => <option key={x.id} value={x.id}>{t(SIZE_KEYS[x.id])} ({x.width}×{x.height})</option>)}
           </select>
         </label>
+        <label className="block text-white text-sm">{t("resolution")}
+          <select value={resolution} onChange={(e) => setResolution(e.target.value as PosterResolution)} className={`${ic} mt-1`}>
+            {POSTER_RESOLUTIONS.map((r) => {
+              const scale = scaleOf(r);
+              return <option key={r} value={r}>{t(RESOLUTION_KEYS[r])} ({Math.round(poster.content.width * scale)}×{Math.round(poster.content.height * scale)})</option>;
+            })}
+          </select>
+        </label>
         {sparring && (
           <>
             <label className="block text-white text-sm">{t("opponentLabel")}
@@ -242,14 +250,6 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
               }} />
           ))}
         </div>
-        <label className="block text-white text-sm">{t("resolution")}
-          <select value={resolution} onChange={(e) => setResolution(e.target.value as PosterResolution)} className={`${ic} mt-1`}>
-            {POSTER_RESOLUTIONS.map((r) => {
-              const scale = scaleOf(r);
-              return <option key={r} value={r}>{t(RESOLUTION_KEYS[r])} ({Math.round(poster.content.width * scale)}×{Math.round(poster.content.height * scale)})</option>;
-            })}
-          </select>
-        </label>
         {failed && <p role="alert" className="text-red-400 text-sm">{t("resolutionFailed")}</p>}
         <button type="button" onClick={download} disabled={saving}
           className="disabled:opacity-50 block w-full text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t(saving ? "loading" : "posterDownload")}</button>

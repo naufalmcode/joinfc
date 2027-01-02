@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useEffect, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
@@ -63,7 +64,7 @@ export default function ReportsPage() {
                 </button>
               </div>
             ))}
-            {events.length === 0 && <p className="text-white text-sm">{t("noEventsYet")}</p>}
+            {events.length === 0 && <WhenLoaded><p className="text-white text-sm">{t("noEventsYet")}</p></WhenLoaded>}
           </div>
         </div>
 
@@ -81,7 +82,7 @@ export default function ReportsPage() {
                 </button>
               </div>
             ))}
-            {jerseys.length === 0 && <p className="text-white text-sm">{t("noJerseysYet")}</p>}
+            {jerseys.length === 0 && <WhenLoaded><p className="text-white text-sm">{t("noJerseysYet")}</p></WhenLoaded>}
           </div>
         </div>
       </div>

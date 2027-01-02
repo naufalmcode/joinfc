@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -78,7 +79,7 @@ export default function PlayersPage() {
       {deleteError && <p role="alert" className="text-red-400 text-sm mb-4">{apiErrorText(t, deleteError, "somethingWrong")}</p>}
 
       {!players ? (
-        <p className={loadFailed ? "text-red-400" : "text-white"}>{t(loadFailed ? "somethingWrong" : "loading")}</p>
+        loadFailed ? <p className="text-red-400">{t("somethingWrong")}</p> : <LoadingBar />
       ) : shown.length === 0 ? (
         <p className="text-white">{t("noPlayers")}</p>
       ) : (

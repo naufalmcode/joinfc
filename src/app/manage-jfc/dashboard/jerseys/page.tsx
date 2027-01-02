@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar, { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useRef, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -615,7 +616,7 @@ export default function JerseysPage() {
                   </button>
                 </div>
                 {!viewRegistrations[j.id] ? (
-                  <p className="text-white text-sm">{t("loading")}</p>
+                  <LoadingBar />
                 ) : viewRegistrations[j.id].length === 0 ? (
                   <p className="text-white text-sm">{t("noRegistrantsYet")}</p>
                 ) : (
@@ -735,7 +736,7 @@ export default function JerseysPage() {
             )}
           </div>
         ))}
-        {jerseys.length === 0 && <p className="text-white">{t("noJerseysYet")}</p>}
+        {jerseys.length === 0 && <WhenLoaded><p className="text-white">{t("noJerseysYet")}</p></WhenLoaded>}
       </div>
 
       <ConfirmModal

@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, use, useCallback } from "react";
 import Link from "next/link";
@@ -264,7 +265,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
   if (!jersey) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white">{t("loading")}</div>
+        <LoadingBar />
       </div>
     );
   }

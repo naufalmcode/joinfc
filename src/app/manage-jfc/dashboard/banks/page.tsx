@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -32,6 +33,7 @@ export default function BanksPage() {
       <h1 className="text-2xl font-bold text-white">{t("bankList")}</h1>
       <p className="text-sm text-white">{t("bankListHint")}</p>
       {failed && <p role="alert" className="text-sm text-red-400">{t("saveFailed")}</p>}
+      {!accounts && <WhenLoaded>{null}</WhenLoaded>}
       {accounts?.length === 0 && <p className="text-sm text-white">{t("bankListEmpty")}</p>}
       <ul className="space-y-3">
         {accounts?.map((a) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -328,7 +329,7 @@ export default function HighlightsPage() {
           );
         })}
       </div>
-      {highlights.length === 0 && <p className="text-white">{t("noHighlightsYet")}</p>}
+      {highlights.length === 0 && <WhenLoaded><p className="text-white">{t("noHighlightsYet")}</p></WhenLoaded>}
 
       {/* Preview Modal */}
       {previewHighlight && (() => {

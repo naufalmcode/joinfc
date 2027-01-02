@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingBar from "@/components/LoadingBar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import NameField from "@/components/NameField";
@@ -59,7 +60,7 @@ export default function ProfilePage() {
         <Link href="/" className="inline-block px-4 py-2 mb-6 rounded-lg text-sm font-medium bg-green-600 hover:bg-green-700 transition">{t("backToHome")}</Link>
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
           <h1 className="text-2xl font-bold mb-6">{t("profile")}</h1>
-          {!me ? <p className="text-white">{t("loading")}</p> : (
+          {!me ? <LoadingBar /> : (
             <>
               <p className="text-white text-sm">{t("username")}</p>
               <p className="text-lg font-semibold break-all">{me.username}</p>

@@ -223,7 +223,8 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - Tombol **Preview** di bawah formasi dan strategi membuka animasinya: menguasai bola, menyerang, bola hilang, dan bertahan. Geser gambarnya untuk pindah bagian. Pemain melihat animasi yang sama di halaman event
 - Di menu **Formasi**, tombol **Strategi** di tiap formasi membuka animasi yang sama
 
-- Setelah tim dibagi, pemain ditandai **Kamu** di animasi strategi dan melihat tugasnya sendiri di tiap langkah
+- Di halaman event ada dua animasi. **Animasi strategi tim** ada di bawah formasi dan selalu tampil. **Khusus kamu** baru tampil setelah tim dibagi dan pemain dapat posisi: isinya panduan posisi dan tugasnya di strategi tim
+- Strategi Join FC juga dimainkan sesuai formasi
 
 #### Resolusi logo dan poster
 

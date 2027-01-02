@@ -44,7 +44,8 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Nomor rekening bisa disalin sekali ketuk.
 - Gambar yang diunggah tidak boleh jadi buram: bawaannya resolusi asli, ukuran lain jadi pilihan.
 - Animasi langsung main, tanpa minta izin.
-- Animasi strategi mengikuti formasi, strategi, dan posisi pemain. Panduan posisi (termasuk aturan balik ke posisi) tetap ada.
+- Animasi strategi = satu tim (formasi + strategi), tampil di bawah formasi dan di Preview admin. Animasi khusus pemain (posisi, aturan balik, tugas di strategi) dipisah dan baru muncul setelah dapat posisi.
+- Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja
 

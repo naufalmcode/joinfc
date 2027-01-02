@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenLoaded } from "@/components/LoadingBar";
 import { matchup } from "@/lib/event-type";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
@@ -287,7 +288,7 @@ export default function EventsPage() {
             </div>
           );
         })}
-        {events.length === 0 && <p className="text-white">{t("noEventsYet")}</p>}
+        {events.length === 0 && <WhenLoaded><p className="text-white">{t("noEventsYet")}</p></WhenLoaded>}
       </div>
 
       <ConfirmModal

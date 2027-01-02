@@ -10,7 +10,14 @@ export interface Chapter { key: string; title: string; steps: Step[]; texts: str
 const px = ([x, y]: Point): Point => [x * 100, 140 - y * 140];
 const at = (p: Point) => ({ transform: `translate(${px(p)[0]}px, ${px(p)[1]}px)` });
 const MOVE = "transition-transform duration-[1300ms] ease-in-out";
+/** Half the width of the ball. */
+const BALL = 2.8;
 const ZONE_COLOR = { normal: "#facc15", danger: "#ef4444", safe: "#4ade80" };
+/** How far the ball has turned by this step: as far as it rolled, in the direction it went. */
+const turned = (steps: Step[], index: number) => steps.slice(1, index + 1).reduce((sum, step, i) => {
+  const [[x1, y1], [x2, y2]] = [px(steps[i].ball), px(step.ball)];
+  return sum + ((Math.hypot(x2 - x1, y2 - y1) / BALL) * (x2 < x1 ? -1 : 1) * 180) / Math.PI;
+}, 0);
 /** Long enough to watch the movement and read its sentence. */
 const readingTime = (text: string) => Math.max(3000, 1700 + text.length * 38);
 
@@ -53,6 +60,9 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   const atStart = chapter === 0 && index === 0;
   const atEnd = chapter === chapters.length - 1 && index === steps.length - 1;
 
+  const running = playing && visible;
+  const duration = readingTime(text + (duty ?? ""));
+
   // Nothing plays while it is scrolled out of sight
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.6 });
@@ -61,13 +71,13 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   }, []);
 
   useEffect(() => {
-    if (!playing || !visible) return;
+    if (!running) return;
     const timer = setTimeout(() => {
       if (atEnd) setPlaying(false);
       else setPlace(index < steps.length - 1 ? [chapter, index + 1] : [chapter + 1, 0]);
-    }, readingTime(text + (duty ?? "")));
+    }, duration);
     return () => clearTimeout(timer);
-  }, [playing, visible, atEnd, chapter, index, steps.length, text, duty]);
+  }, [running, atEnd, chapter, index, steps.length, duration]);
 
   function go(by: 1 | -1) {
     setPlaying(false);
@@ -83,6 +93,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   }
 
   const step = steps[index];
+  const rolled = turned(steps, index);
   const before = index > 0 ? steps[index - 1] : null;
   const passed = before && (before.holder !== step.holder || !!step.goal || (step.holder === "me" && !!step.look));
   const [x, y] = step.me;
@@ -103,6 +114,10 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         ))}
       </div>
 
+      <p className="mb-2 flex items-center justify-center gap-2 text-sm font-semibold text-white" role="status">
+        {running ? <><span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />{t("videoPlaying")}</>
+          : atEnd ? `✓ ${t("videoDone")}` : `⏸ ${t("videoPaused")}`}
+      </p>
       <svg ref={board} viewBox="-2 -5 104 150" className="w-full max-w-[280px] mx-auto block rounded-lg touch-pan-y select-none cursor-grab" role="img" aria-label={`${title}: ${text}`}
         onPointerDown={(e) => { swipe.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerUp={(e) => {
@@ -127,13 +142,13 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         <g key={`${chapter}-${index}`}>
           {before && !step.team && <Arrow from={before.me} to={step.me} color="#fde047" />}
           {before && step.runners?.map((i) => <Arrow key={`r${i}`} from={before.mates[i]} to={step.mates[i]} color="#fde047" />)}
-          {before && step.runner !== undefined && <Arrow from={before.mates[step.runner]} to={step.mates[step.runner]} color="#93c5fd" />}
+          {before && !step.team && step.runner !== undefined && <Arrow from={before.mates[step.runner]} to={step.mates[step.runner]} color="#93c5fd" />}
           {passed && <Arrow from={before.ball} to={step.ball} color="#ffffff" dashed />}
           {step.look?.map((p, i) => <Arrow key={i} from={step.me} to={p} color="#a7f3d0" dashed />)}
         </g>
 
         {step.mates.map((p, i) => (
-          <g key={`m${i}`} style={at(p)} className={MOVE}>
+          <g key={`m${i}`} style={at(p)} className={MOVE} opacity={step.mine === undefined || i === step.mine || i === step.holder || step.runners?.includes(i) ? 1 : 0.45}>
             <circle r={i === step.mine ? 4.8 : 4} fill={i === step.mine ? "#facc15" : "#2563eb"} stroke={i === step.mine ? "#111827" : i === step.runner ? "#4ade80" : "#fff"} strokeWidth={i === step.runner ? 1.4 : 0.6} />
             <text y={1.2} textAnchor="middle" fontSize={3.4} fontWeight={700} fill={i === step.mine ? "#111827" : "#fff"}>{labels[i]?.slice(0, 3).toUpperCase()}</text>
           </g>
@@ -151,7 +166,9 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
           <circle r={4.8} fill="#facc15" stroke="#111827" strokeWidth={0.9} />
           <text y={labelBelow ? 10.5 : -6.4} textAnchor="middle" fontSize={5} fontWeight={700} fill="#fff" stroke="#111827" strokeWidth={1.2} paintOrder="stroke">{t("guideYou")}</text>
         </g>}
-        <g style={at(step.ball)} className={MOVE}><circle r={1.9} fill="#fff" stroke="#111827" strokeWidth={0.7} /></g>
+        <g style={at(step.ball)} className={MOVE}>
+          <g style={{ transform: `rotate(${rolled}deg)` }} className={MOVE}><image href="/ball.png" x={-BALL} y={-BALL} width={2 * BALL} height={2 * BALL} /></g>
+        </g>
 
         {empty && (
           <text x={(zones[0].left + zones[0].right) * 50} y={zones[0].to > 0.9 ? 140 - zones[0].from * 140 - 3 : 140 - zones[0].to * 140 + 7} textAnchor="middle" fontSize={5.5} fontWeight={800}
@@ -163,16 +180,19 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         )}
       </svg>
 
+      <div className="mx-auto mt-2 flex max-w-[280px] gap-1" aria-hidden="true">
+        {steps.map((_, i) => (
+          <span key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-gray-600">
+            {i <= index && <span key={`${chapter}-${running}`} className={`block h-full bg-yellow-400 ${i === index && running ? "video-fill" : ""}`}
+              style={i === index && running ? { animationDuration: `${duration}ms` } : undefined} />}
+          </span>
+        ))}
+      </div>
       {chapters.length > 1 && <p className="mt-2 text-center text-xs text-white">👈 {t("guideSwipe")} 👉</p>}
 
       {/* Room for the longest sentence, so that the buttons stay where they are */}
       <div aria-live="polite" className={`mt-3 rounded-lg p-3 ${duties ? "min-h-[150px]" : "min-h-[104px]"} ${tone}`}>
-        <div className="flex items-center justify-between gap-2 text-xs text-white">
-          <span className="font-semibold">{title}</span>
-          <span className="flex gap-1" aria-hidden="true">
-            {steps.map((_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i <= index ? "bg-yellow-400" : "bg-gray-500"}`} />)}
-          </span>
-        </div>
+        <p className="text-xs font-semibold text-white">{title}</p>
         <p className="mt-1.5 text-base leading-snug text-white">{text}</p>
         {duty && <p className="mt-2 border-t border-white/20 pt-2 text-base font-semibold leading-snug text-yellow-300">👉 {duty}</p>}
         {index === 0 && note}
@@ -191,7 +211,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         {(!step.team || step.mine !== undefined) && <span><span className="text-yellow-400">●</span> {t("guideYou")}</span>}
         <span><span className="text-blue-500">●</span> {t("guideMate")}</span>
         <span><span className="text-red-500">▲</span> {t("guideFoe")}</span>
-        <span>⚪ {t("guideBall")}</span>
+        <span>⚽ {t("guideBall")}</span>
         <span><span className="text-yellow-300">→</span> {t("guideRun")}</span>
         <span>⇢ {t("guidePass")}</span>
       </div>
