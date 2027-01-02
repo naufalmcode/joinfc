@@ -7,7 +7,7 @@ import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import CloseEventModal from "./CloseEventModal";
-import PosterMaker from "./PosterMaker";
+import PosterPack from "./PosterPack";
 import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -31,7 +31,7 @@ export default function EventsPage() {
   const [splitMsg, setSplitMsg] = useState<{ eventId: string; text: string; error?: boolean } | null>(null);
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [closing, setClosing] = useState<EventItem | null>(null);
-  const [posterFor, setPosterFor] = useState<EventItem | null>(null);
+  const [packFor, setPackFor] = useState<EventItem | null>(null);
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteRegId, setDeleteRegId] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export default function EventsPage() {
       </div>
 
       {closing && <CloseEventModal ev={closing} onClose={() => setClosing(null)} onSaved={() => { setClosing(null); loadData(); }} />}
-      {posterFor && <PosterMaker ev={posterFor} onClose={() => setPosterFor(null)} />}
+      {packFor && <PosterPack ev={packFor} onClose={() => setPackFor(null)} />}
       {editing && (
         <EditEventModal title={t("editEvent")} closeLabel={t("cancel")} onClose={() => setEditing(null)}>
           <EventForm key={editing.id} event={editing} onCancel={() => setEditing(null)}
@@ -181,7 +181,7 @@ export default function EventsPage() {
                   <FeeText fee={ev.fee} goalkeeperFee={ev.goalkeeperFee} className="text-white text-sm" icon="💵 " />
                   <p className="text-white text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <ResultCard result={ev.result} opponent={ev.opponent} teamInfo={ev.teamInfo} />
-                  <button type="button" onClick={() => setPosterFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
+                  <button type="button" onClick={() => setPackFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
                   {ev.status !== "open" && (
                     <button type="button" onClick={() => setClosing(ev)} className="mt-2 text-blue-400 text-sm underline">{t("resultEdit")}</button>
                   )}

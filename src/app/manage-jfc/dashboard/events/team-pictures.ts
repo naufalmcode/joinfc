@@ -1,0 +1,51 @@
+// Draws the pictures of an event's teams in the browser.
+import { id as idLocale } from "date-fns/locale";
+import { formatEventTime } from "@/lib/event-time";
+import type { TranslationKey } from "@/lib/i18n/translations";
+import { layoutTeam } from "@/lib/pitch-layout";
+import { drawFormation, drawList, loadLogo } from "@/lib/team-canvas";
+import { parseTeamInfo, type TeamInfo } from "@/lib/team-info";
+import { eventLists } from "@/lib/team-lists";
+import { pictureFile, type Picture } from "./PictureGrid";
+import type { EventItem } from "./types";
+
+type Translate = (key: TranslationKey) => string;
+
+/** The teams with the names to show: "Tim 1" until the admin names them. */
+export const namedTeams = (ev: EventItem, t: Translate): TeamInfo[] =>
+  parseTeamInfo(ev.teamInfo, ev.teamCount).map((team, i) => ({ ...team, name: team.name.trim() || `${t("teamLabel")} ${i + 1}` }));
+
+/**
+ * One picture of each team's formation and one list of everybody with their team.
+ * Before the teams are made: only a list of everybody registered.
+ */
+export async function teamPictures(ev: EventItem, teams: TeamInfo[], t: Translate): Promise<Picture[]> {
+  const [logo] = await Promise.all([loadLogo(), document.fonts.ready]);
+  const lists = eventLists(ev, teams, { player: t("player"), goalkeeper: t("goalkeeper") });
+  const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
+  const note = (label: TranslationKey, names: string[]) => (names.length > 0 ? `${t(label)}: ${names.join(", ")}` : null);
+  const footer = [note("waitingListLabel", lists.waiting), note("noTeamYet", lists.unplaced)].filter(Boolean).join(" · ") || null;
+  const list = (shown: Parameters<typeof drawList>[0]["teams"], waiting: string | null) =>
+    drawList({ logo, title: ev.title, subtitle, teams: shown, waiting });
+
+  if (!lists.split) {
+    if (lists.registered.length === 0 && lists.waiting.length === 0) return [];
+    return [{
+      title: t("pictureList"),
+      file: pictureFile(ev.title, t("pictureList")),
+      url: list([{ name: t("pictureList"), color: "#16a34a", rows: lists.registered }], footer),
+    }];
+  }
+
+  return [
+    ...lists.teams.map((team, i) => ({
+      title: `${t("pictureFormation")} · ${team.name}`,
+      file: pictureFile(ev.title, String(i + 1), team.name),
+      url: drawFormation({
+        logo, title: ev.title, subtitle, team: team.name, color: team.color,
+        spots: layoutTeam(lists.positions, team.members, ev.gameType).spots, emptyLabel: t("emptySpot"),
+      }),
+    })),
+    { title: t("allPlayers"), file: pictureFile(ev.title, t("allPlayers")), url: list(lists.teams, footer) },
+  ];
+}

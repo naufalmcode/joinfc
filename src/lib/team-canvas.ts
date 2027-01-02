@@ -311,7 +311,7 @@ export function drawList({ title, subtitle, teams, waiting, logo }: {
   waiting: string | null;
 }): string {
   const gap = 30;
-  const cardWidth = (WIDTH - 2 * PAD - gap) / 2;
+  const cardWidth = teams.length === 1 ? WIDTH - 2 * PAD : (WIDTH - 2 * PAD - gap) / 2;
   const row = 48;
   const cardHeight = (count: number) => 100 + count * row + 20;
   const pairs = Array.from({ length: Math.ceil(teams.length / 2) }, (_, i) => teams.slice(i * 2, i * 2 + 2));

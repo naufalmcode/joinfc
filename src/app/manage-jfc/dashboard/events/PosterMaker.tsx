@@ -1,21 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import { useI18n } from "@/lib/i18n";
-import { toWib } from "@/lib/event-time";
-import { parseResult, sideNames } from "@/lib/match-result";
-import { parseTeamInfo } from "@/lib/team-info";
+import { parseResult } from "@/lib/match-result";
 import { loadLogo } from "@/lib/team-canvas";
 import { eventTypeName, eventTypeOf, INTERNAL, SPARRING } from "@/lib/event-type";
 import { drawPoster, type Poster, type PosterPhoto } from "@/lib/poster-canvas";
 import { POSTER_RESOLUTIONS, POSTER_SIZES, posterScale, type PosterLayout, type PosterResolution, type PosterSizeId } from "@/lib/poster-layout";
 import PosterPhotos from "./PosterPhotos";
 import PosterSponsors, { MAX_SPONSORS, type SponsorRow } from "./PosterSponsors";
+import { posterWords, savedLogos, type SavedLogo } from "./poster-base";
 import { loadImage } from "@/lib/read-image";
-import { makeCutout, readCutout, toCanvas } from "@/lib/logo-image";
-import { DEFAULT_CUTOUT } from "@/lib/remove-background";
+import { readCutout } from "@/lib/logo-image";
 import { loadFont } from "@/lib/poster-fonts";
 import { NO_STYLES, PARTS, restyle, type Part, type PosterFont, type Writing, type Writings } from "@/lib/poster-style";
 import { NO_OUTLINE, type Cutout, type Layer, type Outline } from "@/lib/poster-layers";
@@ -47,7 +43,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [part, setPart] = useState<Part | "all">("all");
   /** Goes up when a font has arrived, to draw the poster again with it. */
   const [fontsLoaded, setFontsLoaded] = useState(0);
-  const [library, setLibrary] = useState<{ id: string; name: string; image: string; kind: string }[]>([]);
+  const [library, setLibrary] = useState<SavedLogo[]>([]);
   const [logoId, setLogoId] = useState("");
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
@@ -70,18 +66,10 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setDefaultLogo(image));
     let open = true;
     async function loadSaved() {
-      const d = await (await fetch("/api/logos")).json();
-      if (!d.success) return;
-      const saved: { id: string; name: string; image: string; kind: string }[] = d.data;
-      // Saved sponsors are filled in at once; they can still be changed or removed
-      const rows = await Promise.all(saved.filter((l) => l.kind === "sponsor").slice(0, MAX_SPONSORS)
-        .map(async (l, i) => {
-          const logo = await loadImage(l.image);
-          const cut = logo ? makeCutout(toCanvas(logo), { ...DEFAULT_CUTOUT, auto: false }) : undefined;
-          return { id: i + 1, name: l.name, logo, cut };
-        }));
+      const { library, sponsors: rows } = await savedLogos();
       if (!open) return;
-      setLibrary(saved.filter((l) => l.kind !== "sponsor"));
+      setLibrary(library);
+      // Saved sponsors are filled in at once; they can still be changed or removed
       setSponsors((list) => [...rows, ...list].slice(0, MAX_SPONSORS));
     }
     loadSaved().catch(() => {});
@@ -106,17 +94,14 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
 
   // Redrawn whenever something changes; nothing is sent anywhere
   const poster = useMemo(() => {
-    const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
     const { width, height } = POSTER_SIZES.find((x) => x.id === sizeId)!;
     const canvas = document.createElement("canvas");
     const content: Poster = {
       width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
-      title: `${eventTypeName(kind)} Match`.toUpperCase(),
-      subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
-      sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
+      ...posterWords(ev, kind, opponent, t),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, styles, logoOutline, layers,
+      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, styles, logoOutline, layers,
     };
     return { canvas, boxes: drawPoster(canvas, content), content };
   }, [ev, kind, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, styles, logoOutline, layers, fontsLoaded, t]);
