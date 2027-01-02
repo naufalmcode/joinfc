@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import { LOGO_NAME_MAX } from "@/lib/logo-rules";
-import { prepareLogo } from "@/lib/logo-image";
+import { readCutout } from "@/lib/logo-image";
+import type { Cutout } from "@/lib/poster-layers";
+import CutoutControls from "../events/CutoutControls";
 
 interface Logo { id: string; name: string; image: string; kind: string }
 const KINDS = [["joinfc", "logoKindClub"], ["sponsor", "logoKindSponsor"]] as const;
@@ -15,9 +17,14 @@ export default function LogosPage() {
   const [logos, setLogos] = useState<Logo[]>([]);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"joinfc" | "sponsor">("joinfc");
-  const [image, setImage] = useState("");
+  // The chosen file, with and without its background, until it is saved
+  const [cut, setCut] = useState<Cutout | null>(null);
+  const [strip, setStrip] = useState(true);
+  const image = useMemo(() => (cut ? (strip ? cut.image : cut.original ?? cut.source).toDataURL("image/png") : ""), [cut, strip]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A saved logo opened to look at
+  const [shown, setShown] = useState<Logo | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = () => fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLogos(d.data)).catch(() => {});
@@ -35,7 +42,7 @@ export default function LogosPage() {
     const data = await res?.json().catch(() => null);
     if (data?.success) {
       setName("");
-      setImage("");
+      setCut(null);
       if (fileInput.current) fileInput.current.value = "";
       await load();
     } else setError(apiErrorText(t, data?.error, "saveFailed"));
@@ -64,12 +71,29 @@ export default function LogosPage() {
         <label className="block text-gray-300 text-sm">{t("logoFile")}
           <input ref={fileInput} type="file" accept="image/*" required className={`${ic} mt-1`}
             onChange={async (e) => {
-              const file = e.target.files?.[0];
-              setImage((await prepareLogo(file)) || "");
+              setCut(await readCutout(e.target.files?.[0]));
+              setStrip(true);
             }} />
         </label>
-        {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
-        {image && <img src={image} alt={name} className="h-24 rounded bg-gray-700 p-1" />}
+        {cut && (
+          <div className="rounded-xl border border-gray-600 p-3 space-y-3">
+            <p className="text-gray-300 text-sm">{t("logoPreview")}</p>
+            {/* The squares show which parts are see-through */}
+            <div className="flex justify-center rounded-lg p-2 bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
+              <img src={image} alt={name || t("logoPreview")} className="max-h-48 max-w-full" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {([[true, "logoStrip"], [false, "logoKeep"]] as const).map(([value, key]) => (
+                <button key={key} type="button" aria-pressed={strip === value} onClick={() => setStrip(value)}
+                  className={`px-3 py-2 rounded-lg border-2 text-sm text-white ${strip === value ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"}`}>
+                  {t(key)}
+                </button>
+              ))}
+            </div>
+            {strip && <CutoutControls cut={cut} onChange={setCut} />}
+          </div>
+        )}
         {error && <p role="alert" className="text-red-400 text-sm">{error}</p>}
         <button type="submit" disabled={busy || !image} className="px-4 py-2 rounded-lg admin-btn-primary text-sm font-medium disabled:opacity-50">{t("logoAdd")}</button>
       </form>
@@ -79,8 +103,11 @@ export default function LogosPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
             {logos.filter((logo) => logo.kind === value).map((logo) => (
               <div key={logo.id} className="bg-gray-800 rounded-xl p-3 flex flex-col items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a data URL */}
-                <img src={logo.image} alt={logo.name} className="h-24 w-full object-contain" />
+                <button type="button" onClick={() => setShown(logo)} aria-label={`${t("logoPreview")}: ${logo.name}`} className="w-full rounded-lg p-1 hover:bg-gray-700">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a data URL */}
+                  <img src={logo.image} alt={logo.name} className="h-24 w-full object-contain" />
+                  <span className="block text-blue-400 text-xs mt-1">🔍 {t("logoPreview")}</span>
+                </button>
                 <p className="text-white text-sm text-center break-words">{logo.name}</p>
                 <button type="button" onClick={() => remove(logo)} className="mt-auto px-2 py-0.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs">{t("delete")}</button>
               </div>
@@ -88,6 +115,18 @@ export default function LogosPage() {
           </div>
         </section>
       ))}
+      {shown && (
+        <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={shown.name} onClick={() => setShown(null)}>
+          <div className="w-full max-w-md rounded-2xl bg-gray-800 p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <p className="text-white font-bold text-center break-words">{shown.name}</p>
+            <div className="flex justify-center rounded-lg p-3 bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a data URL */}
+              <img src={shown.image} alt={shown.name} className="w-full max-h-[60vh] object-contain" />
+            </div>
+            <button type="button" onClick={() => setShown(null)} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("closeView")}</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -28,11 +28,3 @@ export async function readCutout(file: File | undefined, max = SIZE): Promise<Cu
   const image = await readImage(file);
   return image ? makeCutout(toCanvas(image, max)) : null;
 }
-
-/**
- * A chosen logo file as a small PNG, its plain background removed. Small enough
- * to keep in the database.
- */
-export async function prepareLogo(file: File | undefined): Promise<string | null> {
-  return (await readCutout(file))?.image.toDataURL("image/png") ?? null;
-}
