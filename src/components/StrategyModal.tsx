@@ -26,7 +26,7 @@ export default function StrategyModal({ title, gameType, positions, strategy, on
           <h3 className="font-bold break-words min-w-0">{title}</h3>
           <button type="button" autoFocus onClick={onClose} className="shrink-0 px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-sm">{t("close")}</button>
         </div>
-        <StrategySelect value={strategy} positions={positions} onChange={onChange}
+        <StrategySelect value={strategy} gameType={gameType} positions={positions} onChange={onChange}
           className="w-full mb-4 px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" />
         <StrategyGuide gameType={gameType} positions={positions} strategy={strategy} />
       </div>

@@ -193,12 +193,18 @@ const REACH: readonly Line[] = [
   ["Boleh maju sampai batas depan kotak.", "You may go up to the front edge of the box."],
   ["Boleh turun sampai batas belakang kotak.", "You may drop to the back edge of the box."],
 ];
+const COURT: readonly Line[] = [
+  ["Bola pindah ke satu sisi? Ikut geser sedikit ke sana.", "The ball goes to one side? Shift a little that way."],
+  ["Jaga jarak dengan teman, jangan menumpuk di satu tempat.", "Keep your distance from teammates, do not crowd one place."],
+];
 const COMES: Line = ["Lawan datang membawa bola.", "An opponent comes with the ball."];
 const SHOOTS: Line = ["Lawan pegang bola di depan gawangmu.", "An opponent has the ball in front of your goal."];
 const WON: Line = ["Bola berhasil direbut!", "You won the ball!"];
 const SAVED: Line = ["Lawan menembak. Kamu sudah di jalurnya, bola ditangkap!", "They shoot. You are already in the way and catch it!"];
 const COVERED: Line = ["Kamu keluar area, {fill} geser menutup tempatmu. Aman.", "You leave your area and {fill} moves over to cover. Safe."];
 const RETURN: Line = ["Bola hilang? Langsung lari balik, {fill} kembali ke tempatnya.", "Ball lost? Run straight back, and {fill} returns too."];
+const CUT: Line = ["Operan dipotong lawan. Bola hilang!", "The pass is cut out. The ball is lost!"];
+const AGAIN: Line = ["Kita ulang dari saat bola hilang.", "Once more, from the moment the ball is lost."];
 const CONCEDED: Line = ["Gol untuk lawan.", "They score."];
 const BACK: Line = ["Yang benar: begitu bola hilang, langsung lari balik walaupun capek!", "The right way: once the ball is lost, run straight back, even if you are tired!"];
 const SAFE: Line = ["Posisi aman. Ingat: keluar posisi? Harus rela capek balik!", "Safe again. Remember: out of position? Be ready to run all the way back!"];
@@ -208,17 +214,20 @@ const FUTSAL_SAFE: Line = ["Ingat: kalau pindah, pastikan tempatmu ada yang isi.
 const CONCEDES = ["kiper", "bek", "bekTengah", "bekSayap", "wingBack", "gelandangBertahan", "tengah", "gelandangTengah", "pemain"];
 export const concedes = (role: string) => CONCEDES.includes(role);
 
+/** Roles whose mistake is that a pass forward finds nobody, so it is cut out right in the empty place. */
+export const cutsOut = (role: string) => ["striker", "penyerangTengah", "gelandangSerang"].includes(role);
+
 export const hasRoleText = (role: string | undefined): role is string => role !== undefined && role in ROLES;
 
 /** One sentence per step; the board has exactly as many steps. */
 export function sceneLines(role: string, scene: SceneKey, lang: Lang): string[] {
   const text = ROLES[role] ?? ROLES.lainnya;
   const lines: Record<SceneKey, readonly Line[]> = {
-    area: role === "pemain" ? [text.area] : [text.area, ...REACH],
+    area: role === "pemain" ? [text.area, ...COURT] : [text.area, ...REACH],
     defend: role === "kiper" ? [SHOOTS, text.defend, SAVED] : [COMES, text.defend, WON],
     attack: text.attack,
     cover: text.cover ? [text.cover, COVERED, RETURN] : [],
-    mistake: [text.stray, text.punished, ...(concedes(role) ? [CONCEDED] : []), BACK, role === "pemain" ? FUTSAL_SAFE : SAFE],
+    mistake: [text.stray, ...(cutsOut(role) ? [] : [CUT]), text.punished, ...(concedes(role) ? [CONCEDED] : []), AGAIN, BACK, role === "pemain" ? FUTSAL_SAFE : SAFE],
   };
   return lines[scene].map((line) => line[lang === "id" ? 0 : 1]);
 }

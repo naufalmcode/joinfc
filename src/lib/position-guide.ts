@@ -1,8 +1,9 @@
 // Areas and movements for the animated position guide. Pure functions only, no
 // "@/" imports, so the tests can load this file directly.
 import { roleOf } from "./formations.ts";
+import { apart, arrange, atFeet, beside, clamp, IN_GOAL, opponentHome, type Frame } from "./match-engine.ts";
 import { layoutTeam } from "./pitch-layout.ts";
-import { concedes, hasRoleText, sceneLines, type SceneKey } from "./position-guide-text.ts";
+import { concedes, cutsOut, hasRoleText, sceneLines, type SceneKey } from "./position-guide-text.ts";
 import { goalkeeperPosition, type MatchPosition } from "./team-split.ts";
 
 export { type SceneKey } from "./position-guide-text.ts";
@@ -21,6 +22,10 @@ export interface Step {
   /** Who has the ball: me, an opponent, or the number of a teammate. */
   holder: "me" | "foe" | number;
   goal?: "ours" | "theirs";
+  /** The number of the opponent who matters; the first when left out. */
+  foe?: number;
+  /** The story starts again from here, the right way this time. */
+  replay?: boolean;
   /** The teammate who covers for me. */
   runner?: number;
   /** A whole team is shown, so nobody is "you". */
@@ -48,7 +53,6 @@ export interface Guide {
   scenes: Scene[];
 }
 
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const inside = ([x, y]: Point, z: Zone) => x >= z.left && x <= z.right && y >= z.from && y <= z.to;
 const keepIn = ([x, y]: Point, z: Zone): Point => [clamp(x, z.left + 0.03, z.right - 0.03), clamp(y, z.from + 0.03, z.to - 0.03)];
 
@@ -88,26 +92,11 @@ const MISTAKE: Record<string, (home: Point) => { stray: Point; foe: Point }> = {
   pemain: ([x, y]) => ({ stray: [x + 0.12, 0.76], foe: [x, y] }),
 };
 
-const distance = ([a, b]: Point, [c, d]: Point) => Math.hypot(a - c, (b - d) * 1.4);
-
-/** The nearest free place beside `p`, so that nobody covers anybody. */
-function beside(p: Point, taken: Point[]): Point {
-  const free = (q: Point) => taken.every((o) => distance(o, q) >= 0.095);
-  for (let step = 0; step <= 0.5; step += 0.05) {
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 0.7], [0, -0.7]]) {
-      const q: Point = [p[0] + dx * step, p[1] + dy * step];
-      if (q[0] >= 0.04 && q[0] <= 0.96 && q[1] >= 0.04 && q[1] <= 0.97 && free(q)) return q;
-    }
-  }
-  return p;
-}
-
+const distance = apart;
 const BOX: Point = [0.5, 0.87];
-const RESTING: Point[] = [[0.5, 0.7], [0.28, 0.64], [0.74, 0.64], [0.5, 0.965]];
-const GUARDING: Point[] = [[0.42, 0.9], [0.28, 0.8], [0.72, 0.8], [0.5, 0.965]];
 
-/** Null when the position does not exist (any more). */
-export function buildGuide(positions: MatchPosition[], positionId: string, gameType: string | null): Guide | null {
+/** Null when the position does not exist (any more). `place` is where in the formation this player stands. */
+export function buildGuide(positions: MatchPosition[], positionId: string, gameType: string | null, place = -1): Guide | null {
   const position = positions.find((p) => p.id === positionId);
   if (!position) return null;
   const isKeeper = goalkeeperPosition(positions)?.id === positionId;
@@ -120,6 +109,8 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
   const { spots } = layoutTeam(positions, members, gameType);
   const own = spots.filter((s) => s.name === positionId);
   if (own.length === 0) return null;
+  const mine = own.indexOf(spots[place]);
+  if (mine > 0) own.unshift(...own.splice(mine, 1));
   const home: Point = [own[0].x, own[0].y];
   const others = spots.filter((s) => s !== own[0]);
   const mates = others.map((s): Point => [s.x, s.y]);
@@ -159,40 +150,62 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
   const higher = (p: Point) => p[1] > home[1] + 0.04;
   const lower = (p: Point) => p[1] < home[1] - 0.04;
 
+  const places = spots.map((s): Point => [s.x, s.y]);
+  const my = spots.indexOf(own[0]);
+  const foeHome = opponentHome(places);
+  /** The number in the whole team of a teammate. */
+  const whole = (i: number) => (i >= my ? i + 1 : i);
+  /** The movement before, and who of them mattered then. */
+  let before: (Frame & { ball: Point; holder: Step["holder"]; foe: number }) | null = null;
+
   interface Plan {
     me: Point;
     /** Left out: me. */
     holder?: Step["holder"];
-    /** How far the others move up (or back). */
+    /** How far a teammate with the ball has moved up (or back). */
     up?: number;
     moves?: Record<number, Point>;
-    foes?: Point[];
-    /** The opponent who matters stands exactly here. */
+    /** The opponent who matters stands here. */
     lead?: Point;
     zone?: Step["zone"];
     goal?: Step["goal"];
     runner?: number;
+    /** Away from my place, so my row does not come along. */
+    away?: boolean;
+    /** How many close in on the opponent with the ball. */
+    press?: number;
+    replay?: boolean;
   }
-  function step({ me, holder = "me", up = 0, moves = {}, foes = RESTING, lead, zone: state = "normal", goal, runner }: Plan): Step {
+  function step({ me, holder = "me", up = 0, moves = {}, lead, zone: state = "normal", goal, runner, away, press, replay }: Plan): Step {
     // Alone on the pitch, there is nobody else to have the ball
     const has = holder === -1 ? "me" : holder;
-    const taken: Point[] = lead ? [me, lead] : [me];
-    const team = mates.map(([x, y], i): Point => moves[i] ?? [x, i === keeper ? y : clamp(y + up, 0.2, 0.9)]);
-    // Those with a task keep their place; the others make room
-    const order = team.map((_, i) => i).sort((a, b) => Number(b in moves) - Number(a in moves));
-    for (const i of order) {
-      team[i] = beside(team[i], taken);
-      taken.push(team[i]);
+    if (replay) before = null;
+    const at: Record<number, Point> = { [my]: me };
+    for (const [i, p] of Object.entries(moves)) at[whole(+i)] = beside(p, Object.values(at));
+    if (typeof has === "number" && !(has in moves)) {
+      const [x, y] = mates[has];
+      at[whole(has)] = beside([x, has === keeper ? y : clamp(y + up, 0.15, 0.88)], Object.values(at));
     }
-    const them = foes.map((p, i): Point => {
-      if (i === 0 && lead) return lead;
-      const q = beside(p, taken);
-      taken.push(q);
-      return q;
+    const ours = has !== "foe";
+    const from = ours ? (has === "me" ? me : at[whole(has)]) : lead ?? [0.5, 0.6];
+    const passed = before && ours && before.holder !== "foe" && before.holder !== has && !goal;
+    const same = before && lead && before.foe >= 0 && apart(before.foes[before.foe], lead) < 0.25;
+    const frame: ReturnType<typeof arrange> = arrange({
+      home: places, foeHome, ball: from, ours, places: at, before, goal, press,
+      lead: lead ?? (ours ? undefined : from), leader: same ? before!.foe : undefined,
+      passer: before?.holder === "foe" && !same ? before.foe : undefined,
+      row: away || isKeeper || rotates ? undefined : my,
+      lane: goal ? [before?.ball ?? from, IN_GOAL[goal]] : passed ? [before!.ball, atFeet(from, false)] : null,
     });
-    const [x, y] = has === "me" ? me : has === "foe" ? them[0] : team[has];
-    const ball: Point = goal ? [0.5, goal === "ours" ? 0.99 : 0.01] : [x + (x > 0.85 ? -0.045 : 0.045), clamp(y + (has === "foe" ? -0.02 : 0.02), 0.01, 0.97)];
-    return { zone: state, me, mates: team, foes: them, ball, holder: has, goal, runner };
+    // Their goalkeeper makes room for a forward right in front of the goal
+    const last = frame.foes.length - 1;
+    if (!goal && frame.mates.some((p) => apart(p, frame.foes[last]) < 0.1)) frame.foes[last] = [frame.foes[last][0], 0.97];
+    const ball = goal ? IN_GOAL[goal] : atFeet(ours ? from : frame.foes[frame.foe], !ours);
+    before = { mates: frame.mates, foes: frame.foes, ball, holder: has, foe: frame.foe };
+    return {
+      zone: state, me, mates: frame.mates.filter((_, i) => i !== my), foes: frame.foes, ball, holder: has, goal, runner,
+      ...(frame.foe >= 0 ? { foe: frame.foe } : {}), ...(replay ? { replay } : {}),
+    };
   }
 
   const names: Guide["names"] = {};
@@ -202,9 +215,15 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
 
   function area(): Step[] {
     const start = step({ me: home, holder: pick(() => true, ([x, y]) => distance([x, y], [0.5, 0.5])) });
-    if (role === "pemain") return [start];
+    if (role === "pemain") {
+      const aside = (by: number): Point => keepIn([home[0] + by, home[1]], zone);
+      const left = pick(([x, y]) => y > 0.15 && x < home[0] - 0.02, ([x]) => x), right = pick(([x, y]) => y > 0.15 && x > home[0] + 0.02, ([x]) => -x);
+      return [start, step({ me: aside(-0.07), holder: left }), step({ me: aside(0.07), holder: right })];
+    }
     const x = clamp(home[0], zone.left + 0.06, zone.right - 0.06);
-    return [start, step({ me: [x, zone.to - 0.05], holder: start.holder, up: 0.06 }), step({ me: [x, zone.from + 0.05], holder: start.holder, up: -0.06 })];
+    const ahead = pick((p) => p[1] > 0.5, ([x, y]) => Math.abs(y - 0.64) + Math.abs(x - 0.5) * 0.3);
+    const low = pick((p) => p[1] < 0.5, ([, y]) => y);
+    return [start, step({ me: [x, Math.min(zone.to - 0.05, 0.84)], holder: ahead }), step({ me: [x, zone.from + 0.05], holder: low })];
   }
 
   function defend(): Step[] {
@@ -214,19 +233,18 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       step({ ...foe, me: [0.57, 0.08], lead: [0.7, 0.32] }),
       step({ me: [0.55, 0.09], up: -0.05, lead: [0.68, 0.28] }),
     ];
-    const ready = keepIn([home[0], Math.min(home[1], 0.8)], zone);
+    const ready = keepIn([home[0], Math.min(home[1], 0.68)], zone);
     const [x, y] = keepIn([home[0], ready[1] - (DROP[role] ?? 0)], zone);
     // Between the opponent and the goal
     const block = keepIn([x + (0.5 - x) * 0.12, y], zone);
     return [
-      step({ ...foe, me: ready, lead: [clamp(x + (x < 0.5 ? -0.05 : 0.05), 0.06, 0.94), Math.min(0.93, Math.max(y, ready[1]) + 0.2)] }),
+      step({ ...foe, me: ready, lead: [clamp(x + (x < 0.5 ? -0.05 : 0.05), 0.06, 0.94), Math.min(0.83, Math.max(y, ready[1]) + 0.2)] }),
       step({ ...foe, me: block, lead: [x, y + 0.11] }),
       step({ me: keepIn([block[0], block[1] + 0.02], zone), up: -0.03, lead: [x, y + 0.15] }),
     ];
   }
 
   function attack(): Step[] {
-    const guard = GUARDING;
     if (isKeeper) {
       const to = pick(() => true, near);
       const next = pick((p) => to >= 0 && p[1] > mates[to][1] + 0.04, (p) => distance(p, mates[to]));
@@ -256,10 +274,10 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       const start = keepIn([wing, Math.min(home[1], zone.to - 0.25)], zone);
       const end = keepIn([wing, zone.to - 0.05], zone);
       return [
-        step({ me: start, up: 0.02, foes: guard }),
-        step({ me: end, up: 0.07, foes: guard }),
-        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX }, foes: guard }),
-        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX }, foes: guard, goal: "ours" }),
+        step({ me: start, up: 0.02 }),
+        step({ me: end, up: 0.07 }),
+        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX } }),
+        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX }, goal: "ours" }),
       ];
     }
     if (role === "gelandangSerang") {
@@ -269,10 +287,10 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       const spot = keepIn([home[0], Math.min(home[1], 0.7)], zone);
       const follow = keepIn([home[0], spot[1] + 0.07], zone);
       return [
-        step({ me: spot, holder: from, foes: guard }),
-        step({ me: spot, up: 0.03, foes: guard }),
-        step({ me: spot, holder: to, up: 0.05, moves: { [to]: BOX }, foes: guard }),
-        step({ me: follow, holder: to, up: 0.05, moves: { [to]: BOX }, foes: guard, goal: "ours" }),
+        step({ me: spot, holder: from }),
+        step({ me: spot, up: 0.03 }),
+        step({ me: spot, holder: to, up: 0.05, moves: { [to]: BOX } }),
+        step({ me: follow, holder: to, up: 0.05, moves: { [to]: BOX }, goal: "ours" }),
       ];
     }
     if (role === "striker") {
@@ -283,10 +301,10 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       const space = keepIn([home[0] + side * 0.14, 0.87], zone);
       const lead: Point = [clamp(mark[0] - side * 0.1, 0.05, 0.95), 0.86];
       return [
-        step({ me: mark, holder: from, lead, foes: guard }),
-        step({ me: space, holder: from, lead, foes: guard }),
-        step({ me: space, lead, foes: guard }),
-        step({ me: space, lead, foes: guard, goal: "ours" }),
+        step({ me: mark, holder: from, lead }),
+        step({ me: space, holder: from, lead }),
+        step({ me: space, lead }),
+        step({ me: space, lead, goal: "ours" }),
       ];
     }
     if (role === "penyerangTengah") {
@@ -297,10 +315,10 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       const box = keepIn(BOX, zone);
       const arriving: Record<number, Point> = { [to]: [home[0] < 0.5 ? 0.68 : 0.32, 0.68] };
       return [
-        step({ me: low, foes: guard }),
-        step({ me: low, holder: to, moves: arriving, foes: guard }),
-        step({ me: box, holder: to, moves: arriving, foes: guard }),
-        step({ me: box, moves: arriving, foes: guard, goal: "ours" }),
+        step({ me: low }),
+        step({ me: low, holder: to, moves: arriving }),
+        step({ me: box, holder: to, moves: arriving }),
+        step({ me: box, moves: arriving, goal: "ours" }),
       ];
     }
     // Everybody else: ask, receive, pass on and support
@@ -314,8 +332,8 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     return [
       step({ me: home, holder: from }),
       step({ me: open, up: 0.03 }),
-      step({ me: open, holder: to, up: 0.05, foes: guard }),
-      step({ me: after, holder: to, up: 0.11, foes: guard }),
+      step({ me: open, holder: to, up: 0.05 }),
+      step({ me: after, holder: to, up: 0.11 }),
     ];
   }
 
@@ -329,30 +347,45 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     const holder = free === fill ? "me" : free;
     return [
       step({ me: home, holder }),
-      step({ me: stray, holder, moves: { [fill]: home }, runner: fill, zone: "safe" }),
-      step({ me: home, holder: "foe", moves: { [fill]: mates[fill] }, runner: fill, lead: beside([0.5, 0.6], [home, mates[fill]]) }),
+      step({ me: stray, away: true, holder, moves: { [fill]: home }, runner: fill, zone: "safe" }),
+      step({ me: home, holder: "foe", moves: { [fill]: mates[fill] }, runner: fill, lead: cutOut() }),
     ];
   }
 
+  /** Right beside the ball, where a pass is cut out. */
+  function cutOut(): Point {
+    const [x, y] = before?.ball ?? [0.5, 0.6];
+    return [clamp(x + (0.5 - x) * 0.3, 0.08, 0.92), clamp(y + 0.1, 0.1, 0.8)];
+  }
+
   function mistake(): Step[] {
-    const danger = { me: stray, zone: "danger" as const };
+    const danger = { me: stray, zone: "danger" as const, away: true };
     const lead = intruder;
     const retreat = beside([lead[0], Math.min(0.92, Math.max(lead[1], home[1]) + 0.16)], [home]);
+    const first = step({ ...danger, holder: pick((p) => distance(p, stray) > 0.15, (p) => distance(p, stray)) });
+    const lost = cutsOut(role) ? lead : cutOut();
     return [
-      step({ ...danger, holder: pick((p) => distance(p, stray) > 0.15, (p) => distance(p, stray)) }),
+      first,
+      ...(cutsOut(role) ? [] : [step({ ...danger, holder: "foe", lead: lost })]),
       step({ ...danger, holder: "foe", lead }),
-      ...(concedes(role) ? [step({ ...danger, holder: "foe", lead, goal: "theirs", moves: keeper >= 0 ? { [keeper]: [0.38, 0.06] } : {} })] : []),
+      ...(concedes(role) ? [step({ ...danger, holder: "foe", lead, goal: "theirs" })] : []),
+      // Once more from the moment the ball is lost, now the right way
+      step({ ...danger, holder: "foe", lead: lost, replay: true }),
       step({ me: home, holder: "foe", lead: retreat }),
       step({ me: home, lead: retreat, zone: "safe" }),
     ];
   }
 
+  const scene = (key: SceneKey, steps: () => Step[]): Scene => {
+    before = null;
+    return { key, steps: steps() };
+  };
   const scenes: Scene[] = [
-    { key: "area", steps: area() },
-    { key: "defend", steps: defend() },
-    { key: "attack", steps: attack() },
-    { key: "cover", steps: role === "kiper" || role === "pemain" || role === "lainnya" ? [] : cover() },
-    { key: "mistake", steps: mistake() },
+    scene("area", area),
+    scene("defend", defend),
+    scene("attack", attack),
+    scene("cover", role === "kiper" || role === "pemain" || role === "lainnya" ? () => [] : cover),
+    scene("mistake", mistake),
   ];
   return { role, zones, labels: others.map((s) => s.label), names, scenes: scenes.filter((s) => s.steps.length > 0) };
 }

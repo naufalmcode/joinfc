@@ -10,13 +10,15 @@ const TITLES = {
 } as const satisfies Record<SceneKey, string>;
 
 /** Animated board that shows the area and tasks of one position. Only render it in the browser. */
-export default function PositionGuide({ positions, positionId, gameType }: {
+export default function PositionGuide({ positions, positionId, gameType, place }: {
   positions: MatchPosition[];
   positionId: string;
   gameType: string | null;
+  /** Where in the formation the player stands. */
+  place?: number;
 }) {
   const { t, locale } = useI18n();
-  const guide = buildGuide(positions, positionId, gameType);
+  const guide = buildGuide(positions, positionId, gameType, place);
   if (!guide) return null;
 
   const futsal = guide.role === "pemain";

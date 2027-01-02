@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import { buildPositions, FORMATIONS, GAME_TYPES, ROLES, type GameType } from "@/lib/formations";
 import {
-  checkFormation, FORMATION_NAME_MAX, PLAYER_RANGE, POSITION_NAME_MAX, slotsFromPositions, tooClose, type Slot,
+  checkFormation, FUTSAL_FORMATIONS, FORMATION_NAME_MAX, PLAYER_RANGE, POSITION_NAME_MAX, slotsFromPositions, tooClose, type Slot,
 } from "@/lib/custom-formation";
 import FormationPitch, { place } from "@/components/FormationPitch";
 
@@ -19,7 +19,7 @@ export const builtInFormations = (): SavedFormation[] => [
   ...(["miniSoccer", "football"] as const).flatMap((gameType) => FORMATIONS[gameType].map((f) => ({
     id: `${gameType}-${f.id}`, name: f.id, gameType, slots: slotsFromPositions(buildPositions(gameType, f.id, []), gameType),
   }))),
-  { id: "futsal-5", name: "5", gameType: "futsal" as const, slots: slotsFromPositions(buildPositions("futsal", "5", []), "futsal") },
+  ...FUTSAL_FORMATIONS.map((f) => ({ id: `futsal-${f.id}`, name: f.id, gameType: "futsal" as const, slots: f.slots })),
 ];
 
 /** A new player, put on the first free place. */

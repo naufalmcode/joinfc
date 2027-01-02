@@ -179,7 +179,7 @@ Mengelola open events (main bareng):
 
 **Mode match (bagi tim)**
 
-- Pilih jenis main: **Futsal**, **Mini Soccer** (7/8/9), atau **Sepak Bola** (29 formasi EA Sports FC 27, ditambah 3-5-2 Wing Back). Posisi terisi otomatis dan tetap bisa diubah
+- Pilih jenis main: **Futsal** (5 orang di lapangan termasuk kiper, 4 formasi), **Mini Soccer** (7, 8, atau 9 orang, 5 formasi per jumlah), atau **Sepak Bola** (11 orang, 29 formasi EA Sports FC 27, ditambah 3-5-2 Wing Back). Posisi terisi otomatis dan tetap bisa diubah
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
@@ -219,6 +219,9 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 #### Strategi
 
 - Di form event (mode match) pilih **Strategi**. Bawaannya **Strategi Join FC**; lainnya Control Possession, Gegenpress, Tiki-Taka, Vertical Tiki-Taka, Wing Play, Route One, Fluid Counter-Attack, Direct Counter-Attack, Catenaccio, dan Park the Bus
+- Pilihan di atas untuk Sepak Bola. Mini Soccer punya 8 strategi, Futsal 6 strategi sendiri: Strategi Join FC, Rotasi, Main Lewat Depan (Pivot), Tekan Satu Lapangan, Tunggu dan Balas, dan Kiper Ikut Main (Power Play)
+- Urutan mengisi: jenis main, jumlah pemain, formasi, strategi, lalu **Preview**
+- Di video, jumlah lawan sama dengan jumlah pemain kita
 - Yang bertanda ⭐ cocok untuk formasi yang dipilih, tapi semua boleh dipakai
 - Tombol **Preview** di bawah formasi dan strategi membuka animasinya: menguasai bola, menyerang, bola hilang, dan bertahan. Geser gambarnya untuk pindah bagian. Pemain melihat animasi yang sama di halaman event
 - Di menu **Formasi**, tombol **Strategi** di tiap formasi membuka animasi yang sama

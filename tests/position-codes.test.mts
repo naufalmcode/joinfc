@@ -18,7 +18,7 @@ test("mini soccer and football use the position codes", () => {
 test("every formation has the right size and left and right on their own side", () => {
   for (const [type, id] of all) {
     const positions = buildPositions(type, id, []);
-    assert.equal(positions.reduce((n, p) => n + p.perTeam, 0), type === "football" ? 11 : Number(id), `${type} ${id}`);
+    assert.equal(positions.reduce((n, p) => n + p.perTeam, 0), type === "football" ? 11 : id.split("-").reduce((n, x) => n + Number(x), 1), `${type} ${id}`);
     const { spots } = layoutTeam(positions, team(positions), type);
     for (const s of spots) {
       if (/^L/.test(s.label)) assert.ok(s.x < 0.4, `${id} ${s.label} ${s.x}`);

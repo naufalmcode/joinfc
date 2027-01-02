@@ -26,6 +26,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 
 - Tidak ada kata "cadangan". Yang kelebihan daftar namanya **waiting list**.
 - Waiting list **naik otomatis** kalau ada yang batal, kiper maupun pemain.
+- Jumlah pemain per tim, termasuk kiper: **Futsal 5**, **Mini Soccer 7** (bawaan), 8, atau 9, **Sepak Bola 11**. Formasi, strategi, dan videonya mengikuti jenis main.
 - Pemain ditempatkan sesuai **skala prioritas dan posisi yang tersedia**, bukan diacak.
 - Yang lunas didahulukan. Yang bayar belakangan mengisi tempat kosong tanpa memindahkan yang lain.
 - Daftar sebagai **kiper**: satu pilihan saja. Sebagai **pemain**: urutkan prioritas posisi.
@@ -45,6 +46,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Gambar yang diunggah tidak boleh jadi buram: bawaannya resolusi asli, ukuran lain jadi pilihan.
 - Animasi langsung main, tanpa minta izin.
 - Animasi strategi = satu tim (formasi + strategi), tampil di bawah formasi dan di Preview admin. Animasi khusus pemain (posisi, aturan balik, tugas di strategi) dipisah dan baru muncul setelah dapat posisi.
+- Video panduan: jumlah lawan sama dengan jumlah pemain, satu bar saja, gerakannya mengalir dan tidak terlalu pendek, bolanya 3D dan menggelinding sesuai arah.
 - Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja

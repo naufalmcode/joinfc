@@ -36,9 +36,24 @@ export const LEGACY_ROLES: { role: string; name: string }[] = [
 /** Players per team by role. */
 export const FORMATIONS: Record<"miniSoccer" | "football", { id: string; counts: Record<string, number> }[]> = {
   miniSoccer: [
-    { id: "7", counts: { kiper: 1, cb: 2, cm: 1, rm: 1, lm: 1, st: 1 } },
-    { id: "8", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 1, rm: 1, lm: 1, st: 1 } },
-    { id: "9", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, rm: 1, lm: 1, st: 1 } },
+    // Seven players, the goalkeeper included; the first of each size is its default
+    { id: "2-3-1", counts: { kiper: 1, cb: 2, cm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "3-2-1", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, st: 1 } },
+    { id: "2-1-2-1", counts: { kiper: 1, cb: 2, cdm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "3-1-2", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 1, st: 2 } },
+    { id: "2-2-2", counts: { kiper: 1, cb: 2, cm: 2, st: 2 } },
+    // Eight
+    { id: "3-3-1", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "2-4-1", counts: { kiper: 1, cb: 2, cm: 2, rm: 1, lm: 1, st: 1 } },
+    { id: "3-2-2", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, st: 2 } },
+    { id: "2-3-2", counts: { kiper: 1, cb: 2, cm: 1, rm: 1, lm: 1, st: 2 } },
+    { id: "3-1-2-1", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cdm: 1, rm: 1, lm: 1, st: 1 } },
+    // Nine
+    { id: "3-4-1", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, rm: 1, lm: 1, st: 1 } },
+    { id: "3-3-2", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 1, rm: 1, lm: 1, st: 2 } },
+    { id: "3-2-3", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, rw: 1, lw: 1, st: 1 } },
+    { id: "4-3-1", counts: { kiper: 1, cb: 2, rb: 1, lb: 1, cm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "3-1-3-1", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cdm: 1, cam: 1, rm: 1, lm: 1, st: 1 } },
   ],
   // The 29 formations of EA Sports FC 27
   football: [
@@ -77,6 +92,9 @@ export const FORMATIONS: Record<"miniSoccer" | "football", { id: string; counts:
 };
 
 export const FUTSAL_ON_FIELD = 5;
+/** Players per team on the pitch, goalkeeper included; the first is the default. */
+export const TEAM_SIZES: Record<GameType, number[]> = { futsal: [FUTSAL_ON_FIELD], miniSoccer: [7, 8, 9], football: [11] };
+export const sizeOf = (counts: Record<string, number>) => Object.values(counts).reduce((a, b) => a + b, 0);
 
 const ROLE_BY_NAME = new Map(
   [...LEGACY_ROLES, ...Object.values(ROLES).flat()].map(({ role, name }) => [name.toLowerCase(), role])
@@ -112,11 +130,11 @@ export function positionIdFor(role: string, current: MatchPosition[], original: 
   );
 }
 
-/** The positions of a formation. For futsal `formation` is the team size. */
+/** The positions of a formation. For futsal `formation` is the team size; for mini soccer a size gives its default. */
 export function buildPositions(type: GameType, formation: string, current: MatchPosition[], original: MatchPosition[] = []): MatchPosition[] {
   const counts = type === "futsal"
     ? { kiper: 1, pemain: Math.max(FUTSAL_ON_FIELD, Math.floor(Number(formation) || 0)) - 1 }
-    : (FORMATIONS[type].find((f) => f.id === formation) ?? FORMATIONS[type][0]).counts;
+    : (FORMATIONS[type].find((f) => f.id === formation) ?? FORMATIONS[type].find((f) => String(sizeOf(f.counts)) === formation) ?? FORMATIONS[type][0]).counts;
   return ROLES[type]
     .filter(({ role }) => role in counts)
     .map(({ role, name }) => ({

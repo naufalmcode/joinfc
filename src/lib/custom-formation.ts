@@ -16,7 +16,17 @@ export interface Slot {
 export const FORMATION_NAME_MAX = 30;
 export const POSITION_NAME_MAX = 20;
 /** Players per team, goalkeeper included. */
-export const PLAYER_RANGE: Record<GameType, [number, number]> = { futsal: [5, 5], miniSoccer: [5, 9], football: [10, 11] };
+export const PLAYER_RANGE: Record<GameType, [number, number]> = { futsal: [5, 5], miniSoccer: [7, 9], football: [11, 11] };
+/** Where the four outfield players of a futsal team stand, the default first. */
+export const FUTSAL_FORMATIONS: { id: string; slots: Slot[] }[] = ([
+  ["1-2-1", [[0.5, 0.28], [0.12, 0.58], [0.88, 0.58], [0.5, 0.88]]],
+  ["2-2", [[0.3, 0.32], [0.7, 0.32], [0.3, 0.74], [0.7, 0.74]]],
+  ["3-1", [[0.5, 0.28], [0.18, 0.36], [0.82, 0.36], [0.5, 0.82]]],
+  ["4-0", [[0.38, 0.36], [0.62, 0.36], [0.14, 0.48], [0.86, 0.48]]],
+] as [string, [number, number][]][]).map(([id, places]) => ({
+  id,
+  slots: [{ role: "kiper", name: "GK", x: 0.5, y: 0.08 }, ...places.map(([x, y]) => ({ role: "pemain", name: "Pemain", x, y }))],
+}));
 export const KEEPER_BOX = { left: 0.24, right: 0.76, from: 0.03, to: 0.17 };
 export const FIELD_BOX = { left: 0.05, right: 0.95, from: 0.04, to: 0.96 };
 

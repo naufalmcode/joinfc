@@ -1,6 +1,6 @@
 # Rencana perbaikan video panduan
 
-Status: **disetujui, sedang dikerjakan**. Video di situs belum berubah.
+Status: **sudah dikerjakan**. Video di situs belum berubah.
 
 ## 1. Yang salah sekarang
 

@@ -6,7 +6,7 @@ const total = (list: { perTeam: number }[]) => list.reduce((n, p) => n + p.perTe
 const counts = (list: { role?: string; perTeam: number }[]) => Object.fromEntries(list.map((p) => [p.role, p.perTeam]));
 
 test("every formation has the right size and one goalkeeper", () => {
-  for (const f of FORMATIONS.miniSoccer) assert.equal(total(buildPositions("miniSoccer", f.id, [])), Number(f.id));
+  for (const f of FORMATIONS.miniSoccer) assert.equal(total(buildPositions("miniSoccer", f.id, [])), f.id.split("-").reduce((n, x) => n + Number(x), 1), f.id);
   for (const f of FORMATIONS.football) {
     const list = buildPositions("football", f.id, []);
     assert.equal(total(list), 11, f.id);
@@ -57,7 +57,7 @@ test("old positions are recognised by name", () => {
 });
 
 test("the chosen formation is recognised again", () => {
-  assert.equal(matchFormation("miniSoccer", buildPositions("miniSoccer", "8", [])), "8");
+  assert.equal(matchFormation("miniSoccer", buildPositions("miniSoccer", "8", [])), "3-3-1");
   assert.equal(matchFormation("football", buildPositions("football", "3-5-2", [])), "3-5-2");
   assert.equal(matchFormation("futsal", buildPositions("futsal", "7", [])), "7");
   assert.equal(matchFormation("miniSoccer", buildPositions("miniSoccer", "7", []).slice(1)), undefined);

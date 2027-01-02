@@ -7,14 +7,15 @@ import InfoTip from "./InfoTip";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
-import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
+import { FUTSAL_FORMATIONS, positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
-import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
+import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, sizeOf, TEAM_SIZES, type GameType } from "@/lib/formations";
 import { cleanEventType, customEventTypes, eventTypeName, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 import { SURFACES } from "@/lib/surface";
 import StrategyModal from "@/components/StrategyModal";
+import { cleanStrategy, strategiesFor } from "@/lib/team-strategy";
 import StrategySelect from "@/components/StrategySelect";
 
 export interface EditableEvent {
@@ -55,7 +56,7 @@ function numberInputValue(n: number) {
   return Number.isNaN(n) ? "" : n;
 }
 
-const DEFAULT_FORMATION: Record<GameType, string> = { futsal: "5", miniSoccer: "7", football: "4-4-2" };
+const DEFAULT_FORMATION: Record<GameType, string> = { futsal: "5", miniSoccer: "2-3-1", football: "4-4-2" };
 const FUTSAL_SIZES = Array.from({ length: 11 }, (_, i) => String(FUTSAL_ON_FIELD + i));
 
 /** The title is picked from a list; Sparing and Internal are always on it. */
@@ -179,10 +180,20 @@ export default function EventForm({ event, onSaved, onCancel }: {
       let positions = buildPositions(gameType, formation, f.matchPositions, original);
       // Another futsal team size keeps the drawn places
       if (gameType === "futsal") positions = positions.map((p) => ({ ...p, spots: f.matchPositions.find((o) => o.role === p.role)?.spots }));
-      return { ...f, gameType, matchPositions: positions };
+      // Each kind of game has strategies of its own
+      const strategy = cleanStrategy(f.strategy);
+      return { ...f, gameType, matchPositions: positions, strategy: f.gameType !== gameType && strategy && !strategiesFor(gameType).includes(strategy) ? "" : f.strategy };
     });
   }
-  const ownFormations = drawn.filter((d) => d.gameType === form.gameType);
+  /** Everybody in a team; for futsal that includes those who take turns. */
+  const teamSize = form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0);
+  const ownFormations = [
+    // The first futsal formation is the default, which needs no places of its own
+    ...(form.gameType === "futsal" ? FUTSAL_FORMATIONS.slice(1).map((f) => ({ id: f.id, name: f.id, gameType: "futsal" as const, slots: f.slots })) : []),
+    ...drawn.filter((d) => d.gameType === form.gameType && (d.gameType !== "miniSoccer" || d.slots.length === teamSize)),
+  ];
+  const formations = form.gameType === "miniSoccer" ? FORMATIONS.miniSoccer.filter((f) => sizeOf(f.counts) === teamSize) : FORMATIONS.football;
+  const sizeIsOdd = !!form.gameType && (form.gameType === "futsal" ? teamSize < FUTSAL_ON_FIELD : !TEAM_SIZES[form.gameType].includes(teamSize));
   const chosenOwn = ownFormations.find((d) => form.gameType && sameFormation(form.gameType, form.matchPositions, d.slots));
   function chooseOwn(id: string) {
     const chosen = ownFormations.find((d) => d.id === id);
@@ -402,25 +413,28 @@ export default function EventForm({ event, onSaved, onCancel }: {
               {!form.gameType && <p className="text-yellow-400 text-xs mt-1">{t("gameTypeMissing")}</p>}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {form.gameType && (
+              {(form.gameType === "futsal" || form.gameType === "miniSoccer") && (
                 <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <label className="text-white text-sm" htmlFor="formation">
-                      {t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")}
-                    </label>
-                    <InfoTip field="formation" label={t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")} />
-                  </div>
-                  <select id="formation"
-                    value={form.gameType !== "futsal" && chosenOwn ? `own:${chosenOwn.id}` : matchFormation(form.gameType, form.matchPositions) ?? ""}
+                  <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm" htmlFor="teamSize">{t("teamSizeLabel")}</label><InfoTip field="teamSize" label={t("teamSizeLabel")} /></div>
+                  <select id="teamSize" value={(form.gameType === "futsal" ? FUTSAL_SIZES : TEAM_SIZES.miniSoccer.map(String)).includes(String(teamSize)) ? String(teamSize) : ""}
+                    onChange={(e) => form.gameType && chooseFormation(form.gameType, e.target.value)} className={ic}>
+                    <option value="" disabled>{t("formationCustom")}</option>
+                    {(form.gameType === "futsal" ? FUTSAL_SIZES : TEAM_SIZES.miniSoccer.map(String)).map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  {form.gameType === "futsal" && <p className="text-white text-xs mt-1">{t("futsalOnCourt")}</p>}
+                </div>
+              )}
+              {(form.gameType === "football" || form.gameType === "miniSoccer") && (
+                <div>
+                  <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm" htmlFor="formation">{t("formationLabel")}</label><InfoTip field="formation" label={t("formationLabel")} /></div>
+                  <select id="formation" value={chosenOwn ? `own:${chosenOwn.id}` : matchFormation(form.gameType, form.matchPositions) ?? ""}
                     onChange={(e) => {
                       if (e.target.value.startsWith("own:")) chooseOwn(e.target.value.slice(4));
                       else if (form.gameType) chooseFormation(form.gameType, e.target.value);
                     }} className={ic}>
                     <option value="" disabled>{t("formationCustom")}</option>
-                    {(form.gameType === "futsal" ? FUTSAL_SIZES : FORMATIONS[form.gameType].map((f) => f.id)).map((id) => (
-                      <option key={id} value={id}>{id}</option>
-                    ))}
-                    {form.gameType !== "futsal" && ownFormations.length > 0 && (
+                    {formations.map(({ id }) => <option key={id} value={id}>{id}</option>)}
+                    {ownFormations.length > 0 && (
                       <optgroup label={t("formationsOwn")}>
                         {ownFormations.map((d) => <option key={d.id} value={`own:${d.id}`}>{d.name} ({d.slots.length})</option>)}
                       </optgroup>
@@ -428,19 +442,19 @@ export default function EventForm({ event, onSaved, onCancel }: {
                   </select>
                 </div>
               )}
-              {form.gameType === "futsal" && ownFormations.length > 0 && (
+              {form.gameType === "futsal" && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm" htmlFor="court">{t("formationLabel")}</label><InfoTip field="court" label={t("formationLabel")} /></div>
                   <select id="court" value={chosenOwn?.id ?? ""} className={ic}
                     onChange={(e) => (e.target.value ? chooseOwn(e.target.value) : setForm((f) => ({ ...f, matchPositions: f.matchPositions.map((p) => ({ ...p, spots: undefined })) })))}>
-                    <option value="">{t("formationDefault")}</option>
+                    <option value="">{FUTSAL_FORMATIONS[0].id}</option>
                     {ownFormations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>
               )}
               <div>
                 <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm" htmlFor="strategy">{t("strategyLabel")}</label><InfoTip field="strategy" label={t("strategyLabel")} /></div>
-                <StrategySelect id="strategy" value={form.strategy} positions={form.matchPositions} onChange={(strategy) => setForm((f) => ({ ...f, strategy }))} className={ic} />
+                <StrategySelect id="strategy" value={form.strategy} gameType={form.gameType} positions={form.matchPositions} onChange={(strategy) => setForm((f) => ({ ...f, strategy }))} className={ic} />
               </div>
               <div className="col-span-full mb-2">
                 <button type="button" onClick={() => setWatching(true)} className="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium">▶ {t("strategyWatch")}</button>
@@ -506,13 +520,14 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 </span> ({Number(form.teamCount) || 0} {t("teamLabel").toLowerCase()} × {form.matchPositions.reduce((n, p) => n + (Number(p.perTeam) || 0), 0)})
               </p>
             </div>
+            {sizeIsOdd && form.gameType && <p className="text-yellow-400 text-sm">⚠️ {t("teamSizeOdd").replace("{game}", t(form.gameType)).replace("{n}", TEAM_SIZES[form.gameType].join(" / "))}</p>}
             {lostChoices > 0 && <p className="text-yellow-400 text-sm">⚠️ {lostChoices} {t("lostChoicesWarning")}</p>}
             <MatchGuide />
           </>
         )}
       </div>
       {watching && (
-        <StrategyModal title={form.gameType ? `${t("formationLabel")} ${chosenOwn?.name ?? matchFormation(form.gameType, form.matchPositions) ?? t("formationCustom")}` : t("strategyLabel")} gameType={form.gameType} positions={form.matchPositions} strategy={form.strategy}
+        <StrategyModal title={form.gameType ? `${t("formationLabel")} ${chosenOwn?.name ?? (form.gameType === "futsal" ? FUTSAL_FORMATIONS[0].id : matchFormation(form.gameType, form.matchPositions)) ?? t("formationCustom")}` : t("strategyLabel")} gameType={form.gameType} positions={form.matchPositions} strategy={form.strategy}
           onChange={(strategy) => setForm((f) => ({ ...f, strategy }))} onClose={() => setWatching(false)} />
       )}
       {error && <p className="p-3 rounded-lg bg-red-900/50 text-red-300 text-sm">{error}</p>}

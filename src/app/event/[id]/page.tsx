@@ -307,7 +307,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <div className="mt-4 rounded-xl border-2 border-yellow-400 bg-gray-800 p-3 font-normal">
                     <h3 className="text-lg font-bold text-yellow-300">👤 {t("guideMine")}: {myPosition.name}</h3>
                     <p className="mt-1 mb-4 text-sm text-white">{t("guideMineHint")}</p>
-                    <PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} />
+                    <PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} place={myPlace} />
                     {myPlace >= 0 && (
                       <div className="mt-8 border-t border-gray-600 pt-6">
                         <p className="mb-2 font-bold text-yellow-300">{t("guideMineStrategy")}</p>
