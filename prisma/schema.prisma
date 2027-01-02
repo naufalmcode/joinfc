@@ -256,11 +256,12 @@ model Formation {
   @@map("formations")
 }
 
-/** Club logos the admin keeps for match posters. */
+/** Join FC and sponsor logos the admin keeps for match posters. */
 model Logo {
   id        String   @id @default(uuid())
   name      String
   image     String // small PNG as a data URL, resized in the browser
+  kind      String   @default("joinfc") // "joinfc" or "sponsor"
   createdAt DateTime @default(now())
 
   @@map("logos")

@@ -27,3 +27,14 @@ test("an admin keeps several named logos", async () => {
   assert.equal((await boss.del(`/api/logos/${list[0].id}`)).status, 200);
   assert.equal((await boss.get("/api/logos")).data.length, 1);
 });
+
+test("sponsors are kept apart from Join FC logos", async () => {
+  await db.logo.deleteMany();
+  const boss = await admin();
+  await boss.post("/api/logos", { name: "Logo utama", image });
+  await boss.post("/api/logos", { name: "Toko Bola", image, kind: "sponsor" });
+  await boss.post("/api/logos", { name: "Aneh", image, kind: "lainnya" });
+  const list = (await boss.get("/api/logos")).data;
+  assert.deepEqual(list.map((l: { name: string; kind: string }) => [l.name, l.kind]),
+    [["Aneh", "joinfc"], ["Logo utama", "joinfc"], ["Toko Bola", "sponsor"]]);
+});

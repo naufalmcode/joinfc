@@ -11,7 +11,7 @@ import { loadLogo } from "@/lib/team-canvas";
 import { drawPoster, type PosterPhoto } from "@/lib/poster-canvas";
 import { POSTER_SIZES, type PosterLayout, type PosterSizeId } from "@/lib/poster-layout";
 import PosterPhotos from "./PosterPhotos";
-import PosterSponsors, { type SponsorRow } from "./PosterSponsors";
+import PosterSponsors, { MAX_SPONSORS, type SponsorRow } from "./PosterSponsors";
 import { loadImage } from "@/lib/read-image";
 import { prepareLogo } from "@/lib/logo-image";
 import type { EventItem } from "./types";
@@ -34,7 +34,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const sparring = kind === "sparring";
   const [color, setColor] = useState(TEXT_COLOR);
   const [accent, setAccent] = useState(HASHTAG_COLOR);
-  const [library, setLibrary] = useState<{ id: string; name: string; image: string }[]>([]);
+  const [library, setLibrary] = useState<{ id: string; name: string; image: string; kind: string }[]>([]);
   const [logoId, setLogoId] = useState("");
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
@@ -46,7 +46,20 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
 
   useEffect(() => {
     Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setDefaultLogo(image));
-    fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLibrary(d.data)).catch(() => {});
+    let open = true;
+    async function loadSaved() {
+      const d = await (await fetch("/api/logos")).json();
+      if (!d.success) return;
+      const saved: { id: string; name: string; image: string; kind: string }[] = d.data;
+      // Saved sponsors are filled in at once; they can still be changed or removed
+      const rows = await Promise.all(saved.filter((l) => l.kind === "sponsor").slice(0, MAX_SPONSORS)
+        .map(async (l, i) => ({ id: i + 1, name: l.name, logo: await loadImage(l.image) })));
+      if (!open) return;
+      setLibrary(saved.filter((l) => l.kind !== "sponsor"));
+      setSponsors((list) => [...rows, ...list].slice(0, MAX_SPONSORS));
+    }
+    loadSaved().catch(() => {});
+    return () => { open = false; };
   }, []);
 
   /** One of Join FC's own logos from the Logo menu; the built-in one otherwise. */

@@ -6,7 +6,7 @@ import { asText, errorResponse, readJson, successResponse } from "@/lib/api-util
 
 export async function GET() {
   if (!(await validateAdminSession())) return errorResponse("Unauthorized", 401);
-  return successResponse(await prisma.logo.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, image: true } }));
+  return successResponse(await prisma.logo.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, image: true, kind: true } }));
 }
 
 export async function POST(request: NextRequest) {
@@ -14,8 +14,9 @@ export async function POST(request: NextRequest) {
   const body = await readJson(request);
   const name = asText(body.name).trim().slice(0, LOGO_NAME_MAX);
   const image = asText(body.image);
+  const kind = body.kind === "sponsor" ? "sponsor" : "joinfc";
   if (!name) return errorResponse("logoName");
   if (image.length > LOGO_IMAGE_MAX || !LOGO_PATTERN.test(image)) return errorResponse("logoImage");
-  const made = await prisma.logo.create({ data: { name, image, createdAt: jakartaNow() }, select: { id: true, name: true } });
+  const made = await prisma.logo.create({ data: { name, image, kind, createdAt: jakartaNow() }, select: { id: true, name: true } });
   return successResponse(made, 201);
 }
