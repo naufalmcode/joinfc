@@ -44,6 +44,8 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - HTM pemain dan HTM kiper bisa beda. HTM kiper kosong berarti sama dengan pemain, 0 berarti kiper gratis. Di form admin dan di tampilan harga, **kiper di atas pemain**.
 - Nomor WhatsApp: hanya angka dan `+`.
 - Username unik, gabungan huruf besar, huruf kecil, angka, dan simbol. Contoh yang ditampilkan tidak boleh dipakai.
+- Spasi di awal dan akhir username dipotong otomatis; spasi di tengah ditolak.
+- Pesan validasi menyebut **sebab yang memang terjadi**, bukan daftar kemungkinan.
 - Nomor rekening bisa disalin sekali ketuk.
 - Gambar yang diunggah tidak boleh jadi buram: bawaannya resolusi asli, ukuran lain jadi pilihan.
 - Animasi langsung main, tanpa minta izin.

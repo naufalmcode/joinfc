@@ -53,3 +53,23 @@ test("typing keeps only digits and a leading +", () => {
   assert.equal(r.phoneInput("++62"), "+62");
   assert.equal(r.phoneInput(" +62"), "+62");
 });
+
+test("a refused username says exactly what is wrong with it", () => {
+  const p = r.usernameProblems;
+  assert.deepEqual(p("@Budi10"), []);
+  assert.deepEqual(p("@Budi 10"), [{ code: "space" }]);
+  assert.deepEqual(p("@Budi"), [{ code: "missing", what: ["digit"] }]);
+  assert.deepEqual(p("budi10"), [{ code: "missing", what: ["upper", "symbol"] }]);
+  assert.deepEqual(p("aB1"), [{ code: "short", length: 3 }, { code: "missing", what: ["symbol"] }]);
+  assert.deepEqual(p("aB1!" + "x".repeat(17)), [{ code: "long", length: 21 }]);
+  assert.deepEqual(p("@Budié10"), [{ code: "char", chars: "é" }]);
+  assert.deepEqual(p("@Budi😀😀1"), [{ code: "char", chars: "😀" }]);
+  // A space or an emoji is not the symbol that is asked for
+  assert.deepEqual(p("Budi 10"), [{ code: "space" }, { code: "missing", what: ["symbol"] }]);
+});
+
+test("a username is valid exactly when nothing is wrong with it", () => {
+  for (const name of ["@JoinFC2020", "Budi_10", "aB1!", "", "ab", "budi10", "@Budi 10", "@Budié10", "aB1!" + "x".repeat(17)]) {
+    assert.equal(r.isValidUsername(name), r.usernameProblems(name).length === 0, name);
+  }
+});

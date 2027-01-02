@@ -129,3 +129,10 @@ test("the username from the example cannot be registered", async () => {
     assert.equal((await visitor().get(`/api/players/availability?username=${name}`)).data.username, false);
   }
 });
+
+test("spaces before and after a username are cut off, when registering and when signing in", async () => {
+  const me = await player("  @Spasi2027  ", "Si Spasi");
+  assert.equal((await me.get("/api/players/me")).data.username, "@Spasi2027");
+  const again = await visitor().post("/api/players/session", { username: " @Spasi2027 " });
+  assert.equal(again.data.username, "@Spasi2027");
+});

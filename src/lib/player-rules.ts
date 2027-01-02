@@ -9,9 +9,30 @@ export function normalizeUsername(raw: string): string {
   return raw.trim();
 }
 
+export type UsernameProblem =
+  | { code: "space" }
+  | { code: "char"; chars: string }
+  | { code: "short" | "long"; length: number }
+  | { code: "missing"; what: ("upper" | "lower" | "digit" | "symbol")[] };
+
+/** Everything that is wrong with a new username, and nothing that is not. Expects a normalized username. */
+export function usernameProblems(username: string): UsernameProblem[] {
+  const all = [...username];
+  const chars = [...new Set(all.filter((c) => !/[\x21-\x7e\s]/.test(c)))].join("");
+  const what = ([["upper", /[A-Z]/], ["lower", /[a-z]/], ["digit", /[0-9]/], ["symbol", /[!-/:-@[-`{-~]/]] as const)
+    .filter(([, has]) => !has.test(username)).map(([name]) => name);
+  return [
+    ...(/\s/.test(username) ? [{ code: "space" as const }] : []),
+    ...(chars ? [{ code: "char" as const, chars }] : []),
+    ...(all.length < 4 ? [{ code: "short" as const, length: all.length }] : []),
+    ...(all.length > 20 ? [{ code: "long" as const, length: all.length }] : []),
+    ...(what.length ? [{ code: "missing" as const, what }] : []),
+  ];
+}
+
 /** For new accounts; older ones may have only lower case. Expects a normalized username. */
 export function isValidUsername(username: string): boolean {
-  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])[\x21-\x7e]{4,20}$/.test(username);
+  return usernameProblems(username).length === 0;
 }
 
 /** The usernames shown as an example, which would be a login key everybody knows. */

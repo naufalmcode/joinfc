@@ -6,7 +6,8 @@ import { enUS, id as idLocale } from "date-fns/locale";
 import NameField from "@/components/NameField";
 import SaveUsernameModal from "@/components/SaveUsernameModal";
 import { apiErrorText, LanguageToggle, useI18n } from "@/lib/i18n";
-import { MIN_AGE, MIN_BIRTH_YEAR, nicknameKey, normalizeUsername, safeNextPath } from "@/lib/player-rules";
+import { MIN_AGE, MIN_BIRTH_YEAR, nicknameKey, normalizeUsername, usernameProblems, safeNextPath } from "@/lib/player-rules";
+import UsernameProblems from "@/components/UsernameProblems";
 
 function openNextPage() {
   window.location.replace(safeNextPath(new URLSearchParams(window.location.search).get("next")));
@@ -38,6 +39,11 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // The reason is written under the field already: go there instead of asking the server
+    const name = normalizeUsername(username);
+    if (view === "register" ? usernameProblems(name).length > 0 : /\s/.test(name)) {
+      return (e.currentTarget as HTMLFormElement).querySelector<HTMLInputElement>('input[name="username"]')?.focus();
+    }
     if (view === "register" && nicknameKey(nickname) === normalizeUsername(username).toLowerCase()) return setError("nicknameIsUsername");
     setLoading(true);
     setError("");
@@ -78,8 +84,9 @@ export default function LoginPage() {
           {view === "login" ? (
             <label className="block">
               <span className="block text-white text-sm mb-1">{t("username")}</span>
-              <input name="username" value={username} onChange={(e) => setUsername(e.target.value)}
+              <input name="username" value={username} onChange={(e) => setUsername(e.target.value)} onBlur={() => setUsername(normalizeUsername(username))}
                 autoComplete="username" autoCapitalize="none" spellCheck={false} required className={inputClass} />
+              {/\s/.test(normalizeUsername(username)) && <UsernameProblems problems={[{ code: "space" }]} />}
             </label>
           ) : (
             <>
