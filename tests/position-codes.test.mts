@@ -62,3 +62,25 @@ test("events made with the old names keep working", () => {
   assert.ok(spots.filter((s) => s.label === "Sayap").every((s) => s.x < 0.3 || s.x > 0.7));
   for (const p of old) assert.notEqual(buildGuide(old, p.id, "miniSoccer")!.role, "lainnya", p.name);
 });
+
+test("everyone stands between the lines the club named, whatever the formation", () => {
+  const check = (y: Record<string, number>, where: string) => {
+    const order = (...codes: string[]) => {
+      const here = codes.filter((c) => c in y);
+      for (let i = 1; i < here.length; i++) assert.ok(y[here[i - 1]] < y[here[i]], `${where}: ${here[i - 1]} ${y[here[i - 1]]} / ${here[i]} ${y[here[i]]}`);
+    };
+    order("GK", "CB", "CDM", "CM", "CAM", "CF", "ST");
+    order("CB", "RB", "RWB", "CDM");
+    order("CB", "LB", "LWB", "CDM");
+    order("RWB", "CM");
+    // Almost level: closer to that line than to the next one
+    if ("RB" in y && "CB" in y) assert.ok(y.RB - y.CB < 0.08, `${where}: RB ${y.RB - y.CB}`);
+    if ("RWB" in y && "CDM" in y) assert.ok(y.CDM - y.RWB < 0.06, `${where}: RWB ${y.CDM - y.RWB}`);
+  };
+  const ys = (positions: ReturnType<typeof buildPositions>, type: string) => Object.fromEntries(layoutTeam(positions, [], type).spots.map((s) => [s.label, s.y]));
+  for (const [type, id] of all) check(ys(buildPositions(type, id, []), type), `${type} ${id}`);
+  const own = (codes: string) => ["GK", ...codes.split(",")].map((name) => ({ id: name.toLowerCase(), role: name === "GK" ? "kiper" : name.toLowerCase(), name, perTeam: 1 }));
+  for (const type of ["football", "miniSoccer"]) {
+    for (const codes of ["CB,RB,LB,RWB,LWB,CDM,CM,CAM,CF,ST", "CB,CDM,CM,ST", "RB,LB,CDM,CM,ST", "CB,RWB,LWB,CM,CAM,CF", "CB,RB,LB,CDM,CM,CF,ST"]) check(ys(own(codes), type), `${type} ${codes}`);
+  }
+});

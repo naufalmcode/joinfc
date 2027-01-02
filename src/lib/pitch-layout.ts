@@ -22,7 +22,7 @@ interface Member {
   number?: number;
 }
 
-/** Lines from the own goal forward. */
+/** Lines from the own goal forward; shirt numbers follow them too. */
 export const LINES: Record<string, number> = {
   kiper: 0, bek: 1, bekTengah: 1, bekSayap: 1, gelandangBertahan: 2,
   tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
@@ -32,8 +32,13 @@ export const LINES: Record<string, number> = {
 const LEFT = ["lb", "lwb", "lm", "lw"];
 const RIGHT = ["rb", "rwb", "rm", "rw"];
 const WIDE = ["bekSayap", "sayap", ...LEFT, ...RIGHT];
+/** Full-backs stand just in front of the centre-backs, wing-backs just behind the CDM. */
+const STAND: Record<string, number> = { ...LINES, rb: 1.25, lb: 1.25, rwb: 1.85, lwb: 1.85 };
 /** LM and RM stand between CM and CAM, LW and RW between CAM and ST, whichever of those there are. */
-const BETWEEN = [LINES.rm, LINES.rw];
+const WINGS = [STAND.rm, STAND.rw];
+const BACKS = [STAND.rb, STAND.rwb];
+/** These get their height from the lines around them; the CF from CAM and ST. */
+const BETWEEN = [...BACKS, ...WINGS, STAND.cf];
 /** The mini soccer midfielder stands back, in the lower half of the centre circle. */
 const MIDFIELD_Y = 0.43;
 
@@ -84,7 +89,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       if (perTeam("gelandangSerang") > 0) return LINES.gelandangSerang;
       return perTeam("striker") > 1 ? LINES.gelandangTengah : LINES.striker;
     }
-    return LINES[role ?? ""] ?? 3.4;
+    return STAND[role ?? ""] ?? 3.4;
   }
 
   let turns: string[] = [];
@@ -108,11 +113,14 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
   // Positions that were removed after the teams were made
   for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) add(3.4, false, "?", m);
 
-  const midfield = new Set(gameType === "football" ? [] : positions.filter((p) => ["tengah", "cm"].includes(roleOf(p) ?? "")).map((p) => p.name));
-  const outfield = [...lines.keys()].filter((l) => l > 0 && !BETWEEN.includes(l)).sort((a, b) => a - b);
+  // With a CDM behind them the midfielders move up, or there is no room for both
+  const midfield = new Set(gameType === "football" || lines.has(STAND.cdm) ? [] : positions.filter((p) => ["tengah", "cm"].includes(roleOf(p) ?? "")).map((p) => p.name));
+  // Full-backs and a CF keep the line of the CB and the ST free, even when nobody plays there
+  const has = (...some: number[]) => some.some((l) => lines.has(l));
+  const outfield = [...new Set([...[...lines.keys()].filter((l) => l > 0 && !BETWEEN.includes(l)), ...(has(...BACKS) ? [STAND.cb] : []), ...(has(STAND.cf) ? [STAND.st] : [])])].sort((a, b) => a - b);
   // Evenly spread, except for the mini soccer midfield
   const heights = outfield.map((line, i) => ({
-    line, y: lines.get(line)!.some((p) => midfield.has(p.label)) ? MIDFIELD_Y : outfield.length === 1 ? 0.5 : 0.28 + (i / (outfield.length - 1)) * 0.6,
+    line, y: lines.get(line)?.some((p) => midfield.has(p.label)) ? MIDFIELD_Y : outfield.length === 1 ? 0.5 : 0.28 + (i / (outfield.length - 1)) * 0.6,
   }));
   function heightOf(line: number): number {
     if (line === 0) return 0.08;
@@ -133,7 +141,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       ...players.filter((p) => !p.wide),
       ...either.slice(half.length), ...wide.filter((p) => p.side === "right"),
     ];
-    const margin = row.length === 2 ? (wide.length === 2 ? 0.12 : 0.32) : row.length === 3 ? (wide.length === 0 && BETWEEN.some((l) => lines.has(l)) ? 0.3 : 0.2) : 0.13;
+    const margin = row.length === 2 ? (wide.length === 2 ? 0.12 : 0.32) : row.length === 3 ? (wide.length === 0 && (has(...WINGS) || BACKS.some((l) => lines.has(l) && Math.abs(l - line) < 1)) ? 0.3 : 0.2) : 0.13;
     return row.map((p, i) => ({
       x: row.length === 1 ? (p.side === "left" ? 0.12 : p.side === "right" ? 0.88 : 0.5) : margin + (i / (row.length - 1)) * (1 - 2 * margin),
       y: midfield.has(p.label) ? MIDFIELD_Y : y,
