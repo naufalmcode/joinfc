@@ -6,7 +6,7 @@ import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
-import { useCallback, useEffect, useRef, useState, use } from "react";
+import { useEffect, useRef, useState, use } from "react";
 import { slowScrollTo } from "@/lib/slow-scroll";
 import { eventTimeLines } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
@@ -19,7 +19,6 @@ import { slotsFromPositions } from "@/lib/custom-formation";
 import RulesPopup from "@/components/RulesPopup";
 import PositionGuide from "@/components/PositionGuide";
 import StrategyGuide from "@/components/StrategyGuide";
-import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
@@ -80,8 +79,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [phone, setPhone] = useState("");
   const [invitedBy, setInvitedBy] = useState("");
   // Position whose guide is open
-  const [guideFor, setGuideFor] = useState<string | null>(null);
-  const closeGuide = useCallback(() => setGuideFor(null), []);
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState("");
   // Right after registering, the page glides down to the rules
@@ -182,11 +179,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   // The same order as in the line-ups; -1 without a place
   const myPlace = mine?.teamNumber ? layoutTeam(positions, event.registrations.filter((r) => r.teamNumber === mine.teamNumber)
     .map((r) => ({ name: r.id, assignedPosition: r.assignedPosition })), event.gameType).spots.findIndex((s) => s.name === mine.id) : -1;
-  const guideLink = (posId: string) => (
-    <button type="button" onClick={() => setGuideFor(posId)} className="block mx-auto mt-1 px-2 py-1 text-xs text-blue-300 underline hover:text-blue-200">
-      👀 {t("guideOpen")}
-    </button>
-  );
 
   function chooseRole(next: "player" | "goalkeeper") {
     if (next === role) return;
@@ -357,7 +349,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     <span className="text-lg">⚽</span>
                     <span className="text-white font-medium">{t("player")}</span>
                   </button>
-                  {outfield.length === 1 && guideLink(outfield[0].id)}
                   </div>
                   <div>
                   <button type="button" onClick={() => chooseRole("goalkeeper")} aria-pressed={role === "goalkeeper"}
@@ -367,7 +358,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     <span className="text-lg">🧤</span>
                     <span className="text-white font-medium">{t("goalkeeper")}</span>
                   </button>
-                  {guideLink(goalkeeper.id)}
                   </div>
                 </div>
               </div>
@@ -392,7 +382,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {prefs.length > 0 && !prefsComplete && <p className="text-yellow-300 text-xs mt-1">{t("rankNotDone")}</p>}
                 {ranking && (
                   <PriorityPopup title={t("positionPriority")} positions={outfield} mode={choiceMode} value={prefs}
-                    onSave={setPrefs} onClose={() => setRanking(false)} onGuide={setGuideFor} />
+                    onSave={setPrefs} onClose={() => setRanking(false)} />
                 )}
               </div>
               )}
@@ -440,7 +430,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
 
-        {guideFor && <PositionGuideModal positions={positions} positionId={guideFor} gameType={event.gameType} strategy={event.strategy} onClose={closeGuide} />}
 
         {event.matchMode && (
           <>

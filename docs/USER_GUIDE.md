@@ -53,7 +53,7 @@ Semua halaman publik baru terbuka setelah masuk.
 
 **Panduan posisi (event mode match)**
 
-- Saat mendaftar, tekan **Lihat panduan** di bawah tiap posisi untuk melihat animasi per bab: **Area kamu**, **Saat diserang**, **Saat menyerang**, **Boleh keluar posisi?**, dan **Kalau lupa balik**. Ketuk nama bab untuk langsung ke sana; tiap gerakan punya satu kalimat penjelasan
+- Panduan posisi **baru muncul setelah tim dibagi** dan pemain sudah dapat posisi. Saat mendaftar belum ada panduan posisi
 - Setelah admin membagi tim, halaman event menampilkan **Posisi kamu**, tim kamu, panduannya, **Strategi** pilihan admin (bawaannya Strategi Join FC, animasi: lihat teman, cari ruang, mau balik, umpan pendek, tembak jauh, bola 50:50, dan offside khusus Sepak Bola), dan daftar semua tim
 - Setelah mendaftar, halaman bergeser perlahan ke **Cara kerja pembagian tim**. Sentuh layar untuk menghentikannya. Kotak kuning di sana dan di pop up mengingatkan bahwa posisi yang didapat bisa bukan pilihan utama
 - Sebelum tim dibagi, **Strategi** sudah bisa dilihat di bawah gambar formasi

@@ -19,7 +19,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 
 - Yang mengatur tim, posisi, kapten, dan pembayaran **hanya admin**.
 - Pemain hanya melihat dan mengatur miliknya sendiri. Jangan tampilkan tombol yang bukan haknya.
-- Posisi, nama di formasi, dan panduan posisi baru muncul ke pemain **setelah tim dibagi** dan dia sudah lunas.
+- Posisi, nama di formasi, dan panduan posisi baru muncul ke pemain **setelah tim dibagi** dan dia sudah lunas. Saat mendaftar tidak ada tombol panduan posisi.
 - Nomor punggung tidak ditampilkan di formasi halaman pemain (tiap orang sudah punya jersey).
 
 ## Aturan permainan

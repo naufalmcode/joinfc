@@ -9,7 +9,7 @@ import { fillRest, pickPosition, positionLongName, rankingComplete, type RankMod
  * Tap the favourite first, then the next. Chosen positions move up into a
  * numbered list; what is left stays below.
  */
-export default function PriorityPopup({ title, positions, goalkeeperId, mode, value, onSave, onClose, onGuide }: {
+export default function PriorityPopup({ title, positions, goalkeeperId, mode, value, onSave, onClose }: {
   title: string;
   /** Include the goalkeeper only when it may be chosen here. */
   positions: MatchPosition[];
@@ -19,7 +19,6 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
   /** Resolves to false when saving failed, which keeps the popup open. */
   onSave: (list: string[]) => void | Promise<boolean>;
   onClose: () => void;
-  onGuide?: (positionId: string) => void;
 }) {
   const { t, locale } = useI18n();
   const [list, setList] = useState(() => value.filter((id) => positions.some((p) => p.id === id)));
@@ -37,10 +36,6 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
     setBusy(false);
   }
 
-  const guide = (id: string) => onGuide && (
-    <button type="button" onClick={() => onGuide(id)} aria-label={`${t("guideOpen")}: ${position(id).name}`} title={t("guideOpen")}
-      className="px-3 self-stretch rounded-lg bg-gray-700 hover:bg-gray-600">👀</button>
-  );
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/70 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
@@ -70,13 +65,10 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
             <div className="space-y-1.5 pb-2">
               {list.length > 0 && <p className="text-white text-xs">{t(mode === "single" ? "rankOrReplace" : "rankNext")}</p>}
               {left.map((p) => (
-                <div key={p.id} className="flex gap-2">
-                  <button type="button" onClick={() => pick(p.id)} className="flex-1 min-w-0 flex items-center gap-3 rounded-lg border-2 border-gray-600 bg-gray-700 hover:border-gray-400 px-3 py-2.5 text-left">
-                    <span className="w-12 shrink-0 font-semibold text-white">{p.name}</span>
-                    <span className="text-white text-sm">{longName(p)}</span>
-                  </button>
-                  {guide(p.id)}
-                </div>
+                <button key={p.id} type="button" onClick={() => pick(p.id)} className="w-full flex items-center gap-3 rounded-lg border-2 border-gray-600 bg-gray-700 hover:border-gray-400 px-3 py-2.5 text-left">
+                  <span className="w-12 shrink-0 font-semibold text-white">{p.name}</span>
+                  <span className="text-white text-sm">{longName(p)}</span>
+                </button>
               ))}
             </div>
           )}

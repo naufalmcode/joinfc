@@ -116,10 +116,7 @@ export const translations = {
     groupsDontFit: "Kelompok-kelompok ini tidak muat bersama di jumlah tim yang ada. Kurangi atau bubarkan salah satu.",
     groupExtraGoalkeepers: "kipernya lebih dari kebutuhan satu tim, jadi sebagian main di posisi lain",
     groupOnWaitingList: "masuk waiting list kalau tim dibagi sekarang",
-    groupsNeedReshuffle: "Ada kelompok yang belum satu tim. Klik Acak Ulang Tim.",
-    positionGuide: "Panduan posisi",
-    guideOpen: "Lihat panduan",
-    guideClose: "Tutup panduan",
+    groupsNeedReshuffle: "Ada kelompok yang belum satu tim. Klik Acak Ulang Tim.",
     guideArea: "Area kamu",
     guideDefend: "Saat diserang",
     guideAttack: "Saat menyerang",
@@ -912,10 +909,7 @@ export const translations = {
     groupsDontFit: "These groups do not fit together in this number of teams. Make one smaller or disband it.",
     groupExtraGoalkeepers: "more goalkeepers than one team needs, so some play another position",
     groupOnWaitingList: "on the waiting list if teams are split now",
-    groupsNeedReshuffle: "A group is not in one team yet. Click Reshuffle Teams.",
-    positionGuide: "Position guide",
-    guideOpen: "View guide",
-    guideClose: "Close guide",
+    groupsNeedReshuffle: "A group is not in one team yet. Click Reshuffle Teams.",
     guideArea: "Your area",
     guideDefend: "When they attack",
     guideAttack: "When we attack",
