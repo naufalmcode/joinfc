@@ -1,6 +1,6 @@
 # Rencana perbaikan video panduan
 
-Status: **menunggu persetujuan**. Video di situs belum berubah.
+Status: **disetujui, sedang dikerjakan**. Video di situs belum berubah.
 
 ## 1. Yang salah sekarang
 
@@ -133,6 +133,56 @@ Baru muncul setelah tim dibagi dan pemain dapat posisi, tepat di bawah info posi
 
 ### 4.2 Tugasmu di strategi tim
 Videonya **sama dengan video tim** (4 bagian), tapi kamu ditandai kuning dan ada kalimat tugas yang berubah di tiap langkah sesuai posisimu. Tujuh bagian terpisah yang sekarang (Lihat teman, Cari ruang, dan seterusnya) digabung ke 4 bagian itu. Aturannya tidak ada yang dibuang.
+
+### 4.3 Panduan pemain menurut formasi dan strategi
+
+Isi panduan disusun dari empat hal: **mode → formasi → strategi → posisi yang didapat**.
+Tampil hanya setelah tim dibagi, pemain lunas, dan sudah dapat posisi. Letaknya tepat di bawah info posisi.
+
+| Urutan di layar | Isi | Ditentukan oleh |
+|---|---|---|
+| 1. Posisi kamu | Nama posisi dan tugas singkat | Posisi |
+| 2. Video posisi (5 bagian, tabel 4.1) | Area, diserang, menyerang, boleh keluar, kalau lupa balik | Mode, formasi, posisi |
+| 3. Tugasmu di strategi tim (4 bagian) | Video tim dengan kamu ditandai kuning, kalimat tugas berubah tiap langkah | Mode, formasi, strategi, posisi |
+
+**Tugas menurut posisi dan keadaan:**
+
+| Kelompok | Menguasai bola | Menyerang | Bola hilang | Bertahan |
+|---|---|---|---|---|
+| Kiper | Jadi pilihan umpan balik | Jaga ruang di belakang bek | Mundur ke gawang | Ikuti arah bola |
+| Bek tengah | Lihat teman kosong, oper pendek | Tetap di belakang bola | Tahan, jangan langsung terjang | Jaga penyerang lawan |
+| Bek sisi | Buka di pinggir | Boleh naik kalau ada yang menutup | Lari balik ke sisinya | Jaga sayap lawan |
+| Tengah | Dekati bola | Dukung, siap tembak dari jauh | Terdekat menekan | Tutup jalan lewat tengah |
+| Sisi depan | Tetap melebar | Bawa ke pinggir, umpan ke tengah | Langsung berbalik | Turun bantu bek |
+| Penyerang | Tahan bek lawan | Cari ruang, tembak | Ganggu yang merebut | Halangi umpan ke tengah |
+
+**Yang berubah karena strategi:**
+
+| Strategi | Perubahan tugas |
+|---|---|
+| Control Possession, Tiki-Taka, Rotasi | Lebih sering diminta mendekat dan langsung pindah habis mengoper |
+| Gegenpress, Tekan Satu Lapangan | Yang dekat bola diminta menekan saat itu juga |
+| Wing Play | Pemain sisi tetap melebar, bek sisi ikut naik lalu lari balik |
+| Serangan balik, Tunggu dan Balas | Turun dulu, lari ke depan saat bola direbut |
+| Route One, Main Lewat Depan | Penyerang menahan bola, tengah menyambut |
+| Catenaccio, Park the Bus | Tetap di belakang bola, hanya sedikit yang maju |
+| Power Play | Kiper ikut mengoper, lalu lari balik |
+
+### 4.4 Semua aturan pemilik dan tempat munculnya
+
+| Aturan | Muncul di |
+|---|---|
+| Yang pegang bola lihat teman yang kosong | Join FC, Menguasai bola |
+| Yang tidak pegang bola cari ruang atau bantu | Join FC, Menguasai bola |
+| Keluar posisi boleh, asal mau capek balik | Join FC, Bola hilang. Video posisi, bagian 4 |
+| Kalau lupa balik, tempatnya jadi jalan lawan | Video posisi, bagian 5 |
+| Utamakan umpan pendek, jangan selalu jauh | Join FC, Menguasai bola dan Menyerang |
+| Pede umpan jauh, gas | Join FC, Menyerang |
+| Boleh tembak dari jauh | Join FC, Menyerang |
+| Awas offside, wasit cuma 1 | Join FC, Menyerang, hanya Sepak Bola |
+| 50:50 jangan dipaksa, Senin kerja | Join FC, Bertahan |
+| RB/LB dan RWB/LWB boleh bantu serangan | Video posisi, bagian 3 dan 4 |
+| Aturan balik berlaku untuk semua posisi, termasuk kiper | Video posisi, bagian 4 dan 5 |
 
 ## 5. Mode, jumlah pemain, dan formasi
 
@@ -331,9 +381,9 @@ Lengkapnya di bagian 3. Lawan memakai 4-4-2.
 
 Aturan balik ke posisi dan "Kalau lupa balik" ada di ketiga mode.
 
-### 7.7 Yang perlu diputuskan pemilik
+### 7.7 Giliran main futsal
 
-**Giliran main futsal.** Sekarang admin bisa mengisi 5 sampai 15 orang per tim, dan yang lebih dari 5 main bergantian. Usulan: di lapangan dan di video selalu 5, tetapi isian "orang per tim" untuk giliran tetap ada, terpisah dari formasi.
+**Giliran main futsal.** Sekarang admin bisa mengisi 5 sampai 15 orang per tim, dan yang lebih dari 5 main bergantian. Yang dikerjakan: di lapangan dan di video selalu 5, tetapi isian "orang per tim" untuk giliran tetap ada, terpisah dari formasi.
 
 ### 7.8 Sumber
 
