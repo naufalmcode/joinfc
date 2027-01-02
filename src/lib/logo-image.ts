@@ -21,15 +21,15 @@ export function toCanvas(image: Picture, max = SIZE, exact = false): HTMLCanvasE
   return canvas;
 }
 
-export function makeCutout(source: HTMLCanvasElement, options: CutoutOptions = DEFAULT_CUTOUT): Cutout {
+export function makeCutout(source: HTMLCanvasElement, options: CutoutOptions = DEFAULT_CUTOUT, hand?: Uint8Array): Cutout {
   const image = toCanvas(source, Math.max(source.width, source.height));
   const ctx = image.getContext("2d")!;
   const pixels = ctx.getImageData(0, 0, image.width, image.height);
   // The edge setting was made for pictures of 400 pixels
   const trim = Math.round(options.trim * Math.max(1, Math.max(image.width, image.height) / 400));
-  removeBackground(pixels.data, image.width, image.height, { ...options, trim });
+  removeBackground(pixels.data, image.width, image.height, { ...options, trim }, hand);
   ctx.putImageData(pixels, 0, 0);
-  return { source, options, image };
+  return { source, options, image, hand };
 }
 
 /** A logo as text to save: as sharp as fits, only smaller when it would be too heavy. */

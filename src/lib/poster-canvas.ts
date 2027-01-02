@@ -5,7 +5,8 @@ import { fontCss, type Part, type Writings } from "@/lib/poster-style";
 import type { Box, Layer, Outline, Picture } from "@/lib/poster-layers";
 import { cropFor, photoCells, type Framing, type PosterLayout } from "@/lib/poster-layout";
 
-export interface PosterPhoto extends Framing { image: HTMLImageElement }
+/** `original` is the photo before AI changed it. */
+export interface PosterPhoto extends Framing { image: HTMLImageElement; original?: HTMLImageElement }
 export interface Sponsor { name: string; logo: Picture | null }
 
 export interface Poster {

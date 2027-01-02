@@ -5,13 +5,16 @@ import { aiCutout, CUTOUT_SIZE } from "@/lib/ai-cutout";
 import { useI18n } from "@/lib/i18n";
 import { makeCutout } from "@/lib/logo-image";
 import type { Cutout } from "@/lib/poster-layers";
+import CutoutEditor from "./CutoutEditor";
+import PhotoAi from "./PhotoAi";
 import { DEFAULT_CUTOUT, type CutoutOptions } from "@/lib/remove-background";
 
 /** Fine control over removing the background of one picture. */
 export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChange: (cut: Cutout) => void }) {
   const { t } = useI18n();
   const { options } = cut;
-  const redo = (patch: Partial<CutoutOptions>) => onChange({ ...makeCutout(cut.source, { ...options, ...patch }), original: cut.original });
+  const redo = (patch: Partial<CutoutOptions>) => onChange({ ...makeCutout(cut.source, { ...options, ...patch }, cut.hand), original: cut.original });
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const original = cut.original ?? cut.source;
@@ -43,6 +46,10 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
   );
 
   return (
+    <div className="space-y-2">
+    <PhotoAi source={cut.source} cutout onResult={(result, cleared) => onChange({ ...makeCutout(result, cleared ? { ...DEFAULT_CUTOUT, auto: false } : options), original })} />
+    <button type="button" onClick={() => setEditing(true)} className="rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-2 text-white text-xs">🪄 {t("handTitle")}</button>
+    {editing && <CutoutEditor cut={cut} onClose={() => setEditing(false)} onDone={(hand) => { setEditing(false); onChange({ ...makeCutout(cut.source, options, hand), original: cut.original }); }} />}
     <details className="text-white text-xs">
       <summary className="cursor-pointer text-blue-400">{t("cutoutTitle")}</summary>
       <div className="space-y-2 mt-2">
@@ -58,20 +65,9 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
         {check(t("cutoutEverywhere"), "everywhere")}
         {slider(t("cutoutTolerance"), "tolerance", 8, 160)}
         {slider(t("cutoutTrim"), "trim", 0, 6)}
-        <p className="text-white">{t("cutoutTapHint")}</p>
-        <button type="button" className="block mx-auto cursor-crosshair rounded bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]"
-          onClick={(e) => {
-            const box = e.currentTarget.getBoundingClientRect();
-            redo({ picks: [...options.picks, { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height }] });
-          }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
-          <img src={cut.image.toDataURL("image/png")} alt={t("cutoutTitle")} className="block max-w-full max-h-64" />
-        </button>
-        <div className="flex gap-3">
-          {options.picks.length > 0 && <button type="button" onClick={() => redo({ picks: options.picks.slice(0, -1) })} className="text-blue-400 underline">{t("cutoutUndo")}</button>}
-          <button type="button" onClick={() => onChange(makeCutout(original, DEFAULT_CUTOUT))} className="text-blue-400 underline">{t("cutoutReset")}</button>
-        </div>
+        <button type="button" onClick={() => onChange(makeCutout(original, DEFAULT_CUTOUT))} className="h-10 px-3 rounded-lg bg-gray-600 hover:bg-gray-500 text-sm">{t("cutoutReset")}</button>
       </div>
     </details>
+    </div>
   );
 }

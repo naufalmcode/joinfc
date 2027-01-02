@@ -14,6 +14,8 @@ export interface Cutout {
   source: HTMLCanvasElement;
   options: CutoutOptions;
   image: HTMLCanvasElement;
+  /** Erased and restored by hand, for each pixel of the source. */
+  hand?: Uint8Array;
   /** The picture before AI removed its background. */
   original?: HTMLCanvasElement;
 }

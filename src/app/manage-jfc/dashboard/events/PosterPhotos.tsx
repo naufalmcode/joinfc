@@ -3,7 +3,8 @@
 import { useI18n } from "@/lib/i18n";
 import type { PosterPhoto } from "@/lib/poster-canvas";
 import { MAX_PHOTOS, POSTER_LAYOUTS, type PosterLayout } from "@/lib/poster-layout";
-import { readImage } from "@/lib/read-image";
+import { loadImage, readImage } from "@/lib/read-image";
+import PhotoAi from "./PhotoAi";
 import PosterAi from "./PosterAi";
 
 const LAYOUT_KEYS = { big: "layoutBig", columns: "layoutColumns", rows: "layoutRows", grid: "layoutGrid" } as const;
@@ -46,12 +47,12 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
         </label>
       )}
       {photos.map((photo, i) => (
-        <div key={photo.image.src} className="bg-gray-700/50 rounded-lg p-2">
+        <div key={(photo.original ?? photo.image).src} className="bg-gray-700/50 rounded-lg p-2">
           <div className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- already loaded in the browser */}
             <img src={photo.image.src} alt="" className="h-10 w-10 rounded object-cover" />
             <span className="text-white text-sm flex-1">{t("posterPhotoNumber")} {i + 1}</span>
-            <button type="button" onClick={() => onChange((list) => list.filter((_, n) => n !== i))} className="text-red-400 text-xs underline">{t("delete")}</button>
+            <button type="button" onClick={() => onChange((list) => list.filter((_, n) => n !== i))} className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs">{t("delete")}</button>
           </div>
           {SLIDERS.map((s) => (
             <label key={s.key} className="flex items-center gap-2 text-white text-xs mt-1">
@@ -60,6 +61,18 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
                 onChange={(e) => { const value = Number(e.target.value); onChange((list) => list.map((p, n) => (n === i ? { ...p, [s.key]: value } : p))); }} />
             </label>
           ))}
+          <div className="mt-2 space-y-2">
+            <PhotoAi source={photo.image} onResult={async (result) => {
+              const image = await loadImage(result.toDataURL("image/jpeg", 0.95));
+              if (image) onChange((list) => list.map((p) => (p.image === photo.image ? { ...p, image, original: p.original ?? p.image } : p)));
+            }} />
+            {photo.original && (
+              <button type="button" className="h-10 px-3 rounded-lg bg-gray-600 hover:bg-gray-500 text-white text-sm"
+                onClick={() => onChange((list) => list.map((p, n) => (n === i && p.original ? { ...p, image: p.original, original: undefined } : p)))}>
+                {t("aiPhotoUndo")}
+              </button>
+            )}
+          </div>
         </div>
       ))}
     </fieldset>

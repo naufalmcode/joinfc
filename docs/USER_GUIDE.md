@@ -160,9 +160,10 @@ Mengelola berita dan artikel:
 
 **AI di poster (opsional):**
 - *Hapus latar pakai AI*: tombol "Pisahkan orang dari latar" di Hapus latar (lanjutan). Gratis, diproses di perangkat; pertama kali mengunduh model (±26 MB).
+- *Atur gambar pakai AI*: ada di tiap foto poster, logo, sponsor, dan gambar tambahan. Pilih contoh perintah atau tulis sendiri. Contoh "Hapus latar logo, logonya tetap utuh" hanya membuang latar; logonya tetap dari gambar asli. Salinan kecil gambar dikirim ke Cloudflare. Pengaktifannya sama dengan Buat latar. Kalau belum aktif, perintahnya bisa disalin ke aplikasi AI lain.
 - *Buat latar pakai AI*: perlu diaktifkan sekali. 1) Buat akun gratis di dash.cloudflare.com. 2) Menu Workers AI → Use REST API → buat API Token, salin juga Account ID. 3) Di Vercel: Settings → Environment Variables → isi `CF_ACCOUNT_ID` dan `CF_AI_TOKEN` → Redeploy. Jangan kirim token lewat chat.
 
-**Poster:** selain logo, skor, foto, dan sponsor, ada **Gaya tulisan** (pilih tulisannya: semua, judul, tanggal, VS/skor, nama tim, pencetak gol, sponsor, atau #JoinTheGame; lalu atur font, ukuran, tebal, miring, warna, dan garis tepi), garis tepi logo, **Tambahan** tulisan atau gambar yang bisa digeser langsung di poster (pengaturannya sama), dan **Hapus latar (lanjutan)**: kepekaan warna, ketuk bagian yang mau dibuang, rapikan tepi. Semua diproses di perangkat, tidak disimpan.
+**Poster:** selain logo, skor, foto, dan sponsor, ada **Gaya tulisan** (pilih tulisannya: semua, judul, tanggal, VS/skor, nama tim, pencetak gol, sponsor, atau #JoinTheGame; lalu atur font, ukuran, tebal, miring, warna, dan garis tepi), garis tepi logo, **Tambahan** tulisan atau gambar yang bisa digeser langsung di poster (pengaturannya sama), dan **Hapus latar (lanjutan)**: kepekaan warna dan rapikan tepi. Tombol **Pilih warna dan hapus sendiri** membuka alat seperti Photoshop: ketuk warna lalu hapus, penghapus dan pengembali yang ukurannya bisa diatur, perbesar, dan urungkan. Semua diproses di perangkat, tidak disimpan.
 
 Di form event, klik ikon **ⓘ** di sebelah tiap kolom untuk melihat kegunaan dan cara mengisinya.
 
