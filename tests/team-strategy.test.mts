@@ -28,7 +28,7 @@ test("an unknown or missing strategy is the club's own", () => {
   assert.equal(cleanStrategy("gegenpress"), "gegenpress");
   assert.equal(strategyName(null, "id"), "Strategi Join FC");
   const own = strategyChapters(buildPositions("football", "4-4-2", []), "football", null, "id");
-  assert.deepEqual(own.chapters.map((c) => c.key), ["look", "space", "return", "passing", "shoot", "offside", "duel"]);
+  assert.deepEqual(own.chapters.map((c) => c.key), ["hold", "attack", "lost", "defend"]);
 });
 
 test("every formation has strategies that suit it", () => {
@@ -42,7 +42,7 @@ test("every strategy is animated for every formation, with the whole team and no
   for (const [type, id] of all) {
     const positions = buildPositions(type, id, []);
     const size = layoutTeam(positions, [], type).spots.length;
-    for (const key of STRATEGIES.filter((s) => s !== "joinfc")) for (const lang of ["id", "en"] as const) {
+    for (const key of STRATEGIES) for (const lang of ["id", "en"] as const) {
       const { chapters, labels } = strategyChapters(positions, type, key, lang);
       assert.equal(labels.length, size);
       assert.deepEqual(chapters.map((c) => c.key), ["hold", "attack", "lost", "defend"]);
@@ -108,11 +108,25 @@ test("the player is told what to do, by position, formation and strategy", () =>
   assert.ok(plain.duties === undefined && plain.steps[0].mine === undefined);
 });
 
+test("the team video of the club's own tactics is about the whole team and keeps every rule", () => {
+  const texts = (type: GameType, id: string) => strategyChapters(buildPositions(type, id, []), type, null, "id").chapters.flatMap((c) => c.texts).join("|");
+  const football = texts("football", "4-3-3 (Defend)");
+  for (const rule of [/teman yang kosong/i, /ruang kosong/i, /balik/i, /umpan pendek/i, /umpan jauh/i, /tembak/i, /offside/i, /50:50/, /senin kerja/i, /wasit/i]) assert.match(football, rule);
+  for (const [type, id] of all) {
+    const { chapters, labels } = strategyChapters(buildPositions(type, id, []), type, null, "id");
+    const text = texts(type, id);
+    assert.equal(/offside/i.test(text), type === "football", id);
+    // Nobody is singled out, by name or by mark
+    assert.ok(!/\bkamu\b/i.test(text) && !labels.some((l) => new RegExp(`\\b${l}\\b`).test(text)), id);
+    assert.ok(chapters.every((c) => !c.duties && c.steps.every((s) => s.mine === undefined && s.runner === undefined)), id);
+  }
+});
+
 test("the club's own tactics are played in the formation, by the player who watches", () => {
   for (const [type, id] of all) {
     const positions = buildPositions(type, id, []);
     const { spots } = layoutTeam(positions, [], type);
-    for (const lang of ["id", "en"] as const) for (const me of [undefined, ...spots.keys()]) {
+    for (const lang of ["id", "en"] as const) for (const me of spots.keys()) {
       const { chapters, labels } = strategyChapters(positions, type, null, lang, me);
       assert.equal(labels.length, spots.length);
       assert.equal(chapters.some((c) => c.key === "offside"), type === "football");
@@ -122,9 +136,7 @@ test("the club's own tactics are played in the formation, by the player who watc
         assert.ok(c.texts[i].length > 5 && c.texts[i].length <= 120 && !c.texts[i].includes("undefined"), at);
         assert.equal(s.mates.length, spots.length, at);
         assert.equal(s.mine, me, at);
-        // The team video speaks about the team
-        if (me === undefined) assert.ok(!c.duties && !/\bkamu\b/i.test(lang === "id" ? c.texts[i] : ""), at);
-        else assert.ok(c.duties![i].length > 5 && c.duties![i].length <= 110, at);
+        assert.ok(c.duties![i].length > 5 && c.duties![i].length <= 110, at);
         const people = [...s.mates, ...s.foes];
         people.forEach((a, n) => {
           assert.ok(a[0] >= 0.03 && a[0] <= 0.97 && a[1] >= 0.03 && a[1] <= 0.97, `${at}: ${a}`);

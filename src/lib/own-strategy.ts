@@ -1,5 +1,6 @@
 // The club's own tactics, played in the chosen formation: by the player who
-// watches, or by an example player when the whole team is shown.
+// watches, or by an example player when it is not for their position.
+// The video of the whole team is in team-strategy.ts.
 // Pure functions only, no "@/" imports, so the tests can load this file.
 import type { Point, Step } from "./position-guide.ts";
 import { strategyTips, type Tip } from "./strategy-guide.ts";
@@ -9,7 +10,7 @@ type Lang = "id" | "en";
 type Line = readonly [string, string];
 type Row = "keeper" | "back" | "mid" | "front";
 
-/** What the team video says; X is the position of the example player. */
+/** Said about somebody else; X is the position of the example player. */
 const TEAM: Record<string, Line[]> = {
   look: [["Yang pegang bola angkat kepala, lihat teman dulu.", "Whoever has the ball looks up for teammates first."], ["Dua teman dijaga lawan. Satu lagi kosong!", "Two teammates are marked. One is free!"], ["Oper ke teman yang kosong.", "Pass to the teammate who is free."]],
   space: [["Teman pegang bola dan ditekan. X tertutup lawan.", "A teammate is under pressure. X is blocked."], ["X jangan diam. Lari ke ruang kosong, bantu teman.", "X does not stand still: run into space and help."], ["Sekarang X gampang dioper.", "Now it is easy to pass to X."]],
@@ -175,7 +176,7 @@ function scenes(key: string, home: Point[], actor: number): { top: number; list:
   } };
 }
 
-export function ownChapters(home: Point[], labels: string[], gameType: string | null, lang: Lang, me?: number): Tip[] {
+export function ownChapters(home: Point[], labels: string[], gameType: string | null, lang: Lang, me: number): Tip[] {
   const n = lang === "id" ? 0 : 1;
   const { who, keeper, back, front, bottom, top } = squad(home);
   const row = (i: number): Row => (i === keeper ? "keeper" : back.includes(i) ? "back" : front.includes(i) ? "front" : "mid");
@@ -185,7 +186,7 @@ export function ownChapters(home: Point[], labels: string[], gameType: string | 
 
   return strategyTips(gameType, lang).map((tip) => {
     const { key } = tip;
-    const actor = me !== undefined && does(key, me) ? me : example[key];
+    const actor = does(key, me) ? me : example[key];
     const { top: highest, list } = scenes(key, home, actor);
     const place = home.map(([x, y], i): Point => (i === keeper ? [0.5, 0.06] : [x, 0.28 + (top > bottom ? (y - bottom) / (top - bottom) : 0) * (highest - 0.28)]));
     const steps = list(place).map((scene): Step => {
@@ -200,7 +201,7 @@ export function ownChapters(home: Point[], labels: string[], gameType: string | 
       const [x, y] = typeof scene.ball === "number" ? placed.mates[scene.ball] : placed.foes[0];
       return {
         team: true, zone: "normal", me: placed.mates[actor], ...placed, holder: typeof scene.ball === "number" ? scene.ball : "foe", runner: actor,
-        ball: scene.loose ?? (scene.rest?.goal ? [0.5, 0.99] : [x + 0.045, y + (theirs ? -0.02 : 0.02)]), ...scene.rest, ...(me === undefined ? {} : { mine: me }),
+        ball: scene.loose ?? (scene.rest?.goal ? [0.5, 0.99] : [x + 0.045, y + (theirs ? -0.02 : 0.02)]), ...scene.rest, mine: me,
       };
     });
     const texts = TEAM[key].map((line) => line[n].replace(/\bX\b/g, labels[actor]));
@@ -208,7 +209,7 @@ export function ownChapters(home: Point[], labels: string[], gameType: string | 
       key, title: tip.title, steps,
       // "Kamu" only when it really is the player who watches; the first tip tells left from right, which differs per formation
       texts: me === actor ? tip.texts.map((text, i) => (key === "look" && i === 1 ? texts[i] : text)) : texts,
-      ...(me === undefined ? {} : { duties: steps.map(() => DUTY[key][row(me)][n]) }),
+      duties: steps.map(() => DUTY[key][row(me)][n]),
     };
   });
 }

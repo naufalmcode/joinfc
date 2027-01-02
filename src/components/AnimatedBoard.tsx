@@ -118,6 +118,14 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         {running ? <><span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />{t("videoPlaying")}</>
           : atEnd ? `✓ ${t("videoDone")}` : `⏸ ${t("videoPaused")}`}
       </p>
+      <div className="mx-auto mb-3 flex max-w-[280px] gap-1" aria-hidden="true">
+        {steps.map((_, i) => (
+          <span key={i} className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-600">
+            {i <= index && <span key={`${chapter}-${running}`} className={`block h-full bg-yellow-400 ${i === index && running ? "video-fill" : ""}`}
+              style={i === index && running ? { animationDuration: `${duration}ms` } : undefined} />}
+          </span>
+        ))}
+      </div>
       <svg ref={board} viewBox="-2 -5 104 150" className="w-full max-w-[280px] mx-auto block rounded-lg touch-pan-y select-none cursor-grab" role="img" aria-label={`${title}: ${text}`}
         onPointerDown={(e) => { swipe.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerUp={(e) => {
@@ -180,14 +188,6 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         )}
       </svg>
 
-      <div className="mx-auto mt-2 flex max-w-[280px] gap-1" aria-hidden="true">
-        {steps.map((_, i) => (
-          <span key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-gray-600">
-            {i <= index && <span key={`${chapter}-${running}`} className={`block h-full bg-yellow-400 ${i === index && running ? "video-fill" : ""}`}
-              style={i === index && running ? { animationDuration: `${duration}ms` } : undefined} />}
-          </span>
-        ))}
-      </div>
       {chapters.length > 1 && <p className="mt-2 text-center text-xs text-white">👈 {t("guideSwipe")} 👉</p>}
 
       {/* Room for the longest sentence, so that the buttons stay where they are */}

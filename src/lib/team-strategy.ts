@@ -32,6 +32,8 @@ interface Move {
   goal?: boolean;
   zone?: Step["zone"];
   sign?: string;
+  /** Only where offside exists. */
+  football?: boolean;
   text: Line;
 }
 interface Style { name: string; about: Line; hold: Move[]; attack: Move[]; lost: Move[]; defend: Move[] }
@@ -44,6 +46,32 @@ const middle: Shape = { line: 0.27, top: 0.64, width: 0.85 };
 const low: Shape = { line: 0.2, top: 0.54, width: 0.78 };
 const bus: Shape = { line: 0.15, top: 0.4, width: 0.66 };
 const box: [Who, Point] = ["front", [0.5, 0.88]];
+
+/** The club's own rules, played by the whole team. What one player does is in own-strategy.ts. */
+const OWN: Omit<Style, "name" | "about"> = {
+  hold: [
+    { shape: wide, ball: "back", text: ["Yang pegang bola lihat dulu, cari teman yang kosong.", "Whoever has the ball looks first for a teammate who is free."] },
+    { shape: wide, ball: "mid", runs: [["mid2", [0.34, 0.56]], ["wing", [0.84, 0.66]]], text: ["Yang tidak pegang bola cari ruang kosong dan bantu teman.", "Those without the ball find free space and help."] },
+    { shape: wide, ball: "mid2", text: ["Utamakan umpan pendek. Lebih gampang sampai.", "Short passes first. They arrive more easily."] },
+  ],
+  attack: [
+    { shape: normal, ball: "mid", text: ["Maju bareng dengan umpan pendek. Jangan selalu umpan jauh.", "Go forward together with short passes, not always long ones."] },
+    { shape: wide, ball: "wing", runs: [["wing", [0.86, 0.72]]], text: ["Ada teman jauh yang kosong dan pede? Umpan jauh, gas aja!", "Somebody far away is free and you feel confident? Play it long!"] },
+    { shape: { ...wide, top: 0.72 }, ball: "wing", deep: 0.78, football: true, text: ["Awas offside! Yang depan tunggu sejajar bek lawan. Wasit cuma 1, bisa salah.", "Mind offside: forwards wait level with their defence. The 1 referee can be wrong."] },
+    { shape: wide, ball: "mid", runs: [["mid", [0.5, 0.62]]], text: ["Bola balik ke tengah. Depan terbuka? Boleh coba dari jauh.", "Back to the middle. Open ahead? Try one from far."] },
+    { shape: wide, ball: "mid", runs: [["mid", [0.5, 0.64]]], goal: true, text: ["Tembak! Tidak gol juga tidak apa-apa.", "Shoot! No goal is no problem."] },
+  ],
+  lost: [
+    { shape: wide, ball: [0.62, 0.6], runs: [["fullback", [0.86, 0.74]]], zone: "danger", text: ["Bola hilang saat ada yang maju. Tempatnya jadi kosong!", "The ball is lost while somebody is forward. Their place is empty!"] },
+    { shape: normal, ball: [0.62, 0.56], press: 1, text: ["Yang terdekat menahan bola, yang lain mulai turun.", "The nearest one delays the ball, the others start to drop."] },
+    { shape: middle, ball: [0.6, 0.5], press: 1, zone: "safe", text: ["Semua mau capek: balik lagi ke posisi semula.", "Everyone works hard: back to where they were."] },
+  ],
+  defend: [
+    { shape: middle, ball: [0.4, 0.56], press: 1, text: ["Satu orang dekati bola, yang lain rapat jaga ruang.", "One goes to the ball, the others stay close and guard the space."] },
+    { shape: middle, ball: [0.44, 0.5], press: 1, text: ["Bola 50:50 jangan terlalu dipaksa. Ingat, Senin kerja!", "Do not force a 50:50 ball. Remember, work on Monday!"] },
+    { shape: normal, ball: "mid", zone: "safe", text: ["Dapat bola? Tenang, oper pendek lagi ke teman yang kosong.", "Won it? Stay calm and pass short to a free teammate."] },
+  ],
+};
 
 const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
   control: {
@@ -382,11 +410,13 @@ export function strategyChapters(positions: MatchPosition[], gameType: string | 
   const home = spots.map((s): Point => [s.x, s.y]);
   const labels = spots.map((s) => s.label);
   const me = mine !== undefined && mine >= 0 && mine < spots.length ? mine : undefined;
-  if (!strategy || strategy === "joinfc") return { labels, chapters: ownChapters(home, labels, gameType, lang, me) };
+  const own = !strategy || strategy === "joinfc";
+  if (own && me !== undefined) return { labels, chapters: ownChapters(home, labels, gameType, lang, me) };
+  const style = own ? OWN : STYLES[strategy];
   return {
     labels,
     chapters: PHASES.map(({ key, title }) => {
-      const moves = STYLES[strategy][key];
+      const moves = style[key].filter((m) => !m.football || gameType === "football");
       const steps = animate(home, moves);
       return {
         key, title: title[n], texts: moves.map((m) => m.text[n]),

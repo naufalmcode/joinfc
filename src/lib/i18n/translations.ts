@@ -378,7 +378,7 @@ export const translations = {
     resolutionSaved: "Disimpan dengan ukuran",
     resolutionHint: "Membesarkan gambar kecil tidak menambah detailnya.",
     resolutionFailed: "Poster terlalu besar untuk HP ini. Pilih resolusi yang lebih kecil.",
-    videoPlaying: "Video sedang main",
+    videoPlaying: "Video sedang berjalan",
     videoPaused: "Dijeda",
     videoDone: "Selesai",
     guideMine: "Khusus kamu",
