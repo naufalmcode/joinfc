@@ -23,6 +23,7 @@ import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
 import { cleanSurface } from "@/lib/surface";
+import { layoutTeam } from "@/lib/pitch-layout";
 import PriorityPopup from "@/components/PriorityPopup";
 import { eventTypeName, eventTypeOf, matchup } from "@/lib/event-type";
 import { phoneInput } from "@/lib/player-rules";
@@ -53,6 +54,7 @@ interface EventDetail {
   status: string;
   gameType: string | null;
   surface: string | null;
+  strategy: string | null;
   teamInfo: string | null;
   matchMode: boolean;
   teamCount: number;
@@ -176,6 +178,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const hasTeams = event.matchMode && event.registrations.some((r) => r.teamNumber !== null);
   const myTeam = mine?.teamNumber ? teams[mine.teamNumber - 1] : undefined;
   const myPosition = positions.find((p) => p.id === mine?.assignedPosition);
+  // The same order as in the line-ups; -1 for a futsal player who comes on later
+  const myPlace = mine?.teamNumber ? layoutTeam(positions, event.registrations.filter((r) => r.teamNumber === mine.teamNumber)
+    .sort((a, b) => (a.turn ?? 0) - (b.turn ?? 0)).map((r) => ({ name: r.id, assignedPosition: r.assignedPosition })), event.gameType).spots.findIndex((s) => s.name === mine.id) : -1;
   const guideLink = (posId: string) => (
     <button type="button" onClick={() => setGuideFor(posId)} className="block mx-auto mt-1 px-2 py-1 text-xs text-blue-300 underline hover:text-blue-200">
       👀 {t("guideOpen")}
@@ -302,9 +307,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <div className="mt-4 font-normal"><PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} /></div>
                 )}
                 <div className="mt-8 border-t border-gray-600 pt-6 font-normal">
-                  <h3 className="text-lg font-bold">{t("strategyTitle")}</h3>
-                  <p className="mt-1 mb-4 text-sm text-white">{t("strategyHint")}</p>
-                  <StrategyGuide gameType={event.gameType} />
+                  <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} mine={myPlace} />
                 </div>
               </div>
             ) : (
@@ -455,9 +458,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {/* Players with a team have it under their position guide */}
             {!myTeam && (
               <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6 text-center">
-                <h2 className="text-xl font-bold">{t("strategyTitle")}</h2>
-                <p className="mt-1 mb-4 text-sm">{t("strategyHint")}</p>
-                <StrategyGuide gameType={event.gameType} />
+                <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} />
               </div>
             )}
             <div ref={rules} className="mt-6"><MatchGuide tryIt={false} defaultOpen={justRegistered} /></div>

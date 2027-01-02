@@ -3,12 +3,13 @@
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
-import { LOGO_NAME_MAX } from "@/lib/logo-rules";
-import { readCutout } from "@/lib/logo-image";
+import { LOGO_NAME_MAX, LOGO_RESOLUTIONS, type LogoResolution } from "@/lib/logo-rules";
+import { LOGO_SIZE_MAX, logoToSave, readCutout } from "@/lib/logo-image";
 import type { Cutout } from "@/lib/poster-layers";
 import CutoutControls from "../events/CutoutControls";
 
 interface Logo { id: string; name: string; image: string; kind: string }
+const RESOLUTION_KEYS = { original: "resolutionOriginal", "512": "resolutionSmall", "1024": "resolutionNormal", "2048": "resolutionLarge" } as const;
 const KINDS = [["joinfc", "logoKindClub"], ["sponsor", "logoKindSponsor"]] as const;
 
 const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
@@ -21,7 +22,9 @@ export default function LogosPage() {
   // The chosen file, with and without its background, until it is saved
   const [cut, setCut] = useState<Cutout | null>(null);
   const [strip, setStrip] = useState(true);
-  const image = useMemo(() => (cut ? (strip ? cut.image : cut.original ?? cut.source).toDataURL("image/png") : ""), [cut, strip]);
+  const [resolution, setResolution] = useState<LogoResolution>("original");
+  const made = useMemo(() => (cut ? logoToSave(strip ? cut.image : cut.original ?? cut.source, resolution) : null), [cut, strip, resolution]);
+  const image = made?.url ?? "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // A saved logo opened to look at
@@ -73,7 +76,7 @@ export default function LogosPage() {
         <label className="block text-white text-sm">{t("logoFile")}
           <input ref={fileInput} type="file" accept="image/*" required className={`${ic} mt-1`}
             onChange={async (e) => {
-              setCut(await readCutout(e.target.files?.[0]));
+              setCut(await readCutout(e.target.files?.[0], LOGO_SIZE_MAX));
               setStrip(true);
             }} />
         </label>
@@ -83,7 +86,7 @@ export default function LogosPage() {
             {/* The squares show which parts are see-through */}
             <div className="flex justify-center rounded-lg p-2 bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]">
               {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
-              <img src={image} alt={name || t("logoPreview")} className="max-h-48 max-w-full" />
+              <img src={image} alt={name || t("logoPreview")} className="max-h-72 max-w-full" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               {([[true, "logoStrip"], [false, "logoKeep"]] as const).map(([value, key]) => (
@@ -94,6 +97,12 @@ export default function LogosPage() {
               ))}
             </div>
             {strip && <CutoutControls cut={cut} onChange={setCut} />}
+            <label className="block text-white text-sm">{t("resolution")}
+              <select value={resolution} onChange={(e) => setResolution(e.target.value as LogoResolution)} className={`${ic} mt-1`}>
+                {LOGO_RESOLUTIONS.map((r) => <option key={r} value={r}>{t(RESOLUTION_KEYS[r])}{r === "original" ? "" : ` (${r} px)`}</option>)}
+              </select>
+            </label>
+            {made && <p className="text-white text-xs">{t("resolutionSaved")}: {made.width}×{made.height}. {t("resolutionHint")}</p>}
           </div>
         )}
         {error && <p role="alert" className="text-red-400 text-sm">{error}</p>}

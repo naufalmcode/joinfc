@@ -23,6 +23,12 @@ export interface Step {
   goal?: "ours" | "theirs";
   /** The teammate who covers for me. */
   runner?: number;
+  /** A whole team is shown, so nobody is "you". */
+  team?: boolean;
+  /** Which of the team is the player who watches. */
+  mine?: number;
+  /** Teammates whose run gets an arrow. */
+  runners?: number[];
   /** Places I look at. */
   look?: Point[];
   /** Height of the offside line. */

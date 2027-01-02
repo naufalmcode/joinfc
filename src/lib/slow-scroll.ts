@@ -10,10 +10,6 @@ export function slowScrollTo(element: HTMLElement, { wait = 1500, duration = 400
     events.forEach((e) => window.removeEventListener(e, stop));
   };
   const timer = setTimeout(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.scrollTo({ top: target(), behavior: "instant" });
-      return stop();
-    }
     const from = window.scrollY;
     const began = performance.now();
     const tick = (now: number) => {

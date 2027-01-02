@@ -4,7 +4,7 @@
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
   | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
-  | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions";
+  | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions" | "strategy";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
   id: {
@@ -29,6 +29,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     court: ["Letak pemain di gambar lapangan futsal, dari menu Formasi.", "Biarkan bawaan kalau tidak punya formasi sendiri."],
     teamCount: ["Berapa tim yang akan dibuat.", "Misalnya 2. Total slot = jumlah tim × pemain per tim."],
     choiceMode: ["Cara pemain memilih posisi saat daftar.", "Satu posisi saja, urutkan sebagian (minimal 1), atau wajib urutkan semua."],
+    strategy: ["Cara main tim. Animasinya tampil ke pemain, mengikuti formasi.", "Yang bertanda bintang cocok untuk formasi ini, tapi semua boleh dipilih. Bawaannya Strategi Join FC."],
     positions: ["Posisi yang ada di tiap tim dan berapa orang di tiap posisi.", "Pilih posisinya, isi jumlah orang di kotak angka, ✕ untuk menghapus, atau tambah posisi baru."],
   },
   en: {
@@ -51,6 +52,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     gameType: ["Decides the formations offered and the pitch drawing.", "Pick what you play: Futsal, Mini Soccer or Football."],
     formation: ["How one team lines up. The positions below are filled in for you.", "Pick a formation or the players per team. You can still change positions."],
     court: ["Where players stand on the futsal drawing, from the Formations menu.", "Keep the default if you have not made your own."],
+    strategy: ["How the team plays. Players see it animated in the formation.", "Those under the star suit this formation, but any can be chosen. Join FC tactics is the default."],
     teamCount: ["How many teams to make.", "For example 2. Places = teams × players per team."],
     choiceMode: ["How players choose positions when registering.", "One position, rank some (at least 1), or rank them all."],
     positions: ["The positions in each team and how many players each takes.", "Pick the position, enter the number, ✕ removes it, or add another."],

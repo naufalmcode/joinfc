@@ -6,6 +6,8 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
 import FormationEditor, { builtInFormations, type SavedFormation } from "./FormationEditor";
 import FormationPitch from "@/components/FormationPitch";
+import StrategyModal from "@/components/StrategyModal";
+import { positionsFromSlots } from "@/lib/custom-formation";
 
 const btn = "px-3 py-1.5 rounded text-xs font-medium text-white transition";
 
@@ -14,6 +16,8 @@ export default function FormationsPage() {
   const [own, setOwn] = useState<SavedFormation[]>([]);
   const [open, setOpen] = useState<{ start: SavedFormation; editing: boolean } | null>(null);
   const [removing, setRemoving] = useState<SavedFormation | null>(null);
+  const [watching, setWatching] = useState<SavedFormation | null>(null);
+  const [strategy, setStrategy] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -48,6 +52,7 @@ export default function FormationsPage() {
       </div>
       <FormationPitch slots={f.slots} />
       <div className="mt-auto flex flex-wrap gap-2">
+        <button type="button" onClick={() => setWatching(f)} className={`${btn} bg-green-600 hover:bg-green-700`}>▶ {t("strategyLabel")}</button>
         {mine && <button type="button" onClick={() => setOpen({ start: f, editing: true })} className={`${btn} bg-blue-600 hover:bg-blue-700`}>{t("edit")}</button>}
         <button type="button" onClick={() => setOpen({ start: f, editing: false })} className={`${btn} bg-gray-600 hover:bg-gray-500`}>{t("formationCopy")}</button>
         {mine && <button type="button" onClick={() => setRemoving(f)} className={`${btn} bg-red-700 hover:bg-red-600`}>{t("delete")}</button>}
@@ -81,6 +86,10 @@ export default function FormationsPage() {
             <div className={grid}>{builtInFormations().map((f) => card(f, false))}</div>
           </section>
         </>
+      )}
+      {watching && (
+        <StrategyModal title={`${t("formationLabel")} ${watching.name}`} gameType={watching.gameType} positions={positionsFromSlots(watching.gameType, watching.slots, [])}
+          strategy={strategy} onChange={setStrategy} onClose={() => setWatching(null)} />
       )}
       <ConfirmModal open={!!removing} message={`${t("formationDeleteAsk")} ${removing?.name ?? ""}?`} confirmText={t("delete")} cancelText={t("cancel")}
         onConfirm={remove} onCancel={() => setRemoving(null)} />

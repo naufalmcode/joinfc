@@ -2,7 +2,7 @@
 // Pure functions only, no "@/" imports, so the tests can load this file.
 import type { Point, Step } from "./position-guide.ts";
 
-export interface Tip { key: string; title: string; steps: Step[]; texts: string[] }
+export interface Tip { key: string; title: string; steps: Step[]; texts: string[]; /** What the player who watches does, per step. */ duties?: string[] }
 /** Indonesian, English. */
 type Line = readonly [string, string];
 type Move = readonly [Partial<Step> & { me: Point }, Line];

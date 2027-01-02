@@ -9,8 +9,8 @@ import { parseResult, sideNames } from "@/lib/match-result";
 import { parseTeamInfo } from "@/lib/team-info";
 import { loadLogo } from "@/lib/team-canvas";
 import { eventTypeName, eventTypeOf, INTERNAL, SPARRING } from "@/lib/event-type";
-import { drawPoster, type PosterPhoto } from "@/lib/poster-canvas";
-import { POSTER_SIZES, type PosterLayout, type PosterSizeId } from "@/lib/poster-layout";
+import { drawPoster, type Poster, type PosterPhoto } from "@/lib/poster-canvas";
+import { POSTER_RESOLUTIONS, POSTER_SIZES, posterScale, type PosterLayout, type PosterResolution, type PosterSizeId } from "@/lib/poster-layout";
 import PosterPhotos from "./PosterPhotos";
 import PosterSponsors, { MAX_SPONSORS, type SponsorRow } from "./PosterSponsors";
 import { loadImage } from "@/lib/read-image";
@@ -28,6 +28,7 @@ const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 const TEXT_COLOR = "#ffffff";
 const HASHTAG_COLOR = "#4ade80";
 
+const RESOLUTION_KEYS = { photo: "resolutionPhoto", "0.5": "resolutionSmall", "1": "resolutionNormal", "1.5": "resolutionLarge", "2": "resolutionLargest" } as const;
 const SIZE_KEYS = { feed: "sizeFeed", square: "sizeSquare", story: "sizeStory", landscape: "sizeLandscape" } as const;
 
 export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
@@ -55,6 +56,9 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [photos, setPhotos] = useState<PosterPhoto[]>([]);
   const [layout, setLayout] = useState<PosterLayout>("big");
   const [sizeId, setSizeId] = useState<PosterSizeId>("feed");
+  const [resolution, setResolution] = useState<PosterResolution>("photo");
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [sponsors, setSponsors] = useState<SponsorRow[]>([]);
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
     const { width, height } = POSTER_SIZES.find((x) => x.id === sizeId)!;
     const canvas = document.createElement("canvas");
-    const boxes = drawPoster(canvas, {
+    const content: Poster = {
       width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
       title: `${eventTypeName(kind)} Match`.toUpperCase(),
       subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
@@ -99,8 +103,8 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
       logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, color, accent, outlines, layers,
-    });
-    return { canvas, boxes };
+    };
+    return { canvas, boxes: drawPoster(canvas, content), content };
   }, [ev, kind, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, outlines, layers, t]);
 
   useEffect(() => {
@@ -119,11 +123,25 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const moveLayer = (id: number, to: (l: Layer) => { x: number; y: number }) =>
     setLayers((list) => list.map((l) => (l.id === id ? { ...l, ...to(l) } : l)));
 
-  function download() {
-    const link = document.createElement("a");
-    link.href = poster.canvas.toDataURL("image/png");
-    link.download = `poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
-    link.click();
+  const scaleOf = (choice: PosterResolution) => posterScale(choice, layout,
+    photos.map(({ image, zoom, x, y }) => ({ width: image.width, height: image.height, zoom, x, y })), poster.content.width, poster.content.height);
+
+  /** The preview has the usual size; the file is drawn again in the chosen one. */
+  async function download() {
+    setSaving(true);
+    setFailed(false);
+    const canvas = document.createElement("canvas");
+    drawPoster(canvas, poster.content, scaleOf(resolution));
+    const file = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+    if (file) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = `poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+    }
+    setFailed(!file);
+    setSaving(false);
   }
 
   return (
@@ -224,8 +242,17 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
               }} />
           ))}
         </div>
-        <button type="button" onClick={download}
-          className="block w-full text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t("posterDownload")}</button>
+        <label className="block text-white text-sm">{t("resolution")}
+          <select value={resolution} onChange={(e) => setResolution(e.target.value as PosterResolution)} className={`${ic} mt-1`}>
+            {POSTER_RESOLUTIONS.map((r) => {
+              const scale = scaleOf(r);
+              return <option key={r} value={r}>{t(RESOLUTION_KEYS[r])} ({Math.round(poster.content.width * scale)}×{Math.round(poster.content.height * scale)})</option>;
+            })}
+          </select>
+        </label>
+        {failed && <p role="alert" className="text-red-400 text-sm">{t("resolutionFailed")}</p>}
+        <button type="button" onClick={download} disabled={saving}
+          className="disabled:opacity-50 block w-full text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t(saving ? "loading" : "posterDownload")}</button>
         <button type="button" onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("close")}</button>
       </div>
     </div>

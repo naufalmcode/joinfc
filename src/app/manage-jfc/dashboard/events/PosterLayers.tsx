@@ -29,7 +29,7 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
     const files = Array.from(input.files ?? []);
     input.value = "";
     for (const [i, file] of files.entries()) {
-      const cut = await readCutout(file, 900);
+      const cut = await readCutout(file);
       if (cut) add({ id: Date.now() + i, type: "image", x: 0.5, y: 0.5, size: 0.35, cut, outline: { width: 0, color: "#ffffff" } });
     }
   }

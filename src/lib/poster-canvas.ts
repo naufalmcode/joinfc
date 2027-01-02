@@ -34,39 +34,43 @@ export interface Poster {
 const silhouettes = new WeakMap<Picture, { key: string; canvas: HTMLCanvasElement }>();
 
 /** The picture with a line around its shape, on a canvas that is `width` larger on every side. */
-function outlined(image: Picture, w: number, h: number, outline: Outline): HTMLCanvasElement {
+function outlined(image: Picture, w: number, h: number, outline: Outline, scale: number): HTMLCanvasElement {
   const t = outline.width;
-  const key = `${Math.round(w)}x${Math.round(h)} ${t} ${outline.color}`;
+  const key = `${Math.round(w)}x${Math.round(h)} ${t} ${outline.color} ${scale}`;
   const known = silhouettes.get(image);
   if (known?.key === key) return known.canvas;
 
   const make = () => {
     const c = document.createElement("canvas");
-    c.width = Math.ceil(w + 2 * t);
-    c.height = Math.ceil(h + 2 * t);
-    return [c, c.getContext("2d")!] as const;
+    c.width = Math.ceil((w + 2 * t) * scale);
+    c.height = Math.ceil((h + 2 * t) * scale);
+    const ctx = c.getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
+    return [c, ctx] as const;
   };
   const [shape, shapeCtx] = make();
-  shapeCtx.drawImage(image, t, t, w, h);
+  shapeCtx.drawImage(image, t * scale, t * scale, w * scale, h * scale);
   shapeCtx.globalCompositeOperation = "source-in";
   shapeCtx.fillStyle = outline.color;
   shapeCtx.fillRect(0, 0, shape.width, shape.height);
   // The shape drawn all around a circle makes the line
   const [canvas, ctx] = make();
-  for (let i = 0; i < 32; i++) ctx.drawImage(shape, Math.cos((i * Math.PI) / 16) * t, Math.sin((i * Math.PI) / 16) * t);
-  ctx.drawImage(image, t, t, w, h);
+  for (let i = 0; i < 32; i++) ctx.drawImage(shape, Math.cos((i * Math.PI) / 16) * t * scale, Math.sin((i * Math.PI) / 16) * t * scale);
+  ctx.drawImage(image, t * scale, t * scale, w * scale, h * scale);
   silhouettes.set(image, { key, canvas });
   return canvas;
 }
 
-/** Draws on the canvas and says where the added layers ended up. */
-export function drawPoster(canvas: HTMLCanvasElement, p: Poster): Box[] {
+/** Draws on the canvas, `scale` times as large, and says where the added layers ended up. */
+export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box[] {
   const { width: W, height: H } = p;
   // Everything was drawn up for 1080 x 1350; shorter posters shrink it
   const u = Math.min(1, H / 1350);
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = Math.round(W * scale);
+  canvas.height = Math.round(H * scale);
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingQuality = "high";
   const family = getComputedStyle(document.body).fontFamily || "sans-serif";
   const font = (size: number, weight = 700) => { ctx.font = `${weight} ${size}px ${family}`; };
   ctx.textAlign = "center";
@@ -112,7 +116,8 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster): Box[] {
   const picture = (image: Picture, x: number, y: number, w: number, h: number, outline: Outline) => {
     if (outline.width === 0) return ctx.drawImage(image, x - w / 2, y - h / 2, w, h);
     const t = outline.width;
-    ctx.drawImage(outlined(image, w, h, outline), x - w / 2 - t, y - h / 2 - t);
+    const edged = outlined(image, w, h, outline, scale);
+    ctx.drawImage(edged, x - w / 2 - t, y - h / 2 - t, edged.width / scale, edged.height / scale);
   };
   const inside = (image: Picture, x: number, y: number, size: number) => {
     const scale = size / Math.max(image.width, image.height);

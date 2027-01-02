@@ -19,11 +19,18 @@ test("an admin keeps several named logos", async () => {
   const boss = await admin();
   for (const name of [" Garuda FC ", "Rajawali"]) assert.equal((await boss.post("/api/logos", { name, image })).status, 201);
   assert.equal((await boss.post("/api/logos", { name: " ", image })).error, "logoName");
-  for (const bad of ["", "https://example.com/a.png", "data:text/html;base64,AAAA", `data:image/png;base64,${"A".repeat(800_000)}`]) {
+  for (const bad of ["", "https://example.com/a.png", "data:text/html;base64,AAAA", `data:image/png;base64,${"A".repeat(3_100_000)}`]) {
     assert.equal((await boss.post("/api/logos", { name: "X", image: bad })).error, "logoImage");
   }
   const list = (await boss.get("/api/logos")).data;
   assert.deepEqual(list.map((l: { name: string }) => l.name), ["Garuda FC", "Rajawali"]);
+  // The picture comes on its own, for admins only
+  assert.equal(list[0].image, `/api/logos/${list[0].id}/image`);
+  assert.equal((await visitor().get(list[0].image)).status, 401);
+  const picture = await boss.get(list[0].image);
+  assert.equal(picture.status, 200);
+  assert.ok(picture.text.includes("PNG"));
+  assert.equal((await boss.get("/api/logos/x/image")).status, 404);
   assert.equal((await boss.del(`/api/logos/${list[0].id}`)).status, 200);
   assert.equal((await boss.get("/api/logos")).data.length, 1);
 });

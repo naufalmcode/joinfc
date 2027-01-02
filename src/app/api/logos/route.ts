@@ -6,7 +6,9 @@ import { asText, errorResponse, readJson, successResponse } from "@/lib/api-util
 
 export async function GET() {
   if (!(await validateAdminSession())) return errorResponse("Unauthorized", 401);
-  return successResponse(await prisma.logo.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, image: true, kind: true } }));
+  const logos = await prisma.logo.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, kind: true } });
+  // The pictures come one by one: together they can be too much for one answer
+  return successResponse(logos.map((logo) => ({ ...logo, image: `/api/logos/${logo.id}/image` })));
 }
 
 export async function POST(request: NextRequest) {

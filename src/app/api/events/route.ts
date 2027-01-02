@@ -1,5 +1,6 @@
 import { rememberBankAccounts } from "@/lib/bank-account-store";
 import { cleanSurface } from "@/lib/surface";
+import { cleanStrategy } from "@/lib/team-strategy";
 import { cleanEventType } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText } from "@/lib/match-result";
@@ -51,6 +52,7 @@ export async function POST(request: NextRequest) {
     choiceMode: body.choiceMode,
     gameType: body.gameType ?? null,
     surface: cleanSurface(body.surface),
+    strategy: cleanStrategy(body.strategy),
   });
   await rememberBankAccounts([event.bankAccount]);
   return successResponse(event, 201);

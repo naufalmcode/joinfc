@@ -47,3 +47,16 @@ export function cropFor(imageWidth: number, imageHeight: number, cellWidth: numb
   const sh = cellHeight / scale;
   return { sx: ((imageWidth - sw) * framing.x) / 100, sy: ((imageHeight - sh) * framing.y) / 100, sw, sh };
 }
+
+/** "photo" keeps the detail of the photos, the others multiply the usual size. */
+export const POSTER_RESOLUTIONS = ["photo", "0.5", "1", "1.5", "2"] as const;
+export type PosterResolution = (typeof POSTER_RESOLUTIONS)[number];
+/** Phones refuse to draw much more than this. */
+const MAX_PIXELS = 16_000_000;
+
+/** How many times larger than its usual size a poster is saved. */
+export function posterScale(choice: PosterResolution | string, layout: PosterLayout, photos: (Framing & { width: number; height: number })[], width: number, height: number): number {
+  const detail = photoCells(layout, photos.length, width, height).map((cell, i) => cropFor(photos[i].width, photos[i].height, cell.w, cell.h, photos[i]).sw / cell.w);
+  const wanted = choice === "photo" ? Math.max(1, ...detail) : Number(choice) || 1;
+  return Math.min(wanted, Math.sqrt(MAX_PIXELS / (width * height)));
+}

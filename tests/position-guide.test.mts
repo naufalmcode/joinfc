@@ -75,7 +75,7 @@ test("positions that differ on the pitch have their own explanation", () => {
   const role = (code: string) => buildGuide([{ id: "kiper", role: "kiper", name: "GK", perTeam: 1 }, { id: code, role: code, name: code, perTeam: 1 }], code, "football")!.role;
   for (const [a, b] of [["rb", "rwb"], ["rw", "rm"], ["st", "cf"], ["cdm", "cm"], ["cm", "cam"]]) assert.notEqual(role(a), role(b));
   for (const r of ROLES.football) if (r.role !== "kiper") assert.notEqual(role(r.role), "lainnya", r.name);
-  const back = guides.find((g) => g.name === "football 3-5-2 RWB")!.guide.zones[0];
+  const back = guides.find((g) => g.name === "football 3-5-2 (Wing Back) RWB")!.guide.zones[0];
   assert.ok(back.from < 0.25 && back.to > 0.75, "a wing-back has the whole side");
 });
 

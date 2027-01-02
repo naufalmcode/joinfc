@@ -84,6 +84,7 @@ export class EventService implements IEventService {
     choiceMode?: string;
     gameType?: string | null;
     surface?: string | null;
+    strategy?: string | null;
   }): Promise<Event> {
     const match = normalizeMatchFields({
       matchMode: !!data.matchMode,
@@ -116,6 +117,7 @@ export class EventService implements IEventService {
       gameType: match.gameType ?? null,
       teamInfo: null,
       surface: data.surface ?? null,
+      strategy: data.strategy ?? null,
     });
   }
 

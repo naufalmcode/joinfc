@@ -54,9 +54,9 @@ Semua halaman publik baru terbuka setelah masuk.
 **Panduan posisi (event mode match)**
 
 - Saat mendaftar, tekan **Lihat panduan** di bawah tiap posisi untuk melihat animasi per bab: **Area kamu**, **Saat diserang**, **Saat menyerang**, **Boleh keluar posisi?**, dan **Kalau lupa balik**. Ketuk nama bab untuk langsung ke sana; tiap gerakan punya satu kalimat penjelasan
-- Setelah admin membagi tim, halaman event menampilkan **Posisi kamu**, tim kamu, panduannya, **Strategi simpel** (animasi: lihat teman, cari ruang, mau balik, umpan pendek, tembak jauh, bola 50:50, dan offside khusus Sepak Bola), dan daftar semua tim
+- Setelah admin membagi tim, halaman event menampilkan **Posisi kamu**, tim kamu, panduannya, **Strategi** pilihan admin (bawaannya Strategi Join FC, animasi: lihat teman, cari ruang, mau balik, umpan pendek, tembak jauh, bola 50:50, dan offside khusus Sepak Bola), dan daftar semua tim
 - Setelah mendaftar, halaman bergeser perlahan ke **Cara kerja pembagian tim**. Sentuh layar untuk menghentikannya. Kotak kuning di sana dan di pop up mengingatkan bahwa posisi yang didapat bisa bukan pilihan utama
-- Sebelum tim dibagi, **Strategi simpel** sudah bisa dilihat di bawah gambar formasi
+- Sebelum tim dibagi, **Strategi** sudah bisa dilihat di bawah gambar formasi
 - Tombol **Jeda**, **Putar**, **Ulang**, **Kembali**, dan **Lanjut** mengatur animasinya. Kalau HP disetel mengurangi gerakan, animasi baru jalan setelah **Putar** ditekan
 6. Admin bisa mengubah status ke Confirmed/Registered/Waiting dari dashboard
 7. Satu akun hanya bisa mendaftar satu kali per event
@@ -179,7 +179,7 @@ Mengelola open events (main bareng):
 
 **Mode match (bagi tim)**
 
-- Pilih jenis main: **Futsal**, **Mini Soccer** (7/8/9), atau **Sepak Bola** (4-4-2, 4-3-3, 4-2-3-1, 3-5-2). Posisi terisi otomatis dan tetap bisa diubah
+- Pilih jenis main: **Futsal**, **Mini Soccer** (7/8/9), atau **Sepak Bola** (29 formasi EA Sports FC 27, ditambah 3-5-2 Wing Back). Posisi terisi otomatis dan tetap bisa diubah
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
@@ -215,6 +215,21 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 **Batal bagi tim:** tombol merah di sebelah Acak Ulang Tim. Tim, posisi, kapten, dan nomor punggung yang diatur manual dihapus, dan yang masuk waiting list karena pembagian kembali terdaftar. Pendaftaran, pembayaran, nama dan warna tim tetap.
 
 **Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan; setelah tim dibagi, yang cocok dengan tempat kosong didahulukan, misalnya kiper diganti kiper), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
+
+#### Strategi
+
+- Di form event (mode match) pilih **Strategi**. Bawaannya **Strategi Join FC**; lainnya Control Possession, Gegenpress, Tiki-Taka, Vertical Tiki-Taka, Wing Play, Route One, Fluid Counter-Attack, Direct Counter-Attack, Catenaccio, dan Park the Bus
+- Yang bertanda ⭐ cocok untuk formasi yang dipilih, tapi semua boleh dipakai
+- Tombol **Preview** di bawah formasi dan strategi membuka animasinya: menguasai bola, menyerang, bola hilang, dan bertahan. Geser gambarnya untuk pindah bagian. Pemain melihat animasi yang sama di halaman event
+- Di menu **Formasi**, tombol **Strategi** di tiap formasi membuka animasi yang sama
+
+- Setelah tim dibagi, pemain ditandai **Kamu** di animasi strategi dan melihat tugasnya sendiri di tiap langkah
+
+#### Resolusi logo dan poster
+
+- **Logo**: Asli (bawaan), 512, 1024, atau 2048 piksel. Ukuran hasilnya ditulis di bawah pilihan
+- **Poster**: Ikut resolusi foto (bawaan), Kecil, Sedang, Besar, atau Paling besar
+- Membesarkan gambar kecil tidak menambah detailnya
 
 #### Formasi (menu "Formasi")
 Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.

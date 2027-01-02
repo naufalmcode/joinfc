@@ -27,6 +27,7 @@ export interface EventItem {
   opponent: string | null;
   eventType: string | null;
   surface: string | null;
+  strategy: string | null;
   result: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;

@@ -7,7 +7,6 @@ const counts = (list: { role?: string; perTeam: number }[]) => Object.fromEntrie
 
 test("every formation has the right size and one goalkeeper", () => {
   for (const f of FORMATIONS.miniSoccer) assert.equal(total(buildPositions("miniSoccer", f.id, [])), Number(f.id));
-  assert.deepEqual(FORMATIONS.football.map((f) => f.id), ["4-4-2", "4-3-3", "4-2-3-1", "3-5-2"]);
   for (const f of FORMATIONS.football) {
     const list = buildPositions("football", f.id, []);
     assert.equal(total(list), 11, f.id);

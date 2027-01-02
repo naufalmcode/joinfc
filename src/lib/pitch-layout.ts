@@ -133,7 +133,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       ...players.filter((p) => !p.wide),
       ...either.slice(half.length), ...wide.filter((p) => p.side === "right"),
     ];
-    const margin = row.length === 2 ? (wide.length === 2 ? 0.12 : 0.32) : row.length === 3 ? 0.2 : 0.13;
+    const margin = row.length === 2 ? (wide.length === 2 ? 0.12 : 0.32) : row.length === 3 ? (wide.length === 0 && BETWEEN.some((l) => lines.has(l)) ? 0.3 : 0.2) : 0.13;
     return row.map((p, i) => ({
       x: row.length === 1 ? (p.side === "left" ? 0.12 : p.side === "right" ? 0.88 : 0.5) : margin + (i / (row.length - 1)) * (1 - 2 * margin),
       y: midfield.has(p.label) ? MIDFIELD_Y : y,

@@ -2,10 +2,19 @@
 
 import AnimatedBoard from "@/components/AnimatedBoard";
 import { useI18n } from "@/lib/i18n";
-import { strategyTips } from "@/lib/strategy-guide";
+import type { MatchPosition } from "@/lib/team-split";
+import { cleanStrategy, strategyAbout, strategyChapters, strategyName } from "@/lib/team-strategy";
 
-/** The team's simple tactics, animated. Only render it in the browser. */
-export default function StrategyGuide({ gameType }: { gameType: string | null }) {
+/** How the team plays, animated in its own formation. Only render it in the browser. */
+export default function StrategyGuide({ gameType, positions, strategy, mine }: { gameType: string | null; positions: MatchPosition[]; strategy: string | null; /** The place of the player who watches. */ mine?: number }) {
   const { locale } = useI18n();
-  return <AnimatedBoard chapters={strategyTips(gameType, locale)} />;
+  const style = cleanStrategy(strategy);
+  const { chapters, labels } = strategyChapters(positions, gameType, style, locale, mine);
+  return (
+    <>
+      <p className="text-lg font-bold text-center">🧠 {strategyName(style, locale)}</p>
+      <p className="mt-1 mb-4 text-sm text-center">{strategyAbout(style, locale)}</p>
+      <AnimatedBoard key={`${style}-${labels.join()}`} chapters={chapters} labels={labels} />
+    </>
+  );
 }

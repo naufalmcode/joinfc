@@ -14,6 +14,8 @@ import { cleanEventType, customEventTypes, eventTypeName, EVENT_TYPE_MAX, INTERN
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 import { SURFACES } from "@/lib/surface";
+import StrategyModal from "@/components/StrategyModal";
+import StrategySelect from "@/components/StrategySelect";
 
 export interface EditableEvent {
   id: string;
@@ -28,6 +30,7 @@ export interface EditableEvent {
   opponent: string | null;
   eventType: string | null;
   surface: string | null;
+  strategy: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -41,7 +44,7 @@ export interface EditableEvent {
 const EMPTY_FORM = {
   description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
-  hasOpponent: false, opponent: "", eventType: INTERNAL as string, surface: "",
+  hasOpponent: false, opponent: "", eventType: INTERNAL as string, surface: "", strategy: "",
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
@@ -73,6 +76,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     hasOpponent: !!ev.opponent,
     opponent: ev.opponent || "",
     surface: ev.surface || "",
+    strategy: ev.strategy || "",
     eventType: typeFromTitle(ev.title),
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
@@ -97,6 +101,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const [drawn, setDrawn] = useState<SavedFormation[]>([]);
   const [earlierTypes, setEarlierTypes] = useState<string[]>([]);
   const [earlierBanks, setEarlierBanks] = useState<BankAccount[]>([]);
+  const [watching, setWatching] = useState(false);
   // True while the admin types the name of a new type
   const [newType, setNewType] = useState(false);
 
@@ -434,6 +439,13 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 </div>
               )}
               <div>
+                <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm" htmlFor="strategy">{t("strategyLabel")}</label><InfoTip field="strategy" label={t("strategyLabel")} /></div>
+                <StrategySelect id="strategy" value={form.strategy} positions={form.matchPositions} onChange={(strategy) => setForm((f) => ({ ...f, strategy }))} className={ic} />
+              </div>
+              <div className="col-span-full mb-2">
+                <button type="button" onClick={() => setWatching(true)} className="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium">▶ {t("strategyWatch")}</button>
+              </div>
+              <div>
                 <div className="flex items-center gap-1.5 mb-1"><label className="text-white text-sm">{t("teamCount")}</label><InfoTip field="teamCount" label={t("teamCount")} /></div>
                 <input type="number" min={1} value={numberInputValue(form.teamCount)}
                   onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
@@ -499,6 +511,10 @@ export default function EventForm({ event, onSaved, onCancel }: {
           </>
         )}
       </div>
+      {watching && (
+        <StrategyModal title={form.gameType ? `${t("formationLabel")} ${chosenOwn?.name ?? matchFormation(form.gameType, form.matchPositions) ?? t("formationCustom")}` : t("strategyLabel")} gameType={form.gameType} positions={form.matchPositions} strategy={form.strategy}
+          onChange={(strategy) => setForm((f) => ({ ...f, strategy }))} onClose={() => setWatching(false)} />
+      )}
       {error && <p className="p-3 rounded-lg bg-red-900/50 text-red-300 text-sm">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={loading} className="px-6 py-2 admin-btn-primary rounded-lg transition disabled:opacity-50">

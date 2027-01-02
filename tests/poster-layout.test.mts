@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cropFor, photoCells, POSTER_LAYOUTS, POSTER_SIZES } from "../src/lib/poster-layout.ts";
+import { cropFor, photoCells, POSTER_LAYOUTS, POSTER_SIZES, posterScale } from "../src/lib/poster-layout.ts";
 
 test("sizes for feed, square, story and landscape", () => {
   assert.deepEqual(POSTER_SIZES.map((s) => [s.id, s.width, s.height]),
@@ -29,4 +29,15 @@ test("a photo is cut to its cell, moved and zoomed without leaving gaps", () => 
   assert.deepEqual(cropFor(200, 100, 50, 50, { zoom: 1, x: 50, y: 50 }), { sx: 50, sy: 0, sw: 100, sh: 100 });
   assert.deepEqual(cropFor(200, 100, 50, 50, { zoom: 1, x: 0, y: 50 }), { sx: 0, sy: 0, sw: 100, sh: 100 });
   assert.deepEqual(cropFor(200, 100, 50, 50, { zoom: 2, x: 100, y: 100 }), { sx: 150, sy: 50, sw: 50, sh: 50 });
+});
+
+test("the resolution is kept, raised or lowered, within what a phone can draw", () => {
+  const photo = { width: 4000, height: 5000, zoom: 1, x: 50, y: 50 };
+  assert.deepEqual(["0.5", "1", "1.5", "2"].map((c) => posterScale(c, "big", [photo], 1080, 1350)), [0.5, 1, 1.5, 2]);
+  // As sharp as the photo, never below the usual size
+  assert.ok(Math.abs(posterScale("photo", "big", [{ ...photo, width: 2160, height: 2700 }], 1080, 1350) - 2) < 0.001);
+  assert.equal(posterScale("photo", "big", [{ ...photo, width: 400, height: 500 }], 1080, 1350), 1);
+  assert.equal(posterScale("photo", "big", [], 1080, 1350), 1);
+  const scale = posterScale("photo", "big", [{ ...photo, width: 12000, height: 15000 }], 1080, 1350);
+  assert.ok(1080 * 1350 * scale * scale <= 16_000_001 && scale > 3);
 });

@@ -69,6 +69,7 @@ model Event {
   /// "sparring", "internal" or a name the admin gave
   eventType      String?
   surface        String?
+  strategy       String? // style of play; null is the club's own
   result         String? // JSON: { home, away, scorers: [{ name, goals }] }
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)

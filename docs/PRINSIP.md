@@ -42,6 +42,9 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Nomor WhatsApp: hanya angka dan `+`.
 - Username unik, gabungan huruf besar, huruf kecil, angka, dan simbol. Contoh yang ditampilkan tidak boleh dipakai.
 - Nomor rekening bisa disalin sekali ketuk.
+- Gambar yang diunggah tidak boleh jadi buram: bawaannya resolusi asli, ukuran lain jadi pilihan.
+- Animasi langsung main, tanpa minta izin.
+- Animasi strategi mengikuti formasi, strategi, dan posisi pemain. Panduan posisi (termasuk aturan balik ke posisi) tetap ada.
 
 ## Cara bekerja
 
