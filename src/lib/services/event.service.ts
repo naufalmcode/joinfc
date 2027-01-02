@@ -4,7 +4,7 @@ import type { IEventRepository, IEventRegistrationRepository, EventWithRegistrat
 import { jakartaNow } from "@/lib/db/prisma";
 import { PlayerError } from "@/lib/services/player.service";
 import { isGameType, paidOrder } from "@/lib/formations";
-import { drawCaptains, serializeTeamInfo } from "@/lib/team-info";
+import { drawCaptains, parseTeamInfo, serializeTeamInfo } from "@/lib/team-info";
 import {
   CHOICE_MODES,
   goalkeeperPosition,
@@ -202,8 +202,9 @@ export class EventService implements IEventService {
 
   async updateRegistration(
     id: string,
-    data: { status?: string; position?: string; paymentStatus?: string }
+    data: { status?: string; position?: string; paymentStatus?: string; positionPrefs?: unknown }
   ): Promise<EventRegistration> {
+    if (data.positionPrefs !== undefined) return this.setPrefs(id, data.positionPrefs);
     // Cancelling keeps the record, with what was paid, but frees the place
     if (data.status === "cancelled") {
       const cancelled = await this.registrationRepo.update(id, { status: "cancelled", teamNumber: null, assignedPosition: null, groupNumber: null });
@@ -227,6 +228,63 @@ export class EventService implements IEventService {
     let registration = await this.registrationRepo.update(id, update);
     if (registration.status === "cancelled" && data.paymentStatus) registration = await this.restore(registration);
     return data.paymentStatus === "paid" ? this.fillEmptyPlace(registration) : registration;
+  }
+
+  /** The admin changes what someone asked for; their place stays as it is. */
+  private async setPrefs(id: string, value: unknown): Promise<EventRegistration> {
+    const registration = await this.registrationRepo.findById(id);
+    const event = registration && (await this.eventRepo.findById(registration.eventId));
+    if (!event) throw new PlayerError("Event not found", 404);
+    const positions = parseMatchPositions(event.matchPositions);
+    const prefs = Array.isArray(value) ? value : [];
+    if (prefs.length === 0 || new Set(prefs).size !== prefs.length || prefs.some((p) => !positions.some((x) => x.id === p))) {
+      throw new PlayerError("prefsInvalid", 400);
+    }
+    const goalkeeperId = goalkeeperPosition(positions)?.id;
+    const keeper = prefs[0] === goalkeeperId;
+    return this.registrationRepo.update(id, {
+      positionPrefs: JSON.stringify(keeper ? [goalkeeperId] : prefs.filter((p) => p !== goalkeeperId)),
+      position: keeper ? "goalkeeper" : "player",
+    });
+  }
+
+  async movePlayer(eventId: string, move: { id: string; withId?: string; teamNumber: number; positionId: string }): Promise<void> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event?.matchMode) throw new PlayerError("swapInvalid", 400);
+    const coming = event.registrations.filter((r) => r.status !== "cancelled");
+    const one = coming.find((r) => r.id === move.id);
+    if (!one) throw new PlayerError("swapInvalid", 400);
+    const placeOf = (r: EventRegistration) => ({ id: r.id, teamNumber: r.teamNumber, assignedPosition: r.assignedPosition, status: r.status });
+
+    let updates: ReturnType<typeof placeOf>[];
+    if (move.withId) {
+      const two = coming.find((r) => r.id === move.withId);
+      if (!two || two.id === one.id || (one.teamNumber === null && two.teamNumber === null)) throw new PlayerError("swapInvalid", 400);
+      // Someone without a team also takes over the other's waiting list status
+      const trade = one.teamNumber === null || two.teamNumber === null;
+      updates = [
+        { ...placeOf(two), id: one.id, status: trade ? two.status : one.status },
+        { ...placeOf(one), id: two.id, status: trade ? one.status : two.status },
+      ];
+    } else {
+      const position = parseMatchPositions(event.matchPositions).find((p) => p.id === move.positionId);
+      if (!position || !Number.isInteger(move.teamNumber) || move.teamNumber < 1 || move.teamNumber > event.teamCount) {
+        throw new PlayerError("placeUnknown", 400);
+      }
+      const there = coming.filter((r) => r.id !== one.id && r.teamNumber === move.teamNumber && r.assignedPosition === position.id);
+      if (there.length >= position.perTeam) throw new PlayerError("placeTaken", 400);
+      updates = [{ id: one.id, teamNumber: move.teamNumber, assignedPosition: position.id, status: one.status === "waiting" ? "registered" : one.status }];
+    }
+
+    // A captain who leaves a team hands the band to whoever arrives, or to a team mate
+    const after = coming.map((r) => updates.find((u) => u.id === r.id) ?? placeOf(r));
+    const teams = parseTeamInfo(event.teamInfo, event.teamCount).map((team, i) => {
+      const own = after.filter((r) => r.teamNumber === i + 1);
+      if (!team.captain || own.some((r) => r.id === team.captain) || !updates.some((u) => u.id === team.captain)) return team;
+      const arrived = updates.find((u) => u.teamNumber === i + 1);
+      return { ...team, captain: arrived?.id ?? own[0]?.id ?? null };
+    });
+    await this.registrationRepo.saveTeamAssignments(eventId, JSON.stringify(teams), updates);
   }
 
   /** Choosing a payment status brings a cancelled registration back, if there is room. */

@@ -178,6 +178,8 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **HTM:** saat membuat atau mengubah event, isi **HTM (biaya daftar)** dengan angka saja; titik pemisah ribuan muncul sendiri. Kalau dikosongkan, HTM tidak ditampilkan.
 
+**Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Acak Ulang Tim** akan membatalkan tukaran.
+
 **Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
 
 #### Formasi (menu "Formasi")

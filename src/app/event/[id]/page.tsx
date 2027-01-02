@@ -273,6 +273,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
                   <p className="mt-1 text-sm text-gray-300">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
                 )}
+                <p className="mt-3 rounded-lg bg-blue-900/40 text-blue-200 text-sm font-normal p-3">🔁 {t("swapHint")}</p>
                 {myPosition && (
                   <div className="mt-4 font-normal"><PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} /></div>
                 )}
@@ -412,6 +413,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {hasTeams && (
               <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
                 <h2 className="text-xl font-bold mb-4">{t("teamsTitle")}</h2>
+                <p className="mb-4 rounded-lg bg-blue-900/40 text-blue-200 text-sm p-3">🔁 {t("swapHint")}</p>
                 <TeamCards teams={teams} members={event.registrations} positions={positions} />
               </div>
             )}

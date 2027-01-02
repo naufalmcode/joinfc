@@ -62,6 +62,10 @@ export class EventRegistrationRepository implements IEventRegistrationRepository
     return prisma.eventRegistration.create({ data: { ...data, createdAt: jakartaNow() } });
   }
 
+  async findById(id: string): Promise<EventRegistration | null> {
+    return prisma.eventRegistration.findUnique({ where: { id } });
+  }
+
   async update(id: string, data: Partial<EventRegistration>): Promise<EventRegistration> {
     return prisma.eventRegistration.update({ where: { id }, data });
   }

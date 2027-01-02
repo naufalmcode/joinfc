@@ -56,6 +56,7 @@ export interface IEventRepository {
 }
 
 export interface IEventRegistrationRepository {
+  findById(id: string): Promise<EventRegistration | null>;
   findByEventId(eventId: string): Promise<EventRegistration[]>;
   create(data: Omit<EventRegistration, "id" | "createdAt">): Promise<EventRegistration>;
   update(id: string, data: Partial<EventRegistration>): Promise<EventRegistration>;

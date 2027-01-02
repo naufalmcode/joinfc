@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import PrefsEditor from "./PrefsEditor";
+import PlaceSelect from "./PlaceSelect";
 import PaymentSelect, { type PaymentChoice } from "./PaymentSelect";
 import AddPlayer from "./AddPlayer";
 import TeamImages from "./TeamImages";
@@ -66,6 +68,18 @@ export default function MatchDetail({
   const groupsApart = groups.some((g) => new Set(g.members.flatMap((r) => r.teamNumber ?? [])).size > 1);
 
   const outdated = teamsOutdated(regs, positions, ev.teamCount);
+
+  const [moveError, setMoveError] = useState("");
+
+  /** Changes one registration and reloads; says what went wrong otherwise. */
+  async function send(url: string, method: string, body: unknown): Promise<boolean> {
+    setMoveError("");
+    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (data?.success) onChanged();
+    else setMoveError(apiErrorText(t, data?.error, "swapInvalid"));
+    return !!data?.success;
+  }
 
   async function saveGroups(next: string[][]) {
     setSaving(true);
@@ -156,6 +170,7 @@ export default function MatchDetail({
           <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
         ) : (
           <div className="overflow-x-auto -mx-6 px-6">
+            {moveError && <p role="alert" className="text-red-400 text-sm mb-2">{moveError}</p>}
             <table className="w-full text-sm min-w-[800px]">
               <thead>
                 <tr className="text-gray-400 text-left">
@@ -186,7 +201,12 @@ export default function MatchDetail({
                       <td className="py-1.5">{i + 1}</td>
                       <td className="py-1.5">{r.name}</td>
                       <td className="py-1.5">{r.phone || "-"}</td>
-                      <td className="py-1.5 text-xs">{prefs.map((id, n) => (prefs.length > 1 ? `${n + 1}. ` : "") + posName(id)).join(", ") || "-"}</td>
+                      <td className="py-1.5 text-xs">
+                        {gone ? prefs.map(posName).join(", ") || "-" : (
+                          <PrefsEditor positions={positions} goalkeeperId={goalkeeperId} prefs={prefs}
+                            onSave={(next) => send(`/api/events/registrations/${r.id}`, "PATCH", { positionPrefs: next })} />
+                        )}
+                      </td>
                       <td className="py-1.5">
                         <PaymentSelect status={r.status} paymentStatus={r.paymentStatus} onChange={(choice) => onPayment(r.id, choice)} />
                         {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{formatStoredWib(r.paidAt, "yyyy/MM/dd HH:mm")}</div>}
@@ -200,6 +220,10 @@ export default function MatchDetail({
                         ) : gone ? <span className="text-red-400">{t("payCancel")}</span>
                           : r.status === "waiting" ? <span className="text-yellow-400">{t("waitingListLabel")}</span>
                           : hasTeams ? <span className="text-yellow-400">{t("noTeamYet")}</span> : "-"}
+                        {hasTeams && !gone && (
+                          <PlaceSelect reg={r} others={regs.filter((o) => o.id !== r.id)} positions={positions} teamCount={ev.teamCount} teamName={teamName}
+                            onMove={(move) => send(`/api/events/${ev.id}/swap`, "POST", { id: r.id, ...move })} />
+                        )}
                       </td>
                       <td className="py-1.5">
                         <button onClick={() => onDelete(r.id)}
