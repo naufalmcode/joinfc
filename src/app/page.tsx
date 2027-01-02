@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, useRef } from "react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -56,6 +57,7 @@ interface EventItem {
   eventDate: string;
   endDate: string | null;
   bankAccount: string;
+  fee: number | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -400,6 +402,7 @@ export default function HomePage() {
                                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-800 text-yellow-300">{t("goalkeepersFull")}</span>
                               )}
                             </div>
+                            {ev.fee && <p className="text-white text-sm font-semibold mt-1">💵 HTM {formatRupiah(ev.fee)}</p>}
                             <p className="text-gray-400 text-sm mt-1">💳 {formatBankAccount(ev.bankAccount)}</p>
                           </div>
                           <Link href={`/event/${ev.id}`}

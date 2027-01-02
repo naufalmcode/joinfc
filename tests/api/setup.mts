@@ -37,6 +37,7 @@ export function visitor(cookies: Record<string, string> = {}) {
     get: (path: string) => send("GET", path),
     post: (path: string, body: unknown = {}) => send("POST", path, body),
     patch: (path: string, body: unknown) => send("PATCH", path, body),
+    put: (path: string, body: unknown) => send("PUT", path, body),
     del: (path: string) => send("DELETE", path),
   };
 }

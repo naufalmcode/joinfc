@@ -64,6 +64,7 @@ model Event {
   eventDate      DateTime
   endDate        DateTime? // null for events created before end times existed
   bankAccount    String
+  fee            Int? // entry fee (HTM) in rupiah; null when none is set
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)
   status         String              @default("open")

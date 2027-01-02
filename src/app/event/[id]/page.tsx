@@ -1,5 +1,6 @@
 "use client";
 
+import { formatRupiah } from "@/lib/rupiah";
 import { useCallback, useEffect, useState, use } from "react";
 import { formatEventTime } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
@@ -34,6 +35,7 @@ interface EventDetail {
   eventDate: string;
   endDate: string | null;
   bankAccount: string;
+  fee: number | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;
@@ -192,6 +194,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             </p>
             {event.description && <p className="text-gray-500">{event.description}</p>}
             <div className="p-3 bg-gray-700 rounded-lg mt-4">
+              {event.fee && <p className="text-white text-lg font-bold mb-2">HTM {formatRupiah(event.fee)}</p>}
               <p className="text-sm text-gray-400">{t("transferTo")}</p>
               <BankAccountInfo value={event.bankAccount} />
             </div>

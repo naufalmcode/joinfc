@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { feeDigits, groupThousands } from "@/lib/rupiah";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
@@ -20,6 +21,7 @@ export interface EditableEvent {
   eventDate: string;
   endDate: string | null;
   bankAccount: string;
+  fee: number | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -32,7 +34,8 @@ export interface EditableEvent {
 
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
-  bank: EMPTY_BANK_ACCOUNT, maxPlayers: 22, maxGoalkeepers: 3,
+  bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
+  maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
 };
@@ -54,6 +57,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     ...toTimeInputs(ev.eventDate, ev.endDate),
     // Unreadable old text goes to the bank name so the admin can sort it out
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
+    fee: ev.fee,
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
     gameType: isGameType(ev.gameType) ? ev.gameType : null,
@@ -243,6 +247,14 @@ export default function EventForm({ event, onSaved, onCancel }: {
           <label className="block text-gray-300 text-sm mb-1">{t("accountName")}</label>
           <input value={form.bank.accountName} onChange={(e) => updateBank({ accountName: e.target.value })}
             placeholder="John" className={ic} required />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="event-fee" className="block text-gray-300 text-sm mb-1">{t("feeLabel")}</label>
+        <div className="flex items-center gap-2 sm:w-64">
+          <span className="text-gray-300 font-medium">Rp</span>
+          <input id="event-fee" value={form.fee === null ? "" : groupThousands(form.fee)} inputMode="numeric" placeholder="50.000"
+            onChange={(e) => setForm((f) => ({ ...f, fee: feeDigits(e.target.value) }))} className={ic} />
         </div>
       </div>
       {!form.matchMode && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useAdminTheme } from "@/lib/admin-theme";
@@ -156,6 +157,7 @@ export default function EventsPage() {
                       <a href={ev.locationUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
                     )}
                   </p>
+                  {ev.fee && <p className="text-gray-400 text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
                   <p className="text-gray-400 text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <p className="text-gray-300 text-sm mt-2">
                     {ev.matchMode ? (

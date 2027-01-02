@@ -22,6 +22,7 @@ export interface EventItem {
   eventDate: string;
   endDate: string | null;
   bankAccount: string;
+  fee: number | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;

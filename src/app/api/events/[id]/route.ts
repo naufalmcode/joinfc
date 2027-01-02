@@ -3,6 +3,7 @@ import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
 import { getViewer } from "@/lib/player-auth";
 import { toAdminEvent, toPlayerEvent } from "@/lib/event-view";
+import { cleanFee } from "@/lib/rupiah";
 import { successResponse, errorResponse } from "@/lib/api-utils";
 
 type Params = { params: Promise<{ id: string }> };
@@ -23,6 +24,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
   const { id } = await params;
   const body = await request.json();
+  if (body.fee !== undefined) {
+    body.fee = cleanFee(body.fee);
+    if (body.fee === undefined) return errorResponse("Invalid entry fee");
+  }
   if (body.eventDate) body.eventDate = new Date(body.eventDate);
   if (body.endDate !== undefined) body.endDate = body.endDate ? new Date(body.endDate) : null;
   if (body.maxPlayers) body.maxPlayers = Number(body.maxPlayers);
