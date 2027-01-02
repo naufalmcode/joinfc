@@ -230,7 +230,7 @@ npx next start
 **EventRegistration:**
 - `position` ("player" | "goalkeeper") - Posisi pendaftar
 - `status` ("confirmed" | "registered" | "waiting") - Status registrasi
-- `phone` - Tidak diminta lagi untuk event (kosong di pendaftaran baru)
+- `phone` - Nomor WhatsApp, wajib saat daftar event: 8-15 angka, boleh diawali `+`. Hanya terlihat admin
 - `playerId` - Akun pendaftar; `null` untuk pendaftaran sebelum ada akun atau yang akunnya sudah dihapus. Unik per event
 
 **JerseyLaunch:**
@@ -361,7 +361,7 @@ GET konten (events, news, highlights, jerseys, votes, calendar) menjawab 401 kal
 - Status bisa diubah admin via dropdown: **Waiting** ↔ **Registered** ↔ **Confirmed**
 - Admin bisa pindah posisi (Kiper ↔ Pemain), hapus registrasi
 - Waiting list ditampilkan terpisah per posisi (kiper dan pemain) di halaman publik
-- Phone opsional, field wajib ditandai asterisk merah (*)
+- Nomor WhatsApp wajib, field wajib ditandai asterisk merah (*)
 - Link lokasi Google Maps
 - `countByEventIdAndPosition()` menghitung registrasi dengan status `IN ["registered", "confirmed"]` (waiting tidak dihitung)
 

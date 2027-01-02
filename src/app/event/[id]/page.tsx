@@ -11,6 +11,7 @@ import PositionGuide from "@/components/PositionGuide";
 import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import { parseTeamInfo } from "@/lib/team-info";
+import { phoneInput } from "@/lib/player-rules";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { isGameType } from "@/lib/formations";
 import { goalkeeperPosition, parseMatchPositions, type ChoiceMode } from "@/lib/team-split";
@@ -53,6 +54,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   // Match mode: goalkeeper or player is chosen first, before any ranking
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
   const [loading, setLoading] = useState(false);
+  const [phone, setPhone] = useState("");
   // Position whose guide is open
   const [guideFor, setGuideFor] = useState<string | null>(null);
   const closeGuide = useCallback(() => setGuideFor(null), []);
@@ -87,7 +89,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       const res = await fetch(`/api/events/${id}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, positionPrefs: prefs }),
+        body: JSON.stringify({ ...form, phone, positionPrefs: prefs }),
       });
       const data = await res.json();
 
@@ -276,6 +278,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {error && <div className="p-4 rounded-lg mb-4 bg-red-900/50 text-red-300">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
               <p className="text-gray-300">{t("registerAs")} <Link href="/profil" className="font-semibold text-white underline">{nickname}</Link></p>
+              <div>
+                <label htmlFor="whatsapp" className="block text-gray-300 text-sm mb-1">{t("whatsappNumber")} <span className="text-red-400">*</span></label>
+                <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" required pattern="\+?[0-9]{8,15}" title={t("phoneInvalid")}
+                  value={phone} onChange={(e) => setPhone(phoneInput(e.target.value))} placeholder="+6281234567890"
+                  className="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white" />
+                <p className="text-xs text-gray-400 mt-1">{t("whatsappHint")}</p>
+              </div>
               {event.matchMode ? (
               <>
               {goalkeeper && (

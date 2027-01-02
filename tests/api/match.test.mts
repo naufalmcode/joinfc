@@ -41,8 +41,8 @@ test("game type is stored and unknown values are dropped", async () => {
 test("futsal needs no ranking", async () => {
   const event = await newEvent({ matchMode: true, gameType: "futsal", teamCount: 2, maxPlayers: 10, matchPositions: JSON.stringify(buildPositions("futsal", "5", [])) });
   const [a, b] = [await player("@Futsal1", "Futsal Satu"), await player("@Futsal2", "Futsal Dua")];
-  assert.equal((await a.post(`/api/events/${event.id}/register`, { position: "player" })).status, 201);
-  assert.equal((await b.post(`/api/events/${event.id}/register`, { position: "goalkeeper" })).status, 201);
+  assert.equal((await a.post(`/api/events/${event.id}/register`, { position: "player", phone: "+6281234567890" })).status, 201);
+  assert.equal((await b.post(`/api/events/${event.id}/register`, { position: "goalkeeper", phone: "+6281234567890" })).status, 201);
   const regs = await db.eventRegistration.findMany({ where: { eventId: event.id }, orderBy: { createdAt: "asc" } });
   const byName = Object.fromEntries(regs.map((r) => [r.name, [r.position, r.positionPrefs]]));
   assert.deepEqual(byName, { "Futsal Satu": ["player", '["pemain"]'], "Futsal Dua": ["goalkeeper", '["kiper"]'] });
@@ -51,7 +51,7 @@ test("futsal needs no ranking", async () => {
 test("mini soccer players still have to rank", async () => {
   const { event } = await matchEvent(0);
   const p = await player("@Ranker1", "Si Ranker");
-  assert.equal((await p.post(`/api/events/${event.id}/register`, { position: "player" })).status, 400);
+  assert.equal((await p.post(`/api/events/${event.id}/register`, { position: "player", phone: "+6281234567890" })).status, 400);
 });
 
 test("groups are saved, replaced and cleared", async () => {

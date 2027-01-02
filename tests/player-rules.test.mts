@@ -41,3 +41,15 @@ test("nickname without invisible characters", () => {
   for (const name of ["\u200b\u200b", "Bu\u200bdi", "\u202eBudi", "Bu\u0000di"]) assert.equal(r.isValidNickname(name), false, JSON.stringify(name));
   assert.equal(r.isValidNickname("Budi ⚽"), true);
 });
+
+test("phone numbers are digits, optionally starting with +", () => {
+  for (const ok of ["081234567890", "+6281234567890", "12345678"]) assert.ok(r.isValidPhone(ok), ok);
+  for (const bad of ["", "+", "1234567", "1234567890123456", "0812 345 678", "0812-345-678", "62+812345678", "abcdefghij"]) assert.ok(!r.isValidPhone(bad), bad);
+});
+
+test("typing keeps only digits and a leading +", () => {
+  assert.equal(r.phoneInput("+62 812-abc"), "+62812");
+  assert.equal(r.phoneInput("08+12"), "0812");
+  assert.equal(r.phoneInput("++62"), "+62");
+  assert.equal(r.phoneInput(" +62"), "+62");
+});

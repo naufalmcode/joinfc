@@ -51,6 +51,16 @@ export function isValidBirth(month: number, year: number, now: Date = new Date()
   );
 }
 
+/** 8 to 15 digits, optionally starting with "+". */
+export function isValidPhone(phone: string): boolean {
+  return /^\+?[0-9]{8,15}$/.test(phone);
+}
+
+/** What stays of typed or pasted text in a phone field. */
+export function phoneInput(raw: string): string {
+  return (raw.trim().startsWith("+") ? "+" : "") + raw.replace(/[^0-9]/g, "");
+}
+
 /** Where to go after login: a path on this site, otherwise the home page. */
 export function safeNextPath(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/")) return "/";

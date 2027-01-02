@@ -120,7 +120,7 @@ export class EventService implements IEventService {
 
   async register(
     eventId: string,
-    data: { player: { id: string; nickname: string }; position: string; positionPrefs?: string[] }
+    data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }
   ): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
@@ -144,7 +144,7 @@ export class EventService implements IEventService {
       const registration = await this.createRegistration({
         eventId,
         name: data.player.nickname,
-        phone: "",
+        phone: data.phone,
         position: prefs[0] === goalkeeper?.id ? "goalkeeper" : "player",
         status,
         paymentStatus: "unpaid",
@@ -170,7 +170,7 @@ export class EventService implements IEventService {
     const registration = await this.createRegistration({
       eventId,
       name: data.player.nickname,
-      phone: "",
+      phone: data.phone,
       position,
       status,
       paymentStatus: "unpaid",

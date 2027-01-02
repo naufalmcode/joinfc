@@ -45,6 +45,7 @@ Semua halaman publik baru terbuka setelah masuk.
 1. Di halaman utama, klik **"Daftar Sekarang"** pada event yang diinginkan
 2. Isi form:
    - Nama otomatis diambil dari nama panggilan akun
+   - **Nomor WhatsApp** (wajib) - hanya angka, boleh diawali `+`, hanya terlihat admin
    - **Posisi** - Pilih Pemain atau Kiper
 3. Klik **"Daftar Sekarang"**
 4. Jika kuota posisi masih tersedia -> status **Registered**

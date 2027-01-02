@@ -192,22 +192,34 @@ function drawPitch(ctx: CanvasRenderingContext2D, bottom: number) {
   goalAt(0, -0.02);
 }
 
-/** A shaded ball in the team colour, standing on the pitch at (x, y). */
-function drawBall(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+/** A player as a shirt standing on the pitch; returns the height of its middle. */
+function drawJersey(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
   ctx.beginPath();
   ctx.ellipse(x + r * 0.35, y, r * 1.15, r * 0.36, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.fill();
-  const centre = y - r * 0.9;
-  dot(ctx, x, centre, r, color);
-  const shade = ctx.createRadialGradient(x - r * 0.35, centre - r * 0.45, r * 0.1, x, centre, r);
-  shade.addColorStop(0, "rgba(255,255,255,0.55)");
-  shade.addColorStop(0.4, "rgba(255,255,255,0.05)");
-  shade.addColorStop(1, "rgba(0,0,0,0.42)");
-  ctx.beginPath();
-  ctx.arc(x, centre, r - 1, 0, Math.PI * 2);
-  ctx.fillStyle = shade;
+  const centre = y - r;
+  // Right half of the outline from the collar down; the left half mirrors it
+  const half: Point[] = [[0.38, -1], [0.78, -0.88], [1.4, -0.34], [1.04, 0.1], [0.74, -0.14], [0.74, 1]];
+  const outline = () => {
+    path(ctx, [...half, ...[...half].reverse().map(([u, v]): Point => [-u, v])].map(([u, v]): Point => [x + u * r, centre + v * r]));
+    ctx.quadraticCurveTo(x, centre - r * 0.58, x + half[0][0] * r, centre + half[0][1] * r);
+    ctx.closePath();
+  };
+  outline();
+  ctx.fillStyle = color;
   ctx.fill();
+  // Light from the upper left
+  const shine = ctx.createLinearGradient(x - r, centre - r, x + r, centre + r);
+  shine.addColorStop(0, "rgba(255,255,255,0.28)");
+  shine.addColorStop(0.5, "rgba(255,255,255,0)");
+  shine.addColorStop(1, "rgba(0,0,0,0.35)");
+  ctx.fillStyle = shine;
+  ctx.fill();
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(2, r / 11);
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
   return centre;
 }
 
@@ -260,8 +272,8 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
     const nearest = Math.min(1, ...spots.filter((s) => s !== spot && s.y === spot.y).map((s) => Math.abs(s.x - spot.x)));
     const space = Math.min(300, PITCH_WIDTH * depth * nearest - 12, 2 * (Math.min(x, WIDTH - x) - 8));
     ctx.globalAlpha = spot.name ? 1 : 0.5;
-    const r = 42 * depth;
-    const centre = drawBall(ctx, x, y, r, spot.name ? color : "#374151");
+    const r = 48 * depth;
+    const centre = drawJersey(ctx, x, y, r, spot.name ? color : "#374151");
     ctx.textAlign = "center";
     if (spot.name) {
       ctx.fillStyle = textOn(color);
