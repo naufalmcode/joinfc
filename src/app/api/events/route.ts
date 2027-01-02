@@ -1,6 +1,6 @@
 import { rememberBankAccounts } from "@/lib/bank-account-store";
 import { cleanSurface } from "@/lib/surface";
-import { cleanEventType, SPARRING } from "@/lib/event-type";
+import { cleanEventType } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText } from "@/lib/match-result";
 import { NextRequest } from "next/server";
@@ -40,8 +40,7 @@ export async function POST(request: NextRequest) {
     fee,
     locationUrl: cleanLocationUrl(body.locationUrl) ?? undefined,
     eventType: cleanEventType(body.eventType),
-    // Only a sparring has an opponent
-    opponent: body.eventType === undefined || cleanEventType(body.eventType) === SPARRING ? cleanShortText(body.opponent) : null,
+    opponent: cleanShortText(body.opponent),
     eventDate: new Date(body.eventDate),
     endDate: body.endDate ? new Date(body.endDate) : null,
     maxPlayers: Number(body.maxPlayers || 0),

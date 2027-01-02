@@ -10,7 +10,7 @@ import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type M
 import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
-import { customEventTypes, eventTypeName, eventTypeOf, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
+import { cleanEventType, customEventTypes, eventTypeName, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 import { SURFACES } from "@/lib/surface";
@@ -39,9 +39,9 @@ export interface EditableEvent {
 }
 
 const EMPTY_FORM = {
-  title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
+  description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
-  opponent: "", eventType: INTERNAL as string, surface: "",
+  hasOpponent: false, opponent: "", eventType: INTERNAL as string, surface: "",
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
@@ -55,9 +55,14 @@ function numberInputValue(n: number) {
 const DEFAULT_FORMATION: Record<GameType, string> = { futsal: "5", miniSoccer: "7", football: "4-4-2" };
 const FUTSAL_SIZES = Array.from({ length: 11 }, (_, i) => String(FUTSAL_ON_FIELD + i));
 
+/** The title is picked from a list; Sparing and Internal are always on it. */
+function typeFromTitle(title: string): string {
+  const type = cleanEventType(title);
+  return type === SPARRING || type === INTERNAL ? type : title;
+}
+
 function toForm(ev: EditableEvent): typeof EMPTY_FORM {
   return {
-    title: ev.title,
     description: ev.description || "",
     location: ev.location,
     locationUrl: ev.locationUrl || "",
@@ -65,9 +70,10 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     // Unreadable old text goes to the bank name so the admin can sort it out
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     fee: ev.fee,
+    hasOpponent: !!ev.opponent,
     opponent: ev.opponent || "",
     surface: ev.surface || "",
-    eventType: eventTypeOf(ev.eventType, ev.opponent),
+    eventType: typeFromTitle(ev.title),
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
     gameType: isGameType(ev.gameType) ? ev.gameType : null,
@@ -97,7 +103,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const loadChoices = () => {
     fetch("/api/events").then((res) => res.json()).then((data) => {
       if (!data.success) return;
-      setEarlierTypes(customEventTypes(data.data));
+      setEarlierTypes(customEventTypes(data.data.map((e: { title: string }) => ({ eventType: cleanEventType(e.title) }))));
     }).catch(() => {});
     // Only the accounts still marked active are offered
     fetch("/api/bank-accounts").then((res) => res.json()).then((data) => data.success && setEarlierBanks(data.data.filter((b: { active: boolean }) => b.active))).catch(() => {});
@@ -114,10 +120,11 @@ export default function EventForm({ event, onSaved, onCancel }: {
     setLoading(true);
     setError("");
 
-    const { bank, date, startTime, endTime, ...rest } = form;
+    const { bank, date, startTime, endTime, hasOpponent, ...rest } = form;
     const payload = {
       ...rest,
-      opponent: form.eventType === SPARRING ? form.opponent : "",
+      title: eventTypeName(form.eventType).trim(),
+      opponent: hasOpponent ? form.opponent : "",
       gameType: form.matchMode ? form.gameType : null,
       ...fromTimeInputs(date, startTime, endTime),
       bankAccount: serializeBankAccount(bank),
@@ -226,9 +233,36 @@ export default function EventForm({ event, onSaved, onCancel }: {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-center gap-1.5"><label htmlFor="event-title" className="text-gray-300 text-sm">{t("eventTitle")}</label><InfoTip field="title" label={t("eventTitle")} /></div>
-      <input id="event-title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-        placeholder={t("eventTitle")} className={ic} required />
+      <div>
+        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-title" className="text-gray-300 text-sm">{t("eventTitle")}</label><InfoTip field="title" label={t("eventTitle")} /></div>
+        <select id="event-title" value={newType ? "+" : form.eventType} className={ic}
+          onChange={(e) => {
+            const add = e.target.value === "+";
+            setNewType(add);
+            // Sparing nearly always has an opponent; the box can still be unticked
+            setForm((f) => ({ ...f, eventType: add ? "" : e.target.value, hasOpponent: add ? f.hasOpponent : e.target.value === SPARRING }));
+          }}>
+          {typeOptions.map((type) => <option key={type} value={type}>{eventTypeName(type)}</option>)}
+          <option value="+">+ {t("eventTypeAdd")}</option>
+        </select>
+        {newType && (
+          <input value={form.eventType} onChange={(e) => setForm((f) => ({ ...f, eventType: e.target.value }))} maxLength={EVENT_TYPE_MAX}
+            placeholder={t("eventTypePlaceholder")} aria-label={t("eventTypeAdd")} className={`${ic} mt-2`} required autoFocus />
+        )}
+      </div>
+      <div>
+        <div className="flex items-center gap-1.5">
+          <label className="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+            <input type="checkbox" className="h-5 w-5" checked={form.hasOpponent} onChange={(e) => setForm((f) => ({ ...f, hasOpponent: e.target.checked }))} />
+            {t("hasOpponent")}
+          </label>
+          <InfoTip field="opponent" label={t("hasOpponent")} />
+        </div>
+        {form.hasOpponent && (
+          <input value={form.opponent} onChange={(e) => setForm((f) => ({ ...f, opponent: e.target.value }))} maxLength={60}
+            placeholder={t("opponentLabel")} aria-label={t("opponentLabel")} className={`${ic} mt-2`} />
+        )}
+      </div>
       <div className="flex items-center gap-1.5"><label htmlFor="event-description" className="text-gray-300 text-sm">{t("descOptional")}</label><InfoTip field="description" label={t("descOptional")} /></div>
       <textarea id="event-description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
         placeholder={t("descOptional")} rows={2} className={ic} />
@@ -301,28 +335,6 @@ export default function EventForm({ event, onSaved, onCancel }: {
         </div>
       </div>
       </fieldset>
-      <div>
-        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-type" className="text-gray-300 text-sm">{t("eventTypeLabel")}</label><InfoTip field="eventType" label={t("eventTypeLabel")} /></div>
-        <select id="event-type" value={newType ? "+" : form.eventType} className={ic}
-          onChange={(e) => {
-            const add = e.target.value === "+";
-            setNewType(add);
-            setForm((f) => ({ ...f, eventType: add ? "" : e.target.value }));
-          }}>
-          {typeOptions.map((type) => <option key={type} value={type}>{eventTypeName(type)}</option>)}
-          <option value="+">+ {t("eventTypeAdd")}</option>
-        </select>
-        {newType && (
-          <input value={form.eventType} onChange={(e) => setForm((f) => ({ ...f, eventType: e.target.value }))} maxLength={EVENT_TYPE_MAX}
-            placeholder={t("eventTypePlaceholder")} aria-label={t("eventTypeAdd")} className={`${ic} mt-2`} required autoFocus />
-        )}
-      </div>
-      {form.eventType === SPARRING && !newType && (
-      <div>
-        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-opponent" className="text-gray-300 text-sm">{t("opponentLabel")}</label><InfoTip field="opponent" label={t("opponentLabel")} /></div>
-        <input id="event-opponent" value={form.opponent} onChange={(e) => setForm((f) => ({ ...f, opponent: e.target.value }))} maxLength={60} className={ic} />
-      </div>
-      )}
       <div>
         <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-fee" className="text-gray-300 text-sm">{t("feeLabel")}</label><InfoTip field="fee" label={t("feeLabel")} /></div>
         <div className="flex items-center gap-2 sm:w-64">

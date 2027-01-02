@@ -3,12 +3,12 @@
 
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
-  | "bankName" | "accountNumber" | "accountName" | "opponent" | "eventType" | "fee" | "maxPlayers" | "maxGoalkeepers"
+  | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
   | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
   id: {
-    title: ["Nama event. Tampil di beranda, halaman event, dan poster.", "Tulis singkat dan jelas, misalnya \"Mini Soccer Jumat Malam\"."],
+    title: ["Judul acara. Tampil di beranda, halaman event, dan poster.", "Pilih Sparing, Internal, atau Tambah judul baru. Judul yang pernah dibuat muncul lagi di pilihan."],
     description: ["Info tambahan untuk pemain.", "Boleh kosong. Misalnya warna baju yang dibawa atau jam kumpul."],
     date: ["Hari event diadakan.", "Urutannya tahun/bulan/hari (YYYY/MM/DD). Bisa dipilih dari kalender."],
     startTime: ["Jam event dimulai, waktu Jakarta (WIB).", "Format 24 jam, jadi jam 7 malam adalah 19:00."],
@@ -19,8 +19,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     bankName: ["Bank atau e-wallet tujuan pembayaran.", "Misalnya BCA, Mandiri, atau GoPay."],
     accountNumber: ["Nomor yang ditransfer pemain. Pemain bisa menyalinnya.", "Hanya angka, tanpa spasi atau titik."],
     accountName: ["Nama pemilik rekening, supaya pemain yakin transfernya benar.", "Tulis sesuai nama di rekening."],
-    eventType: ["Jenis acaranya: Sparing, Internal, atau buatan sendiri.", "Pilih Sparing untuk mengisi nama lawan. Pilih Tambah jenis baru untuk menulis sendiri, misalnya Turnamen."],
-    opponent: ["Nama tim lawan kalau sparing. Dipakai di skor dan poster.", "Kosongkan kalau main internal antar teman sendiri."],
+    opponent: ["Centang kalau main melawan tim lain.", "Isi nama lawannya, misalnya Garuda FC. Namanya tampil di event dan poster."],
     fee: ["Biaya daftar per orang (HTM).", "Ketik angkanya saja, titik ribuan muncul sendiri. Boleh kosong."],
     maxPlayers: ["Batas jumlah pemain.", "Kalau sudah penuh, pendaftar berikutnya masuk waiting list."],
     maxGoalkeepers: ["Batas jumlah kiper, dihitung terpisah dari pemain.", "Kalau sudah penuh, kiper berikutnya masuk waiting list."],
@@ -33,7 +32,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     positions: ["Posisi yang ada di tiap tim dan berapa orang di tiap posisi.", "Pilih posisinya, isi jumlah orang di kotak angka, ✕ untuk menghapus, atau tambah posisi baru."],
   },
   en: {
-    title: ["The name of the event. Shown on the home page, the event page and posters.", "Keep it short and clear, such as \"Friday Night Mini Soccer\"."],
+    title: ["The title of the event. Shown on the home page, the event page and posters.", "Choose Sparing, Internal, or Add a new title. Titles used before are offered again."],
     description: ["Extra information for players.", "Optional. For example the shirt colour to bring or when to gather."],
     date: ["The day of the event.", "Year/month/day (YYYY/MM/DD). You can pick it from the calendar."],
     startTime: ["When the event starts, Jakarta time (WIB).", "24-hour clock, so 7 pm is 19:00."],
@@ -44,8 +43,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     bankName: ["The bank or e-wallet that receives payments.", "For example BCA, Mandiri or GoPay."],
     accountNumber: ["The number players transfer to. They can copy it.", "Digits only, without spaces or dots."],
     accountName: ["The account holder, so players know they are paying the right person.", "Write it as it appears on the account."],
-    eventType: ["What kind of event: Sparing, Internal, or your own.", "Choose Sparing to enter the opponent. Choose Add a new type to write your own, such as Tournament."],
-    opponent: ["The other team for a sparring match. Used for the score and posters.", "Leave it empty for an internal game."],
+    opponent: ["Tick it when you play another team.", "Type their name, such as Garuda FC. It is shown on the event and the poster."],
     fee: ["The registration fee per person.", "Type the digits only, separators appear by themselves. Optional."],
     maxPlayers: ["The most players who can play.", "Once full, later registrations go to the waiting list."],
     maxGoalkeepers: ["The most goalkeepers, counted apart from players.", "Once full, later goalkeepers go to the waiting list."],

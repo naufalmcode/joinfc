@@ -150,7 +150,7 @@ Mengelola berita dan artikel:
 **Tipe lapangan:** pilih Rumput Tanah atau Rumput Sintetis saat buat/edit event; pemain melihatnya di beranda dan halaman event.
 **Tutup event:** skor wajib diisi (tanda *), pencetak gol opsional.
 
-**Jenis acara:** pilih Sparing, Internal, atau Tambah jenis baru. Kolom nama lawan hanya muncul untuk Sparing. Jenis yang pernah dibuat muncul lagi di pilihan, dan dipakai sebagai judul poster ("… Match").
+**Judul acara:** kolom paling atas, pilih Sparing, Internal, atau Tambah judul baru (judul yang pernah dibuat muncul lagi). Centang **Ada lawan** untuk mengisi nama lawan, boleh dikosongkan (otomatis tercentang kalau pilih Sparing). Di bawahnya kolom deskripsi.
 
 **Warna baju:** di halaman pemain, baju di formasi mengikuti warna tim (sebelum dibagi tim memakai warna Tim 1).
 
@@ -198,7 +198,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Pemain tanpa akun:** di detail event ada **Tambah pemain tanpa akun** untuk teman yang diajak (pilih posisi, dan centang Lunas kalau sudah bayar).
 
-**Lawan dan hasil:** isi **Nama lawan** saat membuat atau mengubah event. Saat klik **Tutup**, muncul pop up untuk skor, pencetak gol, dan jumlah golnya; semuanya boleh dikosongkan. Setelah ditutup, hasilnya bisa diubah lewat **Isi / ubah hasil**. Hasil tampil di halaman event (lewat link event-nya).
+**Lawan dan hasil:** isi **Nama lawan** (centang **Ada lawan**) saat membuat atau mengubah event. Saat klik **Tutup**, muncul pop up untuk skor, pencetak gol, dan jumlah golnya; semuanya boleh dikosongkan. Setelah ditutup, hasilnya bisa diubah lewat **Isi / ubah hasil**. Hasil tampil di halaman event (lewat link event-nya).
 
 **Poster:** tombol **Buat poster** ada di tiap event. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, klik salah satu logo Join FC dari daftar gambarnya, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Ukuran poster bisa dipilih (Feed, Kotak, Story, Melebar). Foto latar bisa sampai 4 dengan beberapa susunan, dan tiap foto bisa diperbesar serta digeser. Sponsor (logo dan nama, sampai 6) tampil di bagian bawah. Sponsor yang disimpan di menu **Logo** (pilih Jenis: Sponsor) otomatis terisi; namanya bisa diedit atau dihapus untuk poster itu saja. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
 

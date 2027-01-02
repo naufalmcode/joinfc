@@ -38,7 +38,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [opponent, setOpponent] = useState(ev.opponent ?? "");
   const [home, setHome] = useState(String(saved?.home ?? ""));
   const [away, setAway] = useState(String(saved?.away ?? ""));
-  const sparring = kind === "sparring";
+  const sparring = kind === "sparring" || !!ev.opponent;
   const [color, setColor] = useState(TEXT_COLOR);
   const [accent, setAccent] = useState(HASHTAG_COLOR);
   const [library, setLibrary] = useState<{ id: string; name: string; image: string; kind: string }[]>([]);

@@ -3,7 +3,7 @@
 
 export const SPARRING = "sparring";
 export const INTERNAL = "internal";
-export const EVENT_TYPE_MAX = 30;
+export const EVENT_TYPE_MAX = 60;
 
 export function cleanEventType(value: unknown): string | null {
   const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, EVENT_TYPE_MAX) : "";

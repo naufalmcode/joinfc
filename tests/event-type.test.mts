@@ -5,7 +5,7 @@ import { cleanEventType, eventTypeName, eventTypeOf, customEventTypes } from "..
 test("Sparing and Internal are recognised however they are typed", () => {
   assert.deepEqual(["Sparing", " INTERNAL ", "sparring", "Fun  Game", "", 5, null].map(cleanEventType),
     ["sparring", "internal", "sparring", "Fun Game", null, null, null]);
-  assert.equal(cleanEventType("x".repeat(50))!.length, 30);
+  assert.equal(cleanEventType("x".repeat(90))!.length, 60);
 });
 
 test("an older event without a type is a sparring when it has an opponent", () => {

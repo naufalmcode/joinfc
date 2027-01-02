@@ -1,6 +1,6 @@
 import { rememberBankAccounts } from "@/lib/bank-account-store";
 import { cleanSurface } from "@/lib/surface";
-import { cleanEventType, SPARRING } from "@/lib/event-type";
+import { cleanEventType } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText, parseResult, serializeResult } from "@/lib/match-result";
 import { NextRequest } from "next/server";
@@ -36,10 +36,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     if (body.fee === undefined) return errorResponse("Invalid entry fee");
   }
   if (body.opponent !== undefined) body.opponent = cleanShortText(body.opponent);
-  if (body.eventType !== undefined) {
-    body.eventType = cleanEventType(body.eventType);
-    if (body.eventType !== SPARRING) body.opponent = null;
-  }
+  if (body.eventType !== undefined) body.eventType = cleanEventType(body.eventType);
   if (body.status === "closed") {
     const result = parseResult(serializeResult(body.result));
     if (result?.home == null || result.away == null) return errorResponse("scoreRequired");

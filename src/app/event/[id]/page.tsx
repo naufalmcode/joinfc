@@ -182,7 +182,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
           <h1 className="text-3xl font-bold">{event.title}</h1>
-          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-700 text-white text-xs font-semibold">{eventTypeName(eventTypeOf(event.eventType, event.opponent))}</span>
+          {/* Not repeated when the title already says it */}
+          {eventTypeName(eventTypeOf(event.eventType, event.opponent)) !== event.title && (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-700 text-white text-xs font-semibold">{eventTypeName(eventTypeOf(event.eventType, event.opponent))}</span>
+          )}
           {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
           <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
