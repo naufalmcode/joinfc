@@ -9,49 +9,49 @@ export function isGameType(value: unknown): value is GameType {
   return GAME_TYPES.includes(value as GameType);
 }
 
+const GOALKEEPER = { role: "kiper", name: "GK" };
+const OUTFIELD = ["CB", "RB", "LB", "RWB", "LWB", "CDM", "CM", "CAM", "RM", "LM", "RW", "LW", "CF", "ST"]
+  .map((name) => ({ role: name.toLowerCase(), name }));
+
 export const ROLES: Record<GameType, { role: string; name: string }[]> = {
-  futsal: [
-    { role: "kiper", name: "Kiper" },
-    { role: "pemain", name: "Pemain" },
-  ],
-  miniSoccer: [
-    { role: "kiper", name: "Kiper" },
-    { role: "bek", name: "Bek" },
-    { role: "tengah", name: "Tengah" },
-    { role: "sayap", name: "Sayap" },
-    { role: "striker", name: "Striker" },
-  ],
-  football: [
-    { role: "kiper", name: "Kiper" },
-    { role: "bekTengah", name: "Bek Tengah" },
-    { role: "bekSayap", name: "Bek Sayap" },
-    { role: "gelandangBertahan", name: "Gelandang Bertahan" },
-    { role: "gelandangTengah", name: "Gelandang Tengah" },
-    { role: "gelandangSerang", name: "Gelandang Serang" },
-    { role: "sayap", name: "Sayap" },
-    { role: "striker", name: "Striker" },
-  ],
+  futsal: [GOALKEEPER, { role: "pemain", name: "Pemain" }],
+  miniSoccer: [GOALKEEPER, ...OUTFIELD],
+  football: [GOALKEEPER, ...OUTFIELD],
 };
+
+/** Names used before the position codes; events made then still have them. */
+export const LEGACY_ROLES: { role: string; name: string }[] = [
+  { role: "kiper", name: "Kiper" },
+  { role: "bek", name: "Bek" },
+  { role: "tengah", name: "Tengah" },
+  { role: "sayap", name: "Sayap" },
+  { role: "striker", name: "Striker" },
+  { role: "bekTengah", name: "Bek Tengah" },
+  { role: "bekSayap", name: "Bek Sayap" },
+  { role: "gelandangBertahan", name: "Gelandang Bertahan" },
+  { role: "gelandangTengah", name: "Gelandang Tengah" },
+  { role: "gelandangSerang", name: "Gelandang Serang" },
+];
 
 /** Players per team by role. */
 export const FORMATIONS: Record<"miniSoccer" | "football", { id: string; counts: Record<string, number> }[]> = {
   miniSoccer: [
-    { id: "7", counts: { kiper: 1, bek: 2, tengah: 1, sayap: 2, striker: 1 } },
-    { id: "8", counts: { kiper: 1, bek: 3, tengah: 1, sayap: 2, striker: 1 } },
-    { id: "9", counts: { kiper: 1, bek: 3, tengah: 2, sayap: 2, striker: 1 } },
+    { id: "7", counts: { kiper: 1, cb: 2, cm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "8", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 1, rm: 1, lm: 1, st: 1 } },
+    { id: "9", counts: { kiper: 1, cb: 1, rb: 1, lb: 1, cm: 2, rm: 1, lm: 1, st: 1 } },
   ],
   football: [
-    { id: "4-4-2", counts: { kiper: 1, bekTengah: 2, bekSayap: 2, gelandangTengah: 2, sayap: 2, striker: 2 } },
-    { id: "4-3-3", counts: { kiper: 1, bekTengah: 2, bekSayap: 2, gelandangTengah: 3, sayap: 2, striker: 1 } },
-    { id: "4-2-3-1", counts: { kiper: 1, bekTengah: 2, bekSayap: 2, gelandangBertahan: 2, gelandangSerang: 1, sayap: 2, striker: 1 } },
-    { id: "3-5-2", counts: { kiper: 1, bekTengah: 3, gelandangBertahan: 1, gelandangTengah: 2, sayap: 2, striker: 2 } },
+    { id: "4-4-2", counts: { kiper: 1, cb: 2, rb: 1, lb: 1, cm: 2, rm: 1, lm: 1, st: 2 } },
+    { id: "4-3-3", counts: { kiper: 1, cb: 2, rb: 1, lb: 1, cm: 3, rw: 1, lw: 1, st: 1 } },
+    { id: "4-2-3-1", counts: { kiper: 1, cb: 2, rb: 1, lb: 1, cdm: 2, cam: 1, rw: 1, lw: 1, st: 1 } },
+    { id: "3-5-2", counts: { kiper: 1, cb: 3, rwb: 1, lwb: 1, cdm: 1, cm: 2, st: 2 } },
   ],
 };
 
 export const FUTSAL_ON_FIELD = 5;
 
 const ROLE_BY_NAME = new Map(
-  Object.values(ROLES).flat().map(({ role, name }) => [name.toLowerCase(), role])
+  [...LEGACY_ROLES, ...Object.values(ROLES).flat()].map(({ role, name }) => [name.toLowerCase(), role])
 );
 
 /** The known role of a position. Events from before game types are matched by name. */

@@ -8,10 +8,10 @@ import { shirtNumbers } from "../src/lib/shirt-numbers.ts";
 import { parseMatchPositions } from "../src/lib/team-split.ts";
 
 const slot = (role: string, x: number, y: number, name = role): Slot => ({ role: role || undefined, name, x, y });
-const keeper = slot("kiper", 0.5, 0.08, "Kiper");
+const keeper = slot("kiper", 0.5, 0.08, "GK");
 // 3-2-1 with a sweeper of the admin's own
-const own: Slot[] = [keeper, slot("", 0.5, 0.2, "Libero"), slot("bek", 0.2, 0.32, "Bek"), slot("bek", 0.8, 0.32, "Bek"),
-  slot("tengah", 0.3, 0.55, "Tengah"), slot("tengah", 0.7, 0.55, "Tengah"), slot("striker", 0.5, 0.85, "Striker")];
+const own: Slot[] = [keeper, slot("", 0.5, 0.2, "Libero"), slot("cb", 0.2, 0.32, "CB"), slot("cb", 0.8, 0.32, "CB"),
+  slot("cm", 0.3, 0.55, "CM"), slot("cm", 0.7, 0.55, "CM"), slot("st", 0.5, 0.85, "ST")];
 
 test("every built-in formation can be copied and passes the rules", () => {
   const all = [...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const), ...FORMATIONS.football.map((f) => ["football", f.id] as const), ["futsal", "5"] as const];
@@ -27,8 +27,8 @@ test("the rules", () => {
   assert.equal(check(own, " "), "formationName");
   assert.equal(check(own, "x".repeat(31)), "formationName");
   assert.equal(check(own.slice(0, 4)), "formationSize");
-  assert.equal(check(own.slice(1).concat(slot("sayap", 0.9, 0.7))), "formationKeeper");
-  assert.equal(check(own.map((s) => (s.role === "striker" ? keeper : s))), "formationKeeper");
+  assert.equal(check(own.slice(1).concat(slot("rm", 0.9, 0.7))), "formationKeeper");
+  assert.equal(check(own.map((s) => (s.role === "st" ? keeper : s))), "formationKeeper");
   assert.equal(check([{ ...keeper, y: 0.5 }, ...own.slice(1)]), "formationKeeper");
   assert.deepEqual(checkFormation("Ok", "miniSoccer", own.map((s, i) => (i === 3 ? { ...s, x: 0.22 } : s))), { error: "formationOverlap", at: [2, 3] });
   assert.equal(check(own.map((s, i) => (i === 1 ? { ...s, x: 1.2 } : s))), "formationOutside");
@@ -45,8 +45,8 @@ test("unreadable slots are dropped", () => {
 test("positions keep their ids and places, and the picture, numbers and guide follow", () => {
   const before = buildPositions("miniSoccer", "7", []);
   const positions = positionsFromSlots("miniSoccer", own, before);
-  assert.deepEqual(positions.map((p) => [p.name, p.perTeam]), [["Kiper", 1], ["Bek", 2], ["Tengah", 2], ["Striker", 1], ["Libero", 1]]);
-  assert.deepEqual(positions.slice(0, 4).map((p) => p.id), ["kiper", "bek", "tengah", "striker"]);
+  assert.deepEqual(positions.map((p) => [p.name, p.perTeam]), [["GK", 1], ["CB", 2], ["CM", 2], ["ST", 1], ["Libero", 1]]);
+  assert.deepEqual(positions.slice(0, 4).map((p) => p.id), ["kiper", "cb", "cm", "st"]);
   const saved = parseMatchPositions(JSON.stringify(positions));
   assert.deepEqual(saved.map((p) => p.spots), positions.map((p) => p.spots));
   assert.ok(sameFormation("miniSoccer", saved, own));
@@ -58,12 +58,12 @@ test("positions keep their ids and places, and the picture, numbers and guide fo
   assert.deepEqual(places(layoutTeam(saved, members, "miniSoccer").spots), places(own));
   const numbers = shirtNumbers(saved, members);
   assert.deepEqual([...numbers].sort((a, b) => a[1] - b[1]).map(([id]) => saved.find((p) => id.startsWith(p.id))!.name),
-    ["Kiper", "Libero", "Bek", "Bek", "Tengah", "Tengah", "Striker"]);
+    ["GK", "Libero", "CB", "CB", "CM", "CM", "ST"]);
   for (const p of saved) assert.equal(buildGuide(saved, p.id, "miniSoccer")!.scenes.length, 7, p.name);
 });
 
 test("a changed number per position goes back to the automatic places", () => {
-  const positions = positionsFromSlots("miniSoccer", own, []).map((p) => (p.name === "Bek" ? { ...p, perTeam: 3 } : p));
+  const positions = positionsFromSlots("miniSoccer", own, []).map((p) => (p.name === "CB" ? { ...p, perTeam: 3 } : p));
   const { spots } = layoutTeam(positions, [], "miniSoccer");
   assert.equal(spots.length, 8);
   assert.ok(!sameFormation("miniSoccer", positions, own));

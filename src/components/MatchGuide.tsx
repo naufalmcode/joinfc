@@ -7,9 +7,9 @@ import { splitTeams, type MatchPosition } from "@/lib/team-split";
 
 // Demo data: 2 teams × (1 GK, 1 DF, 1 FW). Players listed in paid order.
 const DEMO_POSITIONS: MatchPosition[] = [
-  { id: "gk", name: "Kiper / GK", perTeam: 1 },
-  { id: "df", name: "Bek / DF", perTeam: 1 },
-  { id: "fw", name: "Penyerang / FW", perTeam: 1 },
+  { id: "gk", name: "GK", perTeam: 1 },
+  { id: "df", name: "CB", perTeam: 1 },
+  { id: "fw", name: "ST", perTeam: 1 },
 ];
 const DEMO_PLAYERS: { id: string; prefs: string[]; paid: boolean }[] = [
   { id: "Andi", prefs: ["fw", "df"], paid: true },

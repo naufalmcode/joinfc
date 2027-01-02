@@ -8,7 +8,7 @@ before(reset);
 after(() => db.$disconnect());
 
 const MINI = buildPositions("miniSoccer", "7", []);
-const outfield = ["bek", "tengah", "sayap", "striker"];
+const outfield = ["cb", "cm", "rm", "st"];
 
 /** A match event with `size` registrations; the first ones paid first. */
 async function matchEvent(size: number, data: Record<string, unknown> = {}) {
@@ -32,7 +32,7 @@ test("game type is stored and unknown values are dropped", async () => {
   assert.equal(made.status, 201);
   assert.equal(made.data.gameType, "miniSoccer");
   assert.equal(made.data.maxPlayers, 28);
-  assert.equal(JSON.parse(made.data.matchPositions)[1].role, "bek");
+  assert.equal(JSON.parse(made.data.matchPositions)[1].role, "cb");
   assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: "futsal" })).data.gameType, "futsal");
   assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { title: "B" })).data.gameType, "futsal");
   assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: "catur" })).data.gameType, null);
@@ -178,10 +178,10 @@ test("paying after the split fills the empty place without moving anyone", async
   const boss = await admin();
   const { event, ids, regs } = await matchEvent(0);
   const add = (i: number, paymentStatus: string, extra: Record<string, unknown>) => db.eventRegistration.create({ data: {
-    id: `${event.id}-${i}`, eventId: event.id, name: `P${i}`, phone: "", status: "registered", paymentStatus, positionPrefs: '["tengah"]', ...extra } });
-  await add(0, "paid", { teamNumber: 1, assignedPosition: "tengah" });
+    id: `${event.id}-${i}`, eventId: event.id, name: `P${i}`, phone: "", status: "registered", paymentStatus, positionPrefs: '["cm"]', ...extra } });
+  await add(0, "paid", { teamNumber: 1, assignedPosition: "cm" });
   await add(1, "unpaid", { status: "waiting" });
   assert.equal((await boss.patch(`/api/events/registrations/${ids(1)[0]}`, { paymentStatus: "paid" })).status, 200);
   const byName = Object.fromEntries((await regs()).map((r) => [r.name, [r.teamNumber, r.assignedPosition, r.status]]));
-  assert.deepEqual(byName, { P0: [1, "tengah", "registered"], P1: [2, "tengah", "registered"] });
+  assert.deepEqual(byName, { P0: [1, "cm", "registered"], P1: [2, "cm", "registered"] });
 });

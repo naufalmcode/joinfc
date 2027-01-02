@@ -21,7 +21,7 @@ test("every formation puts everyone on the pitch without overlap", () => {
       assert.ok(a.x > 0.08 && a.x < 0.92 && a.y > 0 && a.y < 0.95, id);
       for (const b of spots.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) > 0.15 || Math.abs(a.y - b.y) > 0.1, `${id}: ${a.label} / ${b.label}`);
     }
-    const keeper = spots.find((s) => s.label === "Kiper")!;
+    const keeper = spots.find((s) => s.label === "GK")!;
     assert.ok(spots.every((s) => s === keeper || s.y > keeper.y));
   }
 });
@@ -30,22 +30,22 @@ test("wingers are wide and strikers in front", () => {
   const positions = buildPositions("miniSoccer", "7", []);
   const { spots } = layoutTeam(positions, members(positions), "miniSoccer");
   const y = (label: string) => spots.find((s) => s.label === label)!.y;
-  assert.ok(y("Bek") < y("Tengah") && y("Tengah") < y("Sayap") && y("Sayap") < y("Striker"));
+  assert.ok(y("CB") < y("CM") && y("CM") < y("RM") && y("RM") === y("LM") && y("LM") < y("ST"));
   // In the lower half of the centre circle, which reaches from 0.41 to the halfway line
   for (const n of ["7", "8", "9"]) {
     const f = buildPositions("miniSoccer", n, []);
-    const middle = layoutTeam(f, members(f), "miniSoccer").spots.filter((s) => s.label === "Tengah");
+    const middle = layoutTeam(f, members(f), "miniSoccer").spots.filter((s) => s.label === "CM");
     assert.ok(middle.every((s) => s.y > 0.41 && s.y < 0.47), n);
   }
-  assert.deepEqual(spots.filter((s) => s.label === "Sayap").map((s) => s.x < 0.25 || s.x > 0.75), [true, true]);
+  assert.deepEqual(spots.filter((s) => s.label === "RM" || s.label === "LM").map((s) => s.x < 0.25 || s.x > 0.75), [true, true]);
   const back = buildPositions("football", "4-4-2", []);
-  const line = layoutTeam(back, members(back), "football").spots.filter((s) => s.label.startsWith("Bek")).sort((a, b) => a.x - b.x);
-  assert.deepEqual(line.map((s) => s.label), ["Bek Sayap", "Bek Tengah", "Bek Tengah", "Bek Sayap"]);
+  const line = layoutTeam(back, members(back), "football").spots.filter((s) => ["LB", "CB", "RB"].includes(s.label)).sort((a, b) => a.x - b.x);
+  assert.deepEqual(line.map((s) => s.label), ["LB", "CB", "CB", "RB"]);
 });
 
 test("empty places, futsal turns and removed positions", () => {
   const mini = buildPositions("miniSoccer", "7", []);
-  const few = layoutTeam(mini, [{ name: "A", assignedPosition: "bek" }], "miniSoccer").spots;
+  const few = layoutTeam(mini, [{ name: "A", assignedPosition: "cb" }], "miniSoccer").spots;
   assert.equal(few.length, 7);
   assert.deepEqual(few.filter((s) => s.name).map((s) => s.name), ["A"]);
   const futsal = buildPositions("futsal", "7", []);
@@ -81,8 +81,8 @@ test("captains are drawn from their own team and names are kept", () => {
 
 test("the captain is marked on the pitch and among the futsal turns", () => {
   const mini = buildPositions("miniSoccer", "7", []);
-  const { spots } = layoutTeam(mini, members(mini).map((m) => ({ ...m, captain: m.name === "tengah0" })), "miniSoccer");
-  assert.deepEqual(spots.filter((s) => s.captain).map((s) => s.name), ["tengah0"]);
+  const { spots } = layoutTeam(mini, members(mini).map((m) => ({ ...m, captain: m.name === "cm0" })), "miniSoccer");
+  assert.deepEqual(spots.filter((s) => s.captain).map((s) => s.name), ["cm0"]);
   const futsal = buildPositions("futsal", "7", []);
   const { turns } = layoutTeam(futsal, members(futsal).map((m) => ({ ...m, captain: m.name === "pemain4" })), "futsal");
   assert.deepEqual(turns, ["pemain4 (C)", "pemain5"]);

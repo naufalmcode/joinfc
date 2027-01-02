@@ -17,10 +17,10 @@ test("every formation has the right size and one goalkeeper", () => {
 });
 
 test("mini soccer 7, 8 and 9", () => {
-  const seven = { kiper: 1, bek: 2, tengah: 1, sayap: 2, striker: 1 };
+  const seven = { kiper: 1, cb: 2, cm: 1, rm: 1, lm: 1, st: 1 };
   assert.deepEqual(counts(buildPositions("miniSoccer", "7", [])), seven);
-  assert.deepEqual(counts(buildPositions("miniSoccer", "8", [])), { ...seven, bek: 3 });
-  assert.deepEqual(counts(buildPositions("miniSoccer", "9", [])), { ...seven, bek: 3, tengah: 2 });
+  assert.deepEqual(counts(buildPositions("miniSoccer", "8", [])), { ...seven, cb: 1, rb: 1, lb: 1 });
+  assert.deepEqual(counts(buildPositions("miniSoccer", "9", [])), { ...seven, cb: 1, rb: 1, lb: 1, cm: 2 });
 });
 
 test("futsal has one goalkeeper and at least four players", () => {
@@ -29,11 +29,11 @@ test("futsal has one goalkeeper and at least four players", () => {
 });
 
 test("changing the formation keeps the ids people already chose", () => {
-  const old = [{ id: "abc", name: "bek", perTeam: 2 }, { id: "bek", name: "Libero", perTeam: 1 }, { id: "gk1", name: "Kiper", perTeam: 1 }];
+  const old = [{ id: "abc", name: "cb", perTeam: 2 }, { id: "cb", name: "Libero", perTeam: 1 }, { id: "gk1", name: "Kiper", perTeam: 1 }];
   const list = buildPositions("miniSoccer", "8", old);
-  assert.equal(list.find((p) => p.role === "bek")?.id, "abc");
+  assert.equal(list.find((p) => p.role === "cb")?.id, "abc");
   assert.equal(list.find((p) => p.role === "kiper")?.id, "gk1");
-  const clash = buildPositions("miniSoccer", "7", [{ id: "bek", role: "sayap", name: "Sayap", perTeam: 2 }]);
+  const clash = buildPositions("miniSoccer", "7", [{ id: "cb", role: "rm", name: "RM", perTeam: 1 }]);
   assert.equal(new Set(clash.map((p) => p.id)).size, clash.length);
 });
 
@@ -44,7 +44,7 @@ test("a goalkeeper under another name keeps their id", () => {
 });
 
 test("trying another game type first does not lose the original ids", () => {
-  const original = ["Kiper", "Bek", "Tengah", "Sayap", "Striker"].map((name, i) => ({ id: `a${i}`, name, perTeam: 1 }));
+  const original = ["GK", "CB", "CM", "RM", "LM", "ST"].map((name, i) => ({ id: `a${i}`, name, perTeam: 1 }));
   let current = original as ReturnType<typeof buildPositions>;
   for (const [type, formation] of [["football", "4-3-3"], ["futsal", "5"], ["miniSoccer", "7"]] as const) current = buildPositions(type, formation, current, original);
   assert.deepEqual(current.map((p) => p.id), original.map((p) => p.id));

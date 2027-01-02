@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPositions } from "../src/lib/formations.ts";
+import { OLD7 } from "./old-positions.mts";
 import { layoutTeam } from "../src/lib/pitch-layout.ts";
 import { shirtNumbers } from "../src/lib/shirt-numbers.ts";
 import { parseTeamInfo, serializeTeamInfo } from "../src/lib/team-info.ts";
 
-const positions = buildPositions("miniSoccer", "7", []);
+const positions = OLD7;
 // Deliberately front to back, to prove that the positions decide
 const team = ["striker", "sayap", "sayap", "tengah", "bek", "bek", "kiper"].map((assignedPosition, i) => ({ id: `${assignedPosition}${i}`, name: `P${i}`, assignedPosition }));
 const byNumber = (numbers: Map<string, number>) => [...numbers].sort((a, b) => a[1] - b[1]).map(([id, n]) => `${n}:${id.replace(/\d/g, "")}`);

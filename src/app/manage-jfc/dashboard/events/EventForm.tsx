@@ -7,7 +7,7 @@ import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
 import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
-import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, ROLES, type GameType } from "@/lib/formations";
+import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 
@@ -148,6 +148,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
   }
 
   const roles = form.gameType ? ROLES[form.gameType] : [];
+  // An older event keeps its position names until another formation is chosen
+  const oldRoles = LEGACY_ROLES.filter((r) => !roles.some((x) => x.role === r.role) && form.matchPositions.some((p) => p.role === r.role));
   const roleTaken = (role: string) => form.matchPositions.some((p) => p.role === role);
 
   function toPosition(role: string | undefined, perTeam: number, others: MatchPosition[]): MatchPosition {
@@ -353,7 +355,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
                     <div className="flex-1 min-w-0 flex flex-col sm:flex-row gap-2">
                       {form.gameType && (
                         <select value={p.role ?? ""} onChange={(e) => changeRole(i, e.target.value)} aria-label={t("positionName")} className={ic}>
-                          {roles.map((r) => (
+                          {[...roles, ...oldRoles].map((r) => (
                             <option key={r.role} value={r.role} disabled={r.role !== p.role && roleTaken(r.role)}>{r.name}</option>
                           ))}
                           <option value="">{t("positionOther")}</option>

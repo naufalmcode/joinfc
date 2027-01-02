@@ -11,7 +11,7 @@ const BEK: Record<Lang, RoleText> = {
   id: {
     area: "Dari depan gawang sendiri sampai garis tengah.",
     defend: "Jaga lawan terdekat dan tutup jalan ke gawang. Jangan dua bek mengejar satu bola.",
-    attack: "Oper ke Tengah atau Sayap. Boleh naik sampai garis tengah, tapi harus ada bek yang tetap di belakang.",
+    attack: "Oper ke pemain tengah (CM) atau sayap. Boleh naik sampai garis tengah, tapi harus ada bek yang tetap di belakang.",
     stray: "Kamu ikut menyerang sampai ke depan.",
     punished: "Striker lawan bebas sendirian di depan gawang.",
   },
@@ -28,7 +28,7 @@ const TENGAH: Record<Lang, RoleText> = {
   id: {
     area: "Bagian tengah lapangan, penghubung bek dan penyerang.",
     defend: "Turun bantu bek dan tutup jalan lewat tengah.",
-    attack: "Minta bola dari bek, lihat kanan kiri, lalu oper ke Sayap atau Striker.",
+    attack: "Minta bola dari bek, lihat kanan kiri, lalu oper ke sayap atau striker (ST).",
     stray: "Kamu terlalu maju dan melebar ke pinggir.",
     punished: "Lawan leluasa membawa bola lewat tengah.",
   },

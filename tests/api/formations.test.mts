@@ -8,7 +8,7 @@ before(async () => {
 });
 
 const slot = (role: string, x: number, y: number) => ({ role, name: role, x, y });
-const slots = [slot("kiper", 0.5, 0.08), slot("bek", 0.25, 0.3), slot("bek", 0.75, 0.3), slot("tengah", 0.5, 0.5), slot("striker", 0.5, 0.85)];
+const slots = [slot("kiper", 0.5, 0.08), slot("cb", 0.25, 0.3), slot("cb", 0.75, 0.3), slot("cm", 0.5, 0.5), slot("st", 0.5, 0.85)];
 const body = { name: "  Lima  ", gameType: "miniSoccer", slots };
 
 test("only admins see and change formations", async () => {

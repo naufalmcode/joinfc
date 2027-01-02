@@ -26,8 +26,12 @@ interface Member {
 export const LINES: Record<string, number> = {
   kiper: 0, bek: 1, bekTengah: 1, bekSayap: 1, gelandangBertahan: 2,
   tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
+  cb: 1, rb: 1, lb: 1, rwb: 2, lwb: 2, cdm: 2, cm: 3, rm: 3, lm: 3, cam: 4, rw: 4, lw: 4, cf: 4.5, st: 5,
 };
-const WIDE = ["bekSayap", "sayap"];
+/** Positions with a side of their own, and those shared between both sides. */
+const LEFT = ["lb", "lwb", "lm", "lw"];
+const RIGHT = ["rb", "rwb", "rm", "rw"];
+const WIDE = ["bekSayap", "sayap", ...LEFT, ...RIGHT];
 /** The mini soccer midfielder stands back, in the lower half of the centre circle. */
 const MIDFIELD_Y = 0.43;
 
@@ -66,9 +70,10 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
   if (drawn) return drawn;
 
   const goalkeeperId = goalkeeperPosition(positions)?.id;
-  const lines = new Map<number, { wide: boolean; label: string; member?: Member }[]>();
-  const add = (line: number, wide: boolean, label: string, member?: Member) =>
-    lines.set(line, [...(lines.get(line) ?? []), { wide, label, member }]);
+  type Entry = { wide: boolean; label: string; member?: Member; side?: "left" | "right" };
+  const lines = new Map<number, Entry[]>();
+  const add = (line: number, wide: boolean, label: string, member?: Member, side?: Entry["side"]) =>
+    lines.set(line, [...(lines.get(line) ?? []), { wide, label, member, side }]);
 
   const perTeam = (role: string) => positions.find((p) => roleOf(p) === role)?.perTeam ?? 0;
   function lineOf(role: string | undefined): number {
@@ -92,24 +97,32 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       [[1, false], [3, true], [3, true], [5, false]].forEach(([line, wide], i) => add(line as number, wide as boolean, p.name, starters[i]));
     } else {
       const role = roleOf(p);
-      for (let i = 0; i < Math.max(p.perTeam, here.length); i++) add(lineOf(role), WIDE.includes(role ?? ""), p.name, here[i]);
+      for (let i = 0; i < Math.max(p.perTeam, here.length); i++) {
+        const side = LEFT.includes(role ?? "") ? "left" : RIGHT.includes(role ?? "") ? "right" : undefined;
+        add(lineOf(role), WIDE.includes(role ?? ""), p.name, here[i], side);
+      }
     }
   }
   // Positions that were removed after the teams were made
   for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) add(3.5, false, "?", m);
 
-  const midfield = new Set(gameType === "football" ? [] : positions.filter((p) => roleOf(p) === "tengah").map((p) => p.name));
+  const midfield = new Set(gameType === "football" ? [] : positions.filter((p) => ["tengah", "cm"].includes(roleOf(p) ?? "")).map((p) => p.name));
   const outfield = [...lines.keys()].filter((l) => l > 0).sort((a, b) => a - b);
   const spots = [...lines].flatMap(([line, players]) => {
     const index = outfield.indexOf(line);
     const y = line === 0 ? 0.08 : outfield.length === 1 ? 0.5 : 0.28 + (index / (outfield.length - 1)) * 0.6;
     // Wide players on the outside, the others between them
     const wide = players.filter((p) => p.wide);
-    const left = wide.slice(0, Math.ceil(wide.length / 2));
-    const row = [...left, ...players.filter((p) => !p.wide), ...wide.slice(left.length)];
+    const either = wide.filter((p) => !p.side);
+    const half = either.slice(0, Math.ceil(either.length / 2));
+    const row = [
+      ...wide.filter((p) => p.side === "left"), ...half,
+      ...players.filter((p) => !p.wide),
+      ...either.slice(half.length), ...wide.filter((p) => p.side === "right"),
+    ];
     const margin = row.length === 2 ? (wide.length === 2 ? 0.17 : 0.32) : row.length === 3 ? 0.2 : 0.13;
     return row.map((p, i) => ({
-      x: row.length === 1 ? 0.5 : margin + (i / (row.length - 1)) * (1 - 2 * margin),
+      x: row.length === 1 ? (p.side === "left" ? 0.17 : p.side === "right" ? 0.83 : 0.5) : margin + (i / (row.length - 1)) * (1 - 2 * margin),
       y: midfield.has(p.label) ? MIDFIELD_Y : y,
       label: p.label,
       name: p.member?.name ?? "",

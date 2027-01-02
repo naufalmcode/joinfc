@@ -36,6 +36,15 @@ const REACH: Record<string, [number, number]> = {
   gelandangSerang: [0.45, 0.88], sayap: [0.3, 0.95], striker: [0.55, 1],
 };
 
+/** The position codes, by the kind of role whose explanation fits them. */
+const KIND: Record<string, string> = {
+  cb: "bekTengah", rb: "bekSayap", lb: "bekSayap", rwb: "bekSayap", lwb: "bekSayap",
+  cdm: "gelandangBertahan", cm: "gelandangTengah", cam: "gelandangSerang",
+  rm: "sayap", lm: "sayap", rw: "sayap", lw: "sayap", cf: "striker", st: "striker",
+};
+/** Wing-backs go much further than other full backs. */
+const OWN_REACH: Record<string, [number, number]> = { rwb: [0.18, 0.8], lwb: [0.18, 0.8] };
+
 /** Where someone who is out of position goes, and where the opponent then turns up. */
 const MISTAKE: Record<string, (home: Point) => { stray: Point; foe: Point }> = {
   kiper: () => ({ stray: [0.4, 0.5], foe: [0.62, 0.62] }),
@@ -66,7 +75,8 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
   const position = positions.find((p) => p.id === positionId);
   if (!position) return null;
   const isKeeper = goalkeeperPosition(positions)?.id === positionId;
-  const known = isKeeper ? "kiper" : roleOf(position);
+  const code = isKeeper ? "kiper" : roleOf(position);
+  const known = KIND[code ?? ""] ?? code;
   const role = hasRoleText(known) ? known : "lainnya";
 
   // Fill every place with its position, to find ours among the spots
@@ -81,7 +91,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     if (isKeeper) return { left: 0.24, right: 0.76, from: 0, to: 0.17 };
     const row = spots.filter((s) => Math.abs(s.y - spot.y) < 0.08).map((s) => s.x).sort((a, b) => a - b);
     const i = row.indexOf(spot.x);
-    const [from, to] = REACH[role] ?? [spot.y - 0.2, spot.y + 0.2];
+    const [from, to] = (OWN_REACH[code ?? ""] ?? REACH[role] ?? [spot.y - 0.2, spot.y + 0.2]);
     return {
       left: row.length === 1 ? 0.18 : i === 0 ? 0 : (row[i - 1] + spot.x) / 2,
       right: row.length === 1 ? 0.82 : i === row.length - 1 ? 1 : (row[i + 1] + spot.x) / 2,

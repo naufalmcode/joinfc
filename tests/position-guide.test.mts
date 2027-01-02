@@ -36,7 +36,7 @@ test("every position of every formation has an area, tasks and the out-of-positi
 });
 
 test("a position for two shows both areas", () => {
-  const guide = buildGuide(buildPositions("miniSoccer", "7", []), "bek", "miniSoccer")!;
+  const guide = buildGuide(buildPositions("miniSoccer", "7", []), "cb", "miniSoccer")!;
   assert.equal(guide.zones.length, 2);
   assert.ok(guide.zones[0].right <= guide.zones[1].left);
 });

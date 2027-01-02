@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPositions } from "../src/lib/formations.ts";
+import { OLD7 } from "./old-positions.mts";
 import { placeLatecomer } from "../src/lib/team-split.ts";
 
-const positions = buildPositions("miniSoccer", "7", []);
+const positions = OLD7;
 const at = (teamNumber: number, assignedPosition: string, groupNumber: number | null = null) => ({ teamNumber, assignedPosition, groupNumber });
 const place = (placed: ReturnType<typeof at>[], prefs: string[], group: number | null = null) => placeLatecomer(placed, positions, 2, prefs, group);
 
