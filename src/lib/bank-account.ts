@@ -42,6 +42,18 @@ export function serializeBankAccount(b: BankAccount): string {
   });
 }
 
+/** The accounts of earlier events, each once, to pick from again. */
+export function savedBankAccounts(values: string[]): BankAccount[] {
+  const found = new Map<string, BankAccount>();
+  for (const value of values) {
+    const b = parseBankAccount(value);
+    if (!b?.accountNumber) continue;
+    const key = `${b.bankName.toLowerCase()} ${b.accountNumber}`;
+    if (!found.has(key)) found.set(key, b);
+  }
+  return [...found.values()];
+}
+
 /** One-line text, e.g. "BCA 123456789 a/n John". */
 export function formatBankAccount(raw: string): string {
   const b = parseBankAccount(raw);

@@ -11,7 +11,7 @@ import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
 import { customEventTypes, eventTypeName, eventTypeOf, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
-import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
+import { EMPTY_BANK_ACCOUNT, parseBankAccount, savedBankAccounts, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 import { SURFACES } from "@/lib/surface";
 
@@ -90,11 +90,16 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const [error, setError] = useState("");
   const [drawn, setDrawn] = useState<SavedFormation[]>([]);
   const [earlierTypes, setEarlierTypes] = useState<string[]>([]);
+  const [earlierBanks, setEarlierBanks] = useState<BankAccount[]>([]);
   // True while the admin types the name of a new type
   const [newType, setNewType] = useState(false);
 
   useEffect(() => {
-    fetch("/api/events").then((res) => res.json()).then((data) => data.success && setEarlierTypes(customEventTypes(data.data))).catch(() => {});
+    fetch("/api/events").then((res) => res.json()).then((data) => {
+      if (!data.success) return;
+      setEarlierTypes(customEventTypes(data.data));
+      setEarlierBanks(savedBankAccounts(data.data.map((e: { bankAccount: string }) => e.bankAccount)));
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -265,6 +270,17 @@ export default function EventForm({ event, onSaved, onCancel }: {
       </div>
       <fieldset className="rounded-xl border border-gray-600 border-l-4 border-l-yellow-500 bg-gray-900/30 p-4">
         <legend className="px-2 text-sm font-semibold text-yellow-300">💳 {t("bankGroup")}</legend>
+        {earlierBanks.length > 0 && (
+          <label className="block mb-3 text-sm text-gray-300">{t("bankSaved")}
+            {/* Shows the matching account, or the placeholder once the fields are typed over */}
+            <select value={earlierBanks.findIndex((b) => serializeBankAccount(b) === serializeBankAccount(form.bank))}
+              onChange={(e) => { const chosen = earlierBanks[Number(e.target.value)]; if (chosen) setForm((f) => ({ ...f, bank: chosen })); }}
+              className={`${ic} mt-1`}>
+              <option value={-1}>{t("bankSavedPick")}</option>
+              {earlierBanks.map((b, i) => <option key={i} value={i}>{[b.bankName, b.accountNumber, b.accountName && `a/n ${b.accountName}`].filter(Boolean).join(" · ")}</option>)}
+            </select>
+          </label>
+        )}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("bankName")}</label><InfoTip field="bankName" label={t("bankName")} /></div>
