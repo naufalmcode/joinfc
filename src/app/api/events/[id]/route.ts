@@ -1,3 +1,4 @@
+import { cleanShortText, serializeResult } from "@/lib/match-result";
 import { NextRequest } from "next/server";
 import { eventService } from "@/lib/container";
 import { validateAdminSession } from "@/lib/auth";
@@ -28,6 +29,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
     body.fee = cleanFee(body.fee);
     if (body.fee === undefined) return errorResponse("Invalid entry fee");
   }
+  if (body.opponent !== undefined) body.opponent = cleanShortText(body.opponent);
+  if (body.result !== undefined) body.result = serializeResult(body.result);
   if (body.eventDate) body.eventDate = new Date(body.eventDate);
   if (body.endDate !== undefined) body.endDate = body.endDate ? new Date(body.endDate) : null;
   if (body.maxPlayers) body.maxPlayers = Number(body.maxPlayers);

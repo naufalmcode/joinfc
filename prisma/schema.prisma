@@ -65,6 +65,8 @@ model Event {
   endDate        DateTime? // null for events created before end times existed
   bankAccount    String
   fee            Int? // entry fee (HTM) in rupiah; null when none is set
+  opponent       String?
+  result         String? // JSON: { home, away, scorers: [{ name, goals }] }
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)
   status         String              @default("open")
@@ -97,6 +99,7 @@ model EventRegistration {
   positionPrefs    String    @default("[]") // JSON: position ids, highest priority first
   assignedPosition String?
   teamNumber       Int?
+  invitedBy        String? // who asked them to come, as they typed it
   groupNumber      Int? // same number = wants the same team; set by the admin
   playerId         String? // null for registrations made before accounts existed
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -251,4 +254,14 @@ model Formation {
 
   @@unique([gameType, name])
   @@map("formations")
+}
+
+/** Club logos the admin keeps for match posters. */
+model Logo {
+  id        String   @id @default(uuid())
+  name      String
+  image     String // small PNG as a data URL, resized in the browser
+  createdAt DateTime @default(now())
+
+  @@map("logos")
 }

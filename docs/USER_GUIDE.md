@@ -176,6 +176,12 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Pemain tanpa akun:** di detail event ada **Tambah pemain tanpa akun** untuk teman yang diajak (pilih posisi, dan centang Lunas kalau sudah bayar).
 
+**Lawan dan hasil:** isi **Nama lawan** saat membuat atau mengubah event. Saat klik **Tutup**, muncul pop up untuk skor, pencetak gol, dan jumlah golnya; semuanya boleh dikosongkan. Setelah ditutup, hasilnya bisa diubah lewat **Isi / ubah hasil**. Hasil tampil di halaman event (lewat link event-nya).
+
+**Poster:** tombol **Buat poster** ada di tiap event. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, pilih logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Foto tidak disimpan di server. Logo tim lawan bisa disimpan di menu **Logo** (boleh banyak, masing-masing diberi nama). Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
+
+**Diajak siapa:** pemain boleh mengisinya saat daftar; hanya admin yang melihat.
+
 **HTM:** saat membuat atau mengubah event, isi **HTM (biaya daftar)** dengan angka saja; titik pemisah ribuan muncul sendiri. Kalau dikosongkan, HTM tidak ditampilkan.
 
 **Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Acak Ulang Tim** akan membatalkan tukaran.

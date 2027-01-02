@@ -199,7 +199,7 @@ export default function MatchDetail({
                         )}
                       </td>
                       <td className="py-1.5">{i + 1}</td>
-                      <td className="py-1.5">{r.name}</td>
+                      <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-gray-400">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
                       <td className="py-1.5">{r.phone || "-"}</td>
                       <td className="py-1.5 text-xs">
                         {gone ? prefs.map(posName).join(", ") || "-" : (

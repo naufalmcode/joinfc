@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+import { useI18n } from "@/lib/i18n";
+import { toWib } from "@/lib/event-time";
+import { parseResult, sideNames } from "@/lib/match-result";
+import { parseTeamInfo } from "@/lib/team-info";
+import { loadLogo } from "@/lib/team-canvas";
+import { drawPoster } from "@/lib/poster-canvas";
+import { loadImage, readImage } from "@/lib/read-image";
+import { prepareLogo } from "@/lib/logo-image";
+import type { EventItem } from "./types";
+
+const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
+const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
+
+export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
+  const { t } = useI18n();
+  const saved = parseResult(ev.result);
+  const [kind, setKind] = useState<"sparring" | "internal">(ev.opponent ? "sparring" : "internal");
+  const [opponent, setOpponent] = useState(ev.opponent ?? "");
+  const [home, setHome] = useState(String(saved?.home ?? ""));
+  const [away, setAway] = useState(String(saved?.away ?? ""));
+  const sparring = kind === "sparring";
+  const [library, setLibrary] = useState<{ id: string; name: string; image: string }[]>([]);
+  const [logoId, setLogoId] = useState("");
+  const [logo, setLogo] = useState<HTMLImageElement | null>(null);
+  const [opponentLogo, setOpponentLogo] = useState<HTMLImageElement | null>(null);
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    Promise.all([loadLogo(), document.fonts.ready]).then(([image]) => setLogo(image));
+    fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLibrary(d.data)).catch(() => {});
+  }, []);
+
+  async function chooseLogo(id: string) {
+    setLogoId(id);
+    const chosen = library.find((l) => l.id === id);
+    if (chosen && !opponent.trim()) setOpponent(chosen.name);
+    setOpponentLogo(chosen ? await loadImage(chosen.image) : null);
+  }
+
+  // Redrawn whenever something changes; nothing is sent anywhere
+  const poster = useMemo(() => {
+    const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
+    return drawPoster({
+      title: `${sparring ? "Sparing" : "Internal"} Match`.toUpperCase(),
+      subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
+      sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
+      score: [home, away],
+      scorers: parseResult(ev.result)?.scorers ?? [],
+      background: photo, logo, opponentLogo: sparring ? opponentLogo : null, sparring,
+    });
+  }, [ev, sparring, opponent, home, away, photo, logo, opponentLogo, t]);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
+      <div className="max-w-md mx-auto mt-6 bg-gray-800 rounded-xl p-5 space-y-3">
+        <h2 className="text-white font-bold text-lg">{t("posterTitle")}</h2>
+        <label className="block text-gray-300 text-sm">{t("posterKind")}
+          <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={`${ic} mt-1`}>
+            <option value="sparring">Sparing</option>
+            <option value="internal">Internal</option>
+          </select>
+        </label>
+        {sparring && (
+          <>
+            <label className="block text-gray-300 text-sm">{t("opponentLabel")}
+              <input value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={60} className={`${ic} mt-1`} />
+            </label>
+            <label className="block text-gray-300 text-sm">{t("posterOpponentLogo")}
+              <select value={logoId} onChange={(e) => chooseLogo(e.target.value)} className={`${ic} mt-1`}>
+                <option value="">{t("posterNoLogo")}</option>
+                {library.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-gray-400 text-xs">{t("posterOtherLogo")}
+              <input type="file" accept="image/*" className={`${ic} mt-1`}
+                onChange={async (e) => { setLogoId(""); const url = await prepareLogo(e.target.files?.[0]); setOpponentLogo(url ? await loadImage(url) : null); }} />
+            </label>
+          </>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block text-gray-300 text-sm">{t("posterScoreLeft")}
+            <input value={home} onChange={(e) => setHome(digits(e.target.value))} inputMode="numeric" className={`${ic} mt-1`} />
+          </label>
+          <label className="block text-gray-300 text-sm">{t("posterScoreRight")}
+            <input value={away} onChange={(e) => setAway(digits(e.target.value))} inputMode="numeric" className={`${ic} mt-1`} />
+          </label>
+        </div>
+        <label className="block text-gray-300 text-sm">{t("posterPhoto")}
+          <input type="file" accept="image/*" onChange={async (e) => setPhoto(await readImage(e.target.files?.[0]))} className={`${ic} mt-1`} />
+        </label>
+        <p className="text-gray-400 text-xs">{t("posterHint")}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
+        <img src={poster} alt={t("posterTitle")} className="w-full rounded-lg" />
+        <a href={poster} download={`poster-${ev.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`}
+          className="block text-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">📥 {t("posterDownload")}</a>
+        <button type="button" onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("close")}</button>
+      </div>
+    </div>
+  );
+}

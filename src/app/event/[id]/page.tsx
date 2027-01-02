@@ -1,5 +1,6 @@
 "use client";
 
+import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
 import { useCallback, useEffect, useState, use } from "react";
 import { formatEventTime } from "@/lib/event-time";
@@ -36,6 +37,8 @@ interface EventDetail {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  opponent: string | null;
+  result: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;
@@ -61,6 +64,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [role, setRole] = useState<"player" | "goalkeeper" | null>(null);
   const [loading, setLoading] = useState(false);
   const [phone, setPhone] = useState("");
+  const [invitedBy, setInvitedBy] = useState("");
   // Position whose guide is open
   const [guideFor, setGuideFor] = useState<string | null>(null);
   const closeGuide = useCallback(() => setGuideFor(null), []);
@@ -95,7 +99,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       const res = await fetch(`/api/events/${id}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, phone, positionPrefs: prefs }),
+        body: JSON.stringify({ ...form, phone, invitedBy, positionPrefs: prefs }),
       });
       const data = await res.json();
 
@@ -178,6 +182,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
           <h1 className="text-3xl font-bold">{event.title}</h1>
+          {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
+          <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
             <p style={{ color: accent }}>
               {formatEventTime(event.eventDate, event.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
@@ -302,6 +308,15 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   value={phone} onChange={(e) => setPhone(phoneInput(e.target.value))} placeholder="+6281234567890"
                   className="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white" />
                 <p className="text-xs text-gray-400 mt-1">{t("whatsappHint")}</p>
+              </div>
+              <div>
+                <label htmlFor="invited-by" className="block text-gray-300 text-sm mb-1">{t("invitedByLabel")}</label>
+                <input id="invited-by" value={invitedBy} onChange={(e) => setInvitedBy(e.target.value)} list="invited-names" maxLength={60}
+                  className="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white" />
+                <datalist id="invited-names">
+                  {event.registrations.map((r) => <option key={r.id} value={r.name} />)}
+                </datalist>
+                <p className="text-xs text-gray-400 mt-1">{t("invitedByHint")}</p>
               </div>
               {event.matchMode ? (
               <>

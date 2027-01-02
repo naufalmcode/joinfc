@@ -22,6 +22,7 @@ export interface EditableEvent {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  opponent: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -35,6 +36,7 @@ export interface EditableEvent {
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
+  opponent: "",
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
@@ -58,6 +60,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     // Unreadable old text goes to the bank name so the admin can sort it out
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     fee: ev.fee,
+    opponent: ev.opponent || "",
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
     gameType: isGameType(ev.gameType) ? ev.gameType : null,
@@ -248,6 +251,10 @@ export default function EventForm({ event, onSaved, onCancel }: {
           <input value={form.bank.accountName} onChange={(e) => updateBank({ accountName: e.target.value })}
             placeholder="John" className={ic} required />
         </div>
+      </div>
+      <div>
+        <label htmlFor="event-opponent" className="block text-gray-300 text-sm mb-1">{t("opponentLabel")}</label>
+        <input id="event-opponent" value={form.opponent} onChange={(e) => setForm((f) => ({ ...f, opponent: e.target.value }))} maxLength={60} className={ic} />
       </div>
       <div>
         <label htmlFor="event-fee" className="block text-gray-300 text-sm mb-1">{t("feeLabel")}</label>

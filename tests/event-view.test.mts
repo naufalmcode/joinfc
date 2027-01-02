@@ -4,7 +4,7 @@ import { toAdminEvent, toPlayerEvent } from "../src/lib/event-view.ts";
 
 const reg = (id: string, playerId: string | null) => ({
   id, playerId, eventId: "e", name: `Nama ${id}`, phone: "0812345678", position: "player", status: "registered",
-  paymentStatus: "paid", paidAt: new Date(0), positionPrefs: "[]", assignedPosition: "x", teamNumber: 1, groupNumber: 1, createdAt: new Date(0),
+  paymentStatus: "paid", paidAt: new Date(0), positionPrefs: "[]", assignedPosition: "x", teamNumber: 1, groupNumber: 1, invitedBy: "Teman", createdAt: new Date(0),
 });
 const event = { id: "e", title: "T", gameType: null as string | null, matchPositions: "[]", registrations: [reg("1", "p1"), reg("2", null)] };
 

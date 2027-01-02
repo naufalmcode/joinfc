@@ -2,6 +2,7 @@ export interface EventReg {
   id: string;
   name: string;
   phone: string;
+  invitedBy: string | null;
   position: string;
   status: string;
   createdAt: string;
@@ -23,6 +24,8 @@ export interface EventItem {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  opponent: string | null;
+  result: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   status: string;

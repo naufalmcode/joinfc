@@ -1,5 +1,8 @@
 "use client";
 
+import ResultCard from "@/components/ResultCard";
+import CloseEventModal from "./CloseEventModal";
+import PosterMaker from "./PosterMaker";
 import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, type ReactNode } from "react";
 import { id as idLocale } from "date-fns/locale";
@@ -22,6 +25,8 @@ export default function EventsPage() {
   const [splitting, setSplitting] = useState<string | null>(null);
   const [splitMsg, setSplitMsg] = useState<{ eventId: string; text: string; error?: boolean } | null>(null);
   const [editing, setEditing] = useState<EventItem | null>(null);
+  const [closing, setClosing] = useState<EventItem | null>(null);
+  const [posterFor, setPosterFor] = useState<EventItem | null>(null);
   const [viewEvent, setViewEvent] = useState<EventItem | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteRegId, setDeleteRegId] = useState<string | null>(null);
@@ -41,7 +46,9 @@ export default function EventsPage() {
   }
 
   async function toggleStatus(ev: EventItem) {
-    const newStatus = ev.status === "open" ? "closed" : "open";
+    // Closing asks for the result first
+    if (ev.status === "open") return setClosing(ev);
+    const newStatus = "open";
     await fetch(`/api/events/${ev.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -122,6 +129,8 @@ export default function EventsPage() {
         <EventForm onSaved={loadData} />
       </div>
 
+      {closing && <CloseEventModal ev={closing} onClose={() => setClosing(null)} onSaved={() => { setClosing(null); loadData(); }} />}
+      {posterFor && <PosterMaker ev={posterFor} onClose={() => setPosterFor(null)} />}
       {editing && (
         <EditEventModal title={t("editEvent")} closeLabel={t("cancel")} onClose={() => setEditing(null)}>
           <EventForm key={editing.id} event={editing} onCancel={() => setEditing(null)}
@@ -141,7 +150,7 @@ export default function EventsPage() {
               <div className="flex items-start flex-col sm:flex-row sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3">
-                    <h3 className="text-white font-bold text-lg">{ev.title}</h3>
+                    <h3 className="text-white font-bold text-lg">{ev.title}{ev.opponent && ` 🆚 ${ev.opponent}`}</h3>
                     {ev.status === "open" ? (
                       <span className="px-2 py-0.5 rounded text-xs font-medium text-white" style={{ backgroundColor: primary }}>{t("statusOpen")}</span>
                     ) : (
@@ -159,6 +168,11 @@ export default function EventsPage() {
                   </p>
                   {ev.fee && <p className="text-gray-400 text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
                   <p className="text-gray-400 text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
+                  <ResultCard result={ev.result} opponent={ev.opponent} teamInfo={ev.teamInfo} />
+                  <button type="button" onClick={() => setPosterFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
+                  {ev.status !== "open" && (
+                    <button type="button" onClick={() => setClosing(ev)} className="mt-2 text-blue-400 text-sm underline">{t("resultEdit")}</button>
+                  )}
                   <p className="text-gray-300 text-sm mt-2">
                     {ev.matchMode ? (
                       <>
@@ -223,7 +237,7 @@ export default function EventsPage() {
                         {ev.registrations.map((r, i) => (
                           <tr key={r.id} className="text-gray-300 border-t border-gray-700">
                             <td className="py-1.5">{i + 1}</td>
-                            <td className="py-1.5">{r.name}</td>
+                            <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-gray-400">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
                             <td className="py-1.5">{r.phone || "-"}</td>
                             <td className="py-1.5">
                               <span className={`px-2 py-0.5 rounded text-xs ${r.position === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-gray-300"}`}>

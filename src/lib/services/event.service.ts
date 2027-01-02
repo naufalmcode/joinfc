@@ -73,6 +73,7 @@ export class EventService implements IEventService {
     endDate?: Date | null;
     bankAccount: string;
     fee?: number | null;
+    opponent?: string | null;
     maxPlayers: number;
     maxGoalkeepers: number;
     matchMode?: boolean;
@@ -99,6 +100,8 @@ export class EventService implements IEventService {
       endDate: data.endDate ?? null,
       bankAccount: data.bankAccount,
       fee: data.fee ?? null,
+      opponent: data.opponent ?? null,
+      result: null,
       maxPlayers: match.maxPlayers!,
       maxGoalkeepers: match.maxGoalkeepers!,
       status: "open",
@@ -123,7 +126,7 @@ export class EventService implements IEventService {
 
   async register(
     eventId: string,
-    data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[] }
+    data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[]; invitedBy?: string | null }
   ): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
@@ -157,6 +160,7 @@ export class EventService implements IEventService {
         teamNumber: null,
         groupNumber: null,
         playerId: data.player.id,
+        invitedBy: data.invitedBy ?? null,
       });
       return { registration, status };
     }
@@ -183,6 +187,7 @@ export class EventService implements IEventService {
       teamNumber: null,
       groupNumber: null,
       playerId: data.player.id,
+      invitedBy: data.invitedBy ?? null,
     });
 
     return { registration, status };
@@ -438,7 +443,7 @@ export class EventService implements IEventService {
       assignedPosition: null,
       teamNumber: null,
       groupNumber: null,
-      playerId: null,
+      playerId: null, invitedBy: null,
     });
     return data.paid ? this.updateRegistration(registration.id, { paymentStatus: "paid" }) : registration;
   }

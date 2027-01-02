@@ -54,6 +54,7 @@ export interface IEventService {
     endDate?: Date | null;
     bankAccount: string;
     fee?: number | null;
+    opponent?: string | null;
     maxPlayers: number;
     maxGoalkeepers: number;
     matchMode?: boolean;
@@ -63,7 +64,7 @@ export interface IEventService {
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;
-  register(eventId: string, data: { player: { id: string; nickname: string }; position: string; positionPrefs?: string[] }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
+  register(eventId: string, data: { player: { id: string; nickname: string }; phone: string; position: string; positionPrefs?: string[]; invitedBy?: string | null }): Promise<{ registration: EventRegistration; status: "registered" | "waiting" }>;
   updateRegistration(id: string, data: { status?: string; position?: string; paymentStatus?: string; positionPrefs?: unknown }): Promise<EventRegistration>;
   movePlayer(eventId: string, move: { id: string; withId?: string; teamNumber: number; positionId: string }): Promise<void>;
   removeRegistration(id: string): Promise<void>;

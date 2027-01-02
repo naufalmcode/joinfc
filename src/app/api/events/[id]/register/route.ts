@@ -1,3 +1,4 @@
+import { cleanShortText } from "@/lib/match-result";
 import { NextRequest } from "next/server";
 import { eventService } from "@/lib/container";
 import { getCurrentPlayer } from "@/lib/player-auth";
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     const result = await eventService.register(id, {
       player: { id: player.id, nickname: player.nickname },
       phone,
+      invitedBy: cleanShortText(body.invitedBy),
       position: asText(body.position) || "player",
       positionPrefs: Array.isArray(body.positionPrefs) ? body.positionPrefs : undefined,
     });

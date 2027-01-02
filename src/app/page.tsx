@@ -58,6 +58,7 @@ interface EventItem {
   endDate: string | null;
   bankAccount: string;
   fee: number | null;
+  opponent: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -371,6 +372,7 @@ export default function HomePage() {
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                           <div>
                             <h3 className="text-lg font-bold text-white">{ev.title}</h3>
+                            {ev.opponent && <p className="text-white text-sm font-semibold">🆚 {ev.opponent}</p>}
                             {isGameType(ev.gameType) && <p className="text-gray-300 text-sm">⚽ {t(ev.gameType)}</p>}
                             <p className="text-sm mt-1" style={{ color: accent }}>
                               {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", dateLocale)}

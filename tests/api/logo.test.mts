@@ -1,0 +1,29 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { admin, db, player, reset, visitor } from "./setup.mts";
+
+before(async () => { await reset(); await db.logo.deleteMany(); });
+after(() => db.$disconnect());
+
+const image = "data:image/png;base64,iVBORw0KGgo=";
+
+test("only admins see, add and delete logos", async () => {
+  for (const v of [visitor(), await player("@Logo2027", "Si Logo")]) {
+    assert.equal((await v.get("/api/logos")).status, 401);
+    assert.equal((await v.post("/api/logos", { name: "A", image })).status, 401);
+    assert.equal((await v.del("/api/logos/x")).status, 401);
+  }
+});
+
+test("an admin keeps several named logos", async () => {
+  const boss = await admin();
+  for (const name of [" Garuda FC ", "Rajawali"]) assert.equal((await boss.post("/api/logos", { name, image })).status, 201);
+  assert.equal((await boss.post("/api/logos", { name: " ", image })).error, "logoName");
+  for (const bad of ["", "https://example.com/a.png", "data:text/html;base64,AAAA", `data:image/png;base64,${"A".repeat(800_000)}`]) {
+    assert.equal((await boss.post("/api/logos", { name: "X", image: bad })).error, "logoImage");
+  }
+  const list = (await boss.get("/api/logos")).data;
+  assert.deepEqual(list.map((l: { name: string }) => l.name), ["Garuda FC", "Rajawali"]);
+  assert.equal((await boss.del(`/api/logos/${list[0].id}`)).status, 200);
+  assert.equal((await boss.get("/api/logos")).data.length, 1);
+});
