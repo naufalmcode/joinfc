@@ -1,3 +1,4 @@
+import { rememberBankAccounts } from "@/lib/bank-account-store";
 import { cleanSurface } from "@/lib/surface";
 import { cleanEventType, SPARRING } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
@@ -52,5 +53,6 @@ export async function POST(request: NextRequest) {
     gameType: body.gameType ?? null,
     surface: cleanSurface(body.surface),
   });
+  await rememberBankAccounts([event.bankAccount]);
   return successResponse(event, 201);
 }

@@ -11,7 +11,7 @@ import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
 import { customEventTypes, eventTypeName, eventTypeOf, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
-import { EMPTY_BANK_ACCOUNT, parseBankAccount, savedBankAccounts, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
+import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 import { SURFACES } from "@/lib/surface";
 
@@ -98,8 +98,9 @@ export default function EventForm({ event, onSaved, onCancel }: {
     fetch("/api/events").then((res) => res.json()).then((data) => {
       if (!data.success) return;
       setEarlierTypes(customEventTypes(data.data));
-      setEarlierBanks(savedBankAccounts(data.data.map((e: { bankAccount: string }) => e.bankAccount)));
     }).catch(() => {});
+    // Only the accounts still marked active are offered
+    fetch("/api/bank-accounts").then((res) => res.json()).then((data) => data.success && setEarlierBanks(data.data.filter((b: { active: boolean }) => b.active))).catch(() => {});
   }, []);
 
   useEffect(() => {

@@ -269,3 +269,14 @@ model Logo {
 
   @@map("logos")
 }
+
+model SavedBankAccount {
+  key           String   @id // bank name and number, see bankKey
+  bankName      String
+  accountNumber String
+  accountName   String
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@map("bank_accounts")
+}

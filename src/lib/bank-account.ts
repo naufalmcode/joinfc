@@ -42,13 +42,16 @@ export function serializeBankAccount(b: BankAccount): string {
   });
 }
 
+/** Two spellings of the same account give the same key. */
+export const bankKey = (b: BankAccount) => `${b.bankName.trim().toLowerCase()} ${b.accountNumber}`;
+
 /** The accounts of earlier events, each once, to pick from again. */
 export function savedBankAccounts(values: string[]): BankAccount[] {
   const found = new Map<string, BankAccount>();
   for (const value of values) {
     const b = parseBankAccount(value);
     if (!b?.accountNumber) continue;
-    const key = `${b.bankName.toLowerCase()} ${b.accountNumber}`;
+    const key = bankKey(b);
     if (!found.has(key)) found.set(key, b);
   }
   return [...found.values()];

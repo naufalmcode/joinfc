@@ -1,3 +1,4 @@
+import { rememberBankAccounts } from "@/lib/bank-account-store";
 import { cleanSurface } from "@/lib/surface";
 import { cleanEventType, SPARRING } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
@@ -55,6 +56,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (Array.isArray(body.matchPositions)) body.matchPositions = JSON.stringify(body.matchPositions);
   try {
     const event = await eventService.update(id, body);
+    await rememberBankAccounts([event.bankAccount]);
     return successResponse(event);
   } catch (err: unknown) {
     return errorResponse(err instanceof Error ? err.message : "Update failed");
