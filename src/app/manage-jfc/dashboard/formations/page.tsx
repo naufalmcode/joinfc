@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useCallback, useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
@@ -29,6 +30,7 @@ export default function FormationsPage() {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set after the request
   useEffect(() => { load(); }, [load]);
+  useRefreshOnReturn(load);
 
   async function remove() {
     const target = removing;

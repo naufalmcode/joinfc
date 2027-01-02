@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
@@ -41,6 +42,8 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
       }
     });
   }
+
+  useRefreshOnReturn(loadVote);
 
   useEffect(() => {
     loadVote();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useRef, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
@@ -108,7 +109,6 @@ export default function JerseysPage() {
   }
 
   async function loadRegistrations(jerseyId: string) {
-    if (viewRegistrations[jerseyId]) return; // already cached
     const res = await fetch(`/api/jerseys/${jerseyId}`);
     const data = await res.json();
     if (data.data?.registrations) {
@@ -126,6 +126,7 @@ export default function JerseysPage() {
   }
 
   useEffect(() => { Promise.resolve().then(loadData); }, []);
+  useRefreshOnReturn(() => Promise.all([loadData(), viewJersey ? loadRegistrations(viewJersey) : null]));
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -259,6 +260,7 @@ export default function JerseysPage() {
         ...prev,
         [jerseyId]: prev[jerseyId].map((r) => r.id === regId ? { ...r, ...data.data } : r),
       }));
+      loadData(); // the totals on the cards
       setEditingReg(null);
       setEditRegForm({});
     } catch (err) {
@@ -280,6 +282,7 @@ export default function JerseysPage() {
         ...prev,
         [jerseyId]: prev[jerseyId].map((r) => r.id === regId ? { ...r, paymentStatus: status } : r),
       }));
+      loadData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Update gagal";
       setActionError(msg);

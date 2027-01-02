@@ -94,14 +94,15 @@ export default function EventForm({ event, onSaved, onCancel }: {
   // True while the admin types the name of a new type
   const [newType, setNewType] = useState(false);
 
-  useEffect(() => {
+  const loadChoices = () => {
     fetch("/api/events").then((res) => res.json()).then((data) => {
       if (!data.success) return;
       setEarlierTypes(customEventTypes(data.data));
     }).catch(() => {});
     // Only the accounts still marked active are offered
     fetch("/api/bank-accounts").then((res) => res.json()).then((data) => data.success && setEarlierBanks(data.data.filter((b: { active: boolean }) => b.active))).catch(() => {});
-  }, []);
+  };
+  useEffect(() => { loadChoices(); }, []);
 
   useEffect(() => {
     // Without them the built-in formations still work
@@ -137,7 +138,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
       if (!event) setForm(EMPTY_FORM);
-      setEarlierTypes((list) => customEventTypes([...list.map((eventType) => ({ eventType })), { eventType: payload.eventType }]));
+      if (!event) loadChoices();
       setNewType(false);
       onSaved();
     } catch (err) {

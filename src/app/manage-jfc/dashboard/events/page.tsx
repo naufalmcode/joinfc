@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import CloseEventModal from "./CloseEventModal";
@@ -40,6 +41,7 @@ export default function EventsPage() {
   }
 
   useEffect(() => { loadData(); }, []);
+  useRefreshOnReturn(loadData);
 
   async function handleDelete(id: string) {
     await fetch(`/api/events/${id}`, { method: "DELETE" });

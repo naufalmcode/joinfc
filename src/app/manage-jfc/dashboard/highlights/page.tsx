@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
@@ -100,6 +101,7 @@ export default function HighlightsPage() {
   }
 
   useEffect(() => { loadData(); }, []);
+  useRefreshOnReturn(loadData);
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);

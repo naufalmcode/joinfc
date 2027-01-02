@@ -12,7 +12,8 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 5. **Bantu di tempatnya.** Tiap kolom admin punya ikon (i) yang bisa diklik: untuk apa dan cara isinya.
 6. **Wajib dan opsional harus kelihatan.** Yang wajib diberi tanda `*`, sisanya ditulis opsional.
 7. **Beri pilihan, jangan memaksa.** Bawaannya yang paling sederhana (tanpa kapten, isi tim berurutan); yang lain bisa dipilih admin. Fitur AI selalu opsional.
-8. **Kalau ketemu error atau hal janggal, sekalian dibetulkan** dan dilaporkan.
+8. **Setiap aksi harus kelihatan hasilnya.** Ada tanda saat diproses, pesan kalau gagal, dan data berubah tanpa refresh browser.
+9. **Kalau ketemu error atau hal janggal, sekalian dibetulkan** dan dilaporkan.
 
 ## Admin dan pemain
 

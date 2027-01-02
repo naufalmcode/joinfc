@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
@@ -83,6 +84,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
       if (data.data) setEvent(data.data);
     });
   }
+
+  useRefreshOnReturn(loadEvent);
 
   useEffect(() => {
     loadEvent();

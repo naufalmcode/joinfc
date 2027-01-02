@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, useMemo } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
@@ -46,6 +47,7 @@ export default function VotesPage() {
   }
 
   useEffect(() => { Promise.resolve().then(loadData); }, []);
+  useRefreshOnReturn(loadData);
 
   function handleOptionFileSelect(index: number, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

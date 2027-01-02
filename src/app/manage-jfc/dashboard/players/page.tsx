@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { apiErrorText, useI18n } from "@/lib/i18n";
@@ -25,11 +26,11 @@ export default function PlayersPage() {
   const [deleteError, setDeleteError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/players").then((r) => r.json())
-      .then((d) => { if (d.data) setPlayers(d.data); else setLoadFailed(true); })
-      .catch(() => setLoadFailed(true));
-  }, []);
+  const load = () => fetch("/api/players").then((r) => r.json())
+    .then((d) => { if (d.data) setPlayers(d.data); else setLoadFailed(true); })
+    .catch(() => setLoadFailed(true));
+  useEffect(() => { load(); }, []);
+  useRefreshOnReturn(load);
 
   async function handleRename(e: React.FormEvent) {
     e.preventDefault();

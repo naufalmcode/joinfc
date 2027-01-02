@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState, use, useCallback } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
@@ -128,6 +129,8 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
       }
     });
   }
+
+  useRefreshOnReturn(loadJersey);
 
   useEffect(() => {
     loadJersey();

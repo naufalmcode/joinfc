@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 
@@ -13,6 +14,7 @@ export default function BanksPage() {
 
   const load = () => fetch("/api/bank-accounts").then((r) => r.json()).then((d) => d.success && setAccounts(d.data)).catch(() => setFailed(true));
   useEffect(() => { load(); }, []);
+  useRefreshOnReturn(load);
 
   async function change(key: string, active: boolean) {
     setFailed(false);

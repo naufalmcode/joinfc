@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { useI18n } from "@/lib/i18n";
@@ -9,16 +10,16 @@ export default function DashboardPage() {
   const { t } = useI18n();
   const [stats, setStats] = useState({ events: 0, jerseys: 0, highlights: 0 });
 
-  useEffect(() => {
-    async function load() {
-      const res = await fetch("/api/dashboard/stats");
-      const data = await res.json();
-      if (data.data) {
-        setStats(data.data);
-      }
+  async function load() {
+    const res = await fetch("/api/dashboard/stats");
+    const data = await res.json();
+    if (data.data) {
+      setStats(data.data);
     }
-    load();
-  }, []);
+  }
+
+  useEffect(() => { Promise.resolve().then(load); }, []);
+  useRefreshOnReturn(load);
 
   return (
     <div>

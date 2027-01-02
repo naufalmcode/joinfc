@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanSurface } from "@/lib/surface";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { formatRupiah } from "@/lib/rupiah";
@@ -111,8 +112,8 @@ export default function HomePage() {
     carouselRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
   }
 
-  useEffect(() => {
-    Promise.all([
+  function loadAll() {
+    return Promise.all([
       fetch("/api/settings").then((r) => r.json()),
       fetch("/api/highlights").then((r) => r.json()),
       fetch("/api/news").then((r) => r.json()),
@@ -127,7 +128,10 @@ export default function HomePage() {
       if (j.data) setJerseys(j.data);
       if (v.data) setVotes(v.data.filter((vote: VoteItemPublic) => vote.status === "open"));
     });
-  }, []);
+  }
+
+  useEffect(() => { loadAll(); }, []);
+  useRefreshOnReturn(loadAll);
 
   if (!settings) {
     return (

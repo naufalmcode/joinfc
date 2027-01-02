@@ -1,5 +1,6 @@
 "use client";
 
+import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import { LOGO_NAME_MAX } from "@/lib/logo-rules";
@@ -29,6 +30,7 @@ export default function LogosPage() {
 
   const load = () => fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLogos(d.data)).catch(() => {});
   useEffect(() => { load(); }, []);
+  useRefreshOnReturn(load);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
