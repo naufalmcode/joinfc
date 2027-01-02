@@ -51,7 +51,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Tiap video tim dimulai dari susunan formasinya, baru bergerak sesuai ciri strateginya (contoh Tiki-Taka: umpan pendek terus sampai depan kotak penalti, baru tembak). Tulisan "GOL!" muncul setelah bola di dalam jaring.
 - Pengecualian: **4-3-3 (Defend) + Strategi Join FC** mengikuti `docs/PRD_ANIMASI_433.md` (urutan dan frame dari tabelnya, 30 FPS, lapangan tetap tegak). Bagian Bola Hilang dan Bertahan mulai dari posisi di PRD, bukan dari formasi.
 - Panduan posisi untuk kombinasi itu mengikuti `docs/PRD_PERAN_433.md`, ditulis dengan kata sederhana: dua aturan emas, 4 situasi, boleh keluar posisi dan siapa yang menutup, serta "kalau lupa balik" (aturan lama yang tidak dihilangkan).
-- Kecepatan, tombol tampilan (jejak, garis, lawan, zona), daftar langkah, dan FPS pada video itu **hanya di halaman admin**. Pemain tidak memerlukannya.
+- Kecepatan, tombol tampilan (jejak, garis, lawan, zona), daftar langkah, FPS, angka frame dan detik, serta tombol maju/mundur per gambar pada video itu **hanya di halaman admin**. Pemain tidak memerlukannya.
 - Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja

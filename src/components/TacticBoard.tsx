@@ -16,7 +16,7 @@ const TRAIL = 12;
 const LIFT = 14;
 const button = "rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm py-2 px-2 disabled:opacity-40";
 
-/** The tactics of the club in 4-3-3 (Defend). The admin also gets the tools of a tactics board. */
+/** The tactics of the club in 4-3-3 (Defend). The admin also gets the tools of a tactics board, down to single pictures. */
 export default function TacticBoard({ mine, tools = false }: { mine?: Us; tools?: boolean }) {
   const { t, locale } = useI18n();
   const say = (words: [string, string]) => words[locale === "en" ? 1 : 0];
@@ -78,9 +78,11 @@ export default function TacticBoard({ mine, tools = false }: { mine?: Us; tools?
           </p>
           <input type="range" min={0} max={scenario.total} value={now} onChange={(e) => pauseAt(Number(e.target.value))}
             aria-label={t("tacticTimeline")} className="block w-full h-6 accent-yellow-400" />
-          <p className="mb-2 flex justify-between text-xs text-white tabular-nums">
-            <span>F {now} / {scenario.total}</span><span>{seconds(now)}s / {seconds(scenario.total)}s</span>
-          </p>
+          {tools && (
+            <p className="mb-2 flex justify-between text-xs text-white tabular-nums">
+              <span>F {now} / {scenario.total}</span><span>{seconds(now)}s / {seconds(scenario.total)}s</span>
+            </p>
+          )}
 
           {/* Named here, not on the grass, where it would cover players */}
           <p className={`mb-1 flex items-center justify-center gap-2 text-xs font-bold ${show.zone && zone ? "text-white" : "invisible"}`}>
@@ -136,13 +138,13 @@ export default function TacticBoard({ mine, tools = false }: { mine?: Us; tools?
           </svg>
           <p className="mt-2 text-center text-xs text-white">👈 {t("guideSwipe")} 👉</p>
 
-          <div className="mt-2 grid grid-cols-5 gap-2">
+          <div className={`mt-2 grid gap-2 ${tools ? "grid-cols-5" : "grid-cols-3"}`}>
             <button type="button" className={button} onClick={() => { seek(0); setPlaying(true); }} aria-label={t("guideReplay")}>↻</button>
-            <button type="button" className={button} onClick={() => pauseAt(now - 1)} disabled={now === 0} aria-label={t("tacticBack")}>‹ 1</button>
+            {tools && <button type="button" className={button} onClick={() => pauseAt(now - 1)} disabled={now === 0} aria-label={t("tacticBack")}>‹ 1</button>}
             <button type="button" className="col-span-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-2" onClick={() => setPlaying(!playing)}>
               {playing ? `⏸ ${t("guidePause")}` : `▶ ${t("guidePlay")}`}
             </button>
-            <button type="button" className={button} onClick={() => pauseAt(now + 1)} disabled={now === scenario.total} aria-label={t("tacticForward")}>1 ›</button>
+            {tools && <button type="button" className={button} onClick={() => pauseAt(now + 1)} disabled={now === scenario.total} aria-label={t("tacticForward")}>1 ›</button>}
           </div>
         </div>
 

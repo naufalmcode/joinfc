@@ -231,7 +231,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - Tiap bagian video dimulai dari susunan formasi, tiap tim di separuh lapangannya. Satu kalimat bisa berisi beberapa operan cepat; tombol **Lanjut** dan **Kembali** berpindah per kalimat
 - Khusus **4-3-3 (Defend)** dengan **Strategi Join FC**, videonya papan taktik: 4 tab (Menyerang, Menguasai Bola, Bola Hilang, Bertahan), garis waktu, maju/mundur 1 frame, kecepatan 0.5× sampai 2×, daftar langkah yang bisa diketuk, dan tombol untuk jejak, garis, lawan, serta zona. Rinciannya di `docs/PRD_ANIMASI_433.md`
 - Panduan posisi pemain untuk kombinasi itu: aturan emas tim, 6 video (Menguasai Bola, Menyerang, Bertahan, Bola Hilang, Keluar posisi, Lupa balik), kartu "boleh keluar posisi?", siapa yang menutup dan kamu menutup siapa, serta aturan ngobrol di lapangan. Rinciannya di `docs/PRD_PERAN_433.md`
-- Di video itu, pilihan **Kecepatan**, tombol tampilan, **Langkah-langkah**, dan FPS hanya ada di Preview admin. Halaman pemain lebih ringkas
+- Di video itu, pilihan **Kecepatan**, tombol tampilan, **Langkah-langkah**, FPS, angka frame, dan tombol maju per gambar hanya ada di Preview admin. Halaman pemain lebih ringkas
 
 #### Resolusi logo dan poster
 
