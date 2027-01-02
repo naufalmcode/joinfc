@@ -7,6 +7,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import EventForm from "./EventForm";
 import MatchDetail from "./MatchDetail";
+import PaymentSelect, { type PaymentChoice } from "./PaymentSelect";
 import AddPlayer from "./AddPlayer";
 import type { EventItem } from "./types";
 import { isGameType } from "@/lib/formations";
@@ -66,11 +67,11 @@ export default function EventsPage() {
     loadData();
   }
 
-  async function updateRegPayment(regId: string, paymentStatus: "paid" | "unpaid") {
+  async function updateRegPayment(regId: string, choice: PaymentChoice) {
     await fetch(`/api/events/registrations/${regId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ paymentStatus }),
+      body: JSON.stringify(choice === "cancelled" ? { status: "cancelled" } : { paymentStatus: choice }),
     });
     loadData();
   }
@@ -132,6 +133,7 @@ export default function EventsPage() {
           const confirmedPlayers = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "player").length;
           const confirmedGK = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "goalkeeper").length;
           const waiting = ev.registrations.filter((r) => r.status === "waiting").length;
+          const coming = ev.registrations.filter((r) => r.status !== "cancelled");
 
           return (
             <div key={ev.id} className="bg-gray-800 rounded-xl p-6">
@@ -158,8 +160,8 @@ export default function EventsPage() {
                   <p className="text-gray-300 text-sm mt-2">
                     {ev.matchMode ? (
                       <>
-                        🎲 {isGameType(ev.gameType) ? t(ev.gameType) : t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{ev.registrations.length - waiting}/{ev.maxPlayers}</span>
-                        {" | "}{t("paid")}: <span className="text-green-400 font-semibold">{ev.registrations.filter((r) => r.paymentStatus === "paid").length}</span>
+                        🎲 {isGameType(ev.gameType) ? t(ev.gameType) : t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{coming.length - waiting}/{ev.maxPlayers}</span>
+                        {" | "}{t("paid")}: <span className="text-green-400 font-semibold">{coming.filter((r) => r.paymentStatus === "paid").length}</span>
                       </>
                     ) : (
                       <>
@@ -228,7 +230,8 @@ export default function EventsPage() {
                             </td>
                             <td className="py-1.5">
                               <div className="flex gap-1 flex-wrap items-center">
-                                <select value={r.status} onChange={(e) => updateRegStatus(r.id, e.target.value)}
+                                <PaymentSelect status={r.status} paymentStatus={r.paymentStatus} onChange={(choice) => updateRegPayment(r.id, choice)} />
+                                {r.status !== "cancelled" && <select value={r.status} onChange={(e) => updateRegStatus(r.id, e.target.value)}
                                   className={`px-2 py-0.5 rounded text-xs font-medium border-0 cursor-pointer ${
                                     r.status === "confirmed" ? "bg-green-700 text-white" :
                                     r.status === "registered" ? "bg-blue-700 text-white" :
@@ -237,7 +240,7 @@ export default function EventsPage() {
                                   <option value="waiting">⏳ {t("waiting")}</option>
                                   <option value="registered">📋 {t("statusRegistered")}</option>
                                   <option value="confirmed">✓ {t("confirmed")}</option>
-                                </select>
+                                </select>}
                                 <button onClick={() => updateRegPosition(r.id, r.position === "player" ? "goalkeeper" : "player")}
                                   className="px-2 py-0.5 bg-purple-700 hover:bg-purple-600 text-white rounded text-xs transition">
                                   → {r.position === "player" ? t("goalkeeper") : t("player")}

@@ -360,7 +360,7 @@ export default function HomePage() {
                 <div className="space-y-4">
                   {events.map((ev) => {
                     const confirmedPlayers = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "player").length;
-                    const registered = ev.registrations.filter((r) => r.status !== "waiting").length;
+                    const registered = ev.registrations.filter((r) => r.status === "registered" || r.status === "confirmed").length;
                     const confirmedGK = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "goalkeeper").length;
                     const playerSpotsLeft = ev.maxPlayers - (ev.matchMode ? registered : confirmedPlayers);
                     const gkSpotsLeft = ev.maxGoalkeepers - confirmedGK;

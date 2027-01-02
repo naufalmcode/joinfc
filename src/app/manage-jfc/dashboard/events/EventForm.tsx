@@ -27,7 +27,7 @@ export interface EditableEvent {
   teamCount: number;
   matchPositions: string;
   choiceMode: string;
-  registrations: { positionPrefs: string }[];
+  registrations: { positionPrefs: string; status: string }[];
 }
 
 const EMPTY_FORM = {
@@ -184,7 +184,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
   }
 
   // People whose choice is about to disappear
-  const lostChoices = (event?.registrations ?? []).filter((r) =>
+  const lostChoices = (event?.registrations ?? []).filter((r) => r.status !== "cancelled" &&
     parsePrefs(r.positionPrefs).some((id) => original.some((p) => p.id === id) && !form.matchPositions.some((p) => p.id === id))
   ).length;
   const goalkeeperId = goalkeeperPosition(form.matchPositions)?.id;

@@ -31,7 +31,8 @@ export function toPlayerEvent<T extends WithRegistrations>(event: T, playerId: s
   const turns = turnsOf(event);
   return {
     ...rest,
-    registrations: registrations.map((r) => ({
+    // Someone who cancelled is only shown to themselves
+    registrations: registrations.filter((r) => r.status !== "cancelled" || isMine(r, playerId)).map((r) => ({
       id: r.id,
       name: r.name,
       position: r.position,

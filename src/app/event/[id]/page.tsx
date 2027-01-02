@@ -248,7 +248,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         </div>
 
         {/* Registration Form */}
-        {mine ? (
+        {mine?.status === "cancelled" ? (
+          <div className="rounded-xl p-6 mt-6 text-center font-semibold bg-red-900/40 text-red-300">
+            {t("youCancelled")}
+            <p className="text-sm font-normal text-gray-300 mt-1">{t("youCancelledHint")}</p>
+          </div>
+        ) : mine ? (
           <div className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
             {mine.status === "waiting" ? `⏳ ${t("youAreWaiting")}` : `✓ ${t("registeredSuccess")}`}
             <p className="text-sm font-normal text-gray-300 mt-1">{mine.name}</p>

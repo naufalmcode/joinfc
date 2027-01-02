@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import PaymentSelect, { type PaymentChoice } from "./PaymentSelect";
 import AddPlayer from "./AddPlayer";
 import TeamImages from "./TeamImages";
 import TeamNumbers from "./TeamNumbers";
@@ -24,7 +25,7 @@ export default function MatchDetail({
   splitting: boolean;
   splitMsg: { text: string; error?: boolean } | null;
   onSplit: () => void;
-  onPayment: (regId: string, status: "paid" | "unpaid") => void;
+  onPayment: (regId: string, choice: PaymentChoice) => void;
   onDelete: (regId: string) => void;
   onChanged: () => Promise<void>;
 }) {
@@ -40,7 +41,9 @@ export default function MatchDetail({
   const positions = parseMatchPositions(ev.matchPositions);
   const goalkeeperId = goalkeeperPosition(positions)?.id;
   const posName = (id: string | null) => positions.find((p) => p.id === id)?.name ?? "-";
-  const regs = ev.registrations;
+  // Cancelled ones stay listed at the bottom, but take no part in anything
+  const regs = ev.registrations.filter((r) => r.status !== "cancelled");
+  const cancelled = ev.registrations.filter((r) => r.status === "cancelled");
   const nameOf = (id: string) => regs.find((r) => r.id === id)?.name ?? "-";
   const ordered = paidOrder(regs);
   const hasTeams = regs.some((r) => r.teamNumber !== null);
@@ -149,7 +152,7 @@ export default function MatchDetail({
       <div>
         <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
         <div className="mb-3"><AddPlayer ev={ev} onAdded={onChanged} /></div>
-        {regs.length === 0 ? (
+        {ev.registrations.length === 0 ? (
           <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
         ) : (
           <div className="overflow-x-auto -mx-6 px-6">
@@ -167,13 +170,14 @@ export default function MatchDetail({
                 </tr>
               </thead>
               <tbody>
-                {regs.map((r, i) => {
+                {[...regs, ...cancelled].map((r, i) => {
+                  const gone = r.status === "cancelled";
                   const prefs = parsePrefs(r.positionPrefs);
                   const rank = r.assignedPosition ? prefs.indexOf(r.assignedPosition) : -1;
                   return (
-                    <tr key={r.id} className="text-gray-300 border-t border-gray-700 align-top">
+                    <tr key={r.id} className={`border-t border-gray-700 align-top ${gone ? "text-gray-500" : "text-gray-300"}`}>
                       <td className="py-1.5">
-                        {grouped.has(r.id) ? <GroupBadge group={r.groupNumber!} label={t("groupLabel")} /> : (
+                        {gone ? null : grouped.has(r.id) ? <GroupBadge group={r.groupNumber!} label={t("groupLabel")} /> : (
                           <input type="checkbox" checked={selected.includes(r.id)} aria-label={`${t("groupPick")} ${r.name}`}
                             onChange={(e) => setSelected((cur) => (e.target.checked ? [...cur, r.id] : cur.filter((id) => id !== r.id)))}
                             className="w-4 h-4 cursor-pointer" />
@@ -184,12 +188,7 @@ export default function MatchDetail({
                       <td className="py-1.5">{r.phone || "-"}</td>
                       <td className="py-1.5 text-xs">{prefs.map((id, n) => (prefs.length > 1 ? `${n + 1}. ` : "") + posName(id)).join(", ") || "-"}</td>
                       <td className="py-1.5">
-                        <button
-                          onClick={() => onPayment(r.id, r.paymentStatus === "paid" ? "unpaid" : "paid")}
-                          className={`px-2 py-0.5 rounded text-xs font-medium text-white ${r.paymentStatus === "paid" ? "bg-green-700 hover:bg-green-600" : "bg-gray-600 hover:bg-gray-500"}`}
-                        >
-                          {r.paymentStatus === "paid" ? `✓ ${t("paid")}` : t("unpaid")}
-                        </button>
+                        <PaymentSelect status={r.status} paymentStatus={r.paymentStatus} onChange={(choice) => onPayment(r.id, choice)} />
                         {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{formatStoredWib(r.paidAt, "yyyy/MM/dd HH:mm")}</div>}
                       </td>
                       <td className="py-1.5 text-xs">
@@ -198,7 +197,8 @@ export default function MatchDetail({
                             {teamName(r.teamNumber)} · {posName(r.assignedPosition)}
                             {rank < 0 && <span className="text-yellow-400"> ({t("outsideChoices")})</span>}
                           </>
-                        ) : r.status === "waiting" ? <span className="text-yellow-400">{t("waitingListLabel")}</span>
+                        ) : gone ? <span className="text-red-400">{t("payCancel")}</span>
+                          : r.status === "waiting" ? <span className="text-yellow-400">{t("waitingListLabel")}</span>
                           : hasTeams ? <span className="text-yellow-400">{t("noTeamYet")}</span> : "-"}
                       </td>
                       <td className="py-1.5">

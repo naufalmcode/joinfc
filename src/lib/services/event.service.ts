@@ -202,6 +202,12 @@ export class EventService implements IEventService {
     id: string,
     data: { status?: string; position?: string; paymentStatus?: string }
   ): Promise<EventRegistration> {
+    // Cancelling keeps the record, with what was paid, but frees the place
+    if (data.status === "cancelled") {
+      const cancelled = await this.registrationRepo.update(id, { status: "cancelled", teamNumber: null, assignedPosition: null, groupNumber: null });
+      await this.fillFreedPlaces(cancelled.eventId);
+      return cancelled;
+    }
     const update: Partial<EventRegistration> = {};
     if (data.status) update.status = data.status;
     if (data.position) update.position = data.position;
@@ -216,8 +222,20 @@ export class EventService implements IEventService {
       update.paymentStatus = "unpaid";
       update.paidAt = null;
     }
-    const registration = await this.registrationRepo.update(id, update);
+    let registration = await this.registrationRepo.update(id, update);
+    if (registration.status === "cancelled" && data.paymentStatus) registration = await this.restore(registration);
     return data.paymentStatus === "paid" ? this.fillEmptyPlace(registration) : registration;
+  }
+
+  /** Choosing a payment status brings a cancelled registration back, if there is room. */
+  private async restore(registration: EventRegistration): Promise<EventRegistration> {
+    const event = await this.eventRepo.findById(registration.eventId);
+    if (!event) return registration;
+    const taken = event.registrations.filter(
+      (r) => (r.status === "registered" || r.status === "confirmed") && (event.matchMode || r.position === registration.position)
+    ).length;
+    const limit = !event.matchMode && registration.position === "goalkeeper" ? event.maxGoalkeepers : event.maxPlayers;
+    return this.registrationRepo.update(registration.id, { status: taken >= limit ? "waiting" : "registered" });
   }
 
   /** After the split, someone who pays takes an empty place; nobody else moves. */
@@ -253,8 +271,9 @@ export class EventService implements IEventService {
     const positions = parseMatchPositions(event.matchPositions);
     if (totalSlots(positions, event.teamCount) === 0) throw new Error("No positions configured");
 
+    const coming = event.registrations.filter((r) => r.status !== "cancelled");
     const result = splitTeams(
-      paidOrder(event.registrations).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
+      paidOrder(coming).map((r) => ({ id: r.id, prefs: parsePrefs(r.positionPrefs), paid: r.paymentStatus === "paid", group: r.groupNumber })),
       positions,
       event.teamCount
     );
@@ -263,7 +282,7 @@ export class EventService implements IEventService {
     await this.registrationRepo.saveTeamAssignments(
       eventId,
       drawCaptains(event.teamInfo, event.teamCount, members),
-      event.registrations.map((r) => {
+      coming.map((r) => {
         const a = result.assignments.get(r.id);
         const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;
         return { id: r.id, assignedPosition: a?.positionId ?? null, teamNumber: a?.teamNumber ?? null, status };
@@ -277,7 +296,7 @@ export class EventService implements IEventService {
   async saveGroups(eventId: string, groups: string[][]): Promise<void> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new PlayerError("Event not found", 404);
-    const known = new Set(event.registrations.map((r) => r.id));
+    const known = new Set(event.registrations.filter((r) => r.status !== "cancelled").map((r) => r.id));
     const ids = groups.flat();
     if (ids.some((id) => !known.has(id))) throw new PlayerError("groupUnknown", 400);
     if (new Set(ids).size !== ids.length) throw new PlayerError("groupDuplicate", 400);

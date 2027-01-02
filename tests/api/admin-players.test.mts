@@ -73,3 +73,45 @@ test("after the split, the place of someone removed goes to the next paid player
   await boss.del(`/api/events/registrations/${out.id}`);
   assert.deepEqual(await stateOf(event.id), { Tetap: ["registered", 1, "cm"], Cadang: ["registered", 2, "cm"] });
 });
+
+test("cancel keeps the record, frees the place, and choosing a payment status brings the person back", async () => {
+  const boss = await admin();
+  const event = await match({ maxPlayers: 14 });
+  const paid = { paymentStatus: "paid", paidAt: new Date() };
+  const out = await seed(event.id, "Batal", { ...paid, teamNumber: 2, assignedPosition: "cm", groupNumber: 1 });
+  await seed(event.id, "Tetap", { ...paid, teamNumber: 1, assignedPosition: "cm" });
+  await seed(event.id, "Antre", { ...paid, status: "waiting" });
+  const set = (body: Record<string, unknown>) => boss.patch(`/api/events/registrations/${out.id}`, body);
+
+  assert.equal((await set({ status: "cancelled" })).status, 200);
+  assert.deepEqual(await stateOf(event.id),
+    { Batal: ["cancelled", null, null], Tetap: ["registered", 1, "cm"], Antre: ["registered", 2, "cm"] });
+  const [gone] = await regsOf(event.id);
+  assert.deepEqual([gone.paymentStatus, gone.groupNumber], ["paid", null]);
+
+  assert.equal((await boss.post(`/api/events/${event.id}/split-teams`, {})).status, 200);
+  assert.deepEqual((await stateOf(event.id)).Batal, ["cancelled", null, null]);
+
+  await set({ paymentStatus: "unpaid" });
+  assert.deepEqual((await regsOf(event.id)).map((r) => [r.name, r.status, r.paymentStatus])[0], ["Batal", "registered", "unpaid"]);
+});
+
+test("someone brought back waits when the event is full", async () => {
+  const boss = await admin();
+  const event = await match({ teamCount: 1, maxPlayers: 1 });
+  const out = await seed(event.id, "Batal", { status: "cancelled" });
+  await seed(event.id, "Isi");
+  await boss.patch(`/api/events/registrations/${out.id}`, { paymentStatus: "paid" });
+  assert.deepEqual((await stateOf(event.id)).Batal, ["waiting", null, null]);
+});
+
+test("players see their own cancellation but nobody else's", async () => {
+  const event = await match();
+  const me = await player("@Lihat2027", "Si Lihat");
+  const own = await db.player.findFirstOrThrow({ where: { nickname: "Si Lihat" } });
+  await seed(event.id, "Saya", { status: "cancelled", playerId: own.id });
+  await seed(event.id, "Orang", { status: "cancelled" });
+  await seed(event.id, "Main");
+  const seen = await me.get(`/api/events/${event.id}`);
+  assert.deepEqual(seen.data.registrations.map((r: { name: string }) => r.name).sort(), ["Main", "Saya"]);
+});

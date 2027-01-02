@@ -176,7 +176,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Pemain tanpa akun:** di detail event ada **Tambah pemain tanpa akun** untuk teman yang diajak (pilih posisi, dan centang Lunas kalau sudah bayar).
 
-**Kalau ada yang batal:** tekan **Hapus**. Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain.
+**Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
 
 #### Formasi (menu "Formasi")
 Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.

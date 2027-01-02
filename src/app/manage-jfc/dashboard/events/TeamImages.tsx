@@ -35,7 +35,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
     const [logo] = await Promise.all([loadLogo(), document.fonts.ready]);
     const positions = parseMatchPositions(ev.matchPositions);
     const goalkeeperId = goalkeeperPosition(positions)?.id;
-    const ordered = paidOrder(ev.registrations);
+    const ordered = paidOrder(ev.registrations.filter((r) => r.status !== "cancelled"));
     const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
     const members = teams.map((team, i) => {
       const own = ordered.filter((r) => r.teamNumber === i + 1);

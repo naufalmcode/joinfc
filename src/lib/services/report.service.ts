@@ -4,6 +4,7 @@ import type { IEventRepository, IJerseyLaunchRepository } from "@/lib/interfaces
 
 function statusLabel(status: string): string {
   if (status === "waiting") return "Waiting List";
+  if (status === "cancelled") return "Cancel";
   return status === "confirmed" ? "Confirmed" : "Terdaftar";
 }
 
