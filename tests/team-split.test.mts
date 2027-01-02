@@ -172,10 +172,9 @@ test("when teams are equally full, the lower numbered team is filled first", () 
   times(50, (seed) => {
     const alone = splitTeams([{ id: "a", prefs: ["tengah"] }], MINI, 2, rng(seed));
     assert.equal(alone.assignments.get("a")!.teamNumber, 1);
-    // Three players, three positions: two in team 1 and one in team 2
+    // Three players, three positions: each is first at theirs, so all start team 1
     const few = splitTeams([{ id: "a", prefs: ["tengah"] }, { id: "b", prefs: ["striker"] }, { id: "c", prefs: ["bek"] }], MINI, 2, rng(seed));
-    const teams = [...few.assignments.values()].map((x) => x.teamNumber).sort();
-    assert.deepEqual(teams, [1, 1, 2]);
+    assert.deepEqual([...few.assignments.values()].map((x) => x.teamNumber), [1, 1, 1]);
   });
 });
 
@@ -202,4 +201,19 @@ test("in order, nothing is drawn: who paid first goes to team 1, the next to tea
   // Random still draws
   const seen = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => JSON.stringify([...splitTeams(players, cm, 2, rng(seed), "random").assignments].map(([id, a]) => id + a.teamNumber).sort())));
   assert.ok(seen.size > 1);
+});
+
+test("in order, whoever paid first has their position in team 1, even when team 1 already has more people", () => {
+  const positions: MatchPosition[] = [{ id: "cm", name: "CM", perTeam: 1 }, { id: "st", name: "ST", perTeam: 1 }];
+  // As they paid: a midfielder, then Randi and Gerro who both want to be striker
+  const players = [{ id: "naufal", prefs: ["cm"] }, { id: "randi", prefs: ["st"] }, { id: "gerro", prefs: ["st"] }];
+  const { assignments } = splitTeams(players, positions, 2, rng(1));
+  assert.deepEqual(players.map((p) => [p.id, assignments.get(p.id)!.teamNumber]), [["naufal", 1], ["randi", 1], ["gerro", 2]]);
+});
+
+test("in order, the striker who paid second is in team 2, whatever the other positions hold", () => {
+  const positions: MatchPosition[] = [{ id: "cm", name: "CM", perTeam: 1 }, { id: "st", name: "ST", perTeam: 1 }];
+  const players = [{ id: "naufal", prefs: ["cm"] }, { id: "gerro", prefs: ["st"] }, { id: "randi", prefs: ["st"] }];
+  const { assignments } = splitTeams(players, positions, 2, rng(1));
+  assert.deepEqual(players.map((p) => [p.id, assignments.get(p.id)!.teamNumber]), [["naufal", 1], ["gerro", 1], ["randi", 2]]);
 });

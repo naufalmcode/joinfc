@@ -139,7 +139,9 @@ export default function EventsPage() {
 
       <div className="mb-8">
         <button type="button" onClick={() => { setCreated(false); setCreating(true); }}
-          className="px-5 py-3 admin-btn-primary rounded-lg font-medium transition">➕ {t("createEvent")}</button>
+          className="inline-flex items-center gap-2 px-5 py-3 bg-[#feaa03] hover:brightness-90 text-white rounded-lg font-medium transition">
+          <span aria-hidden className="text-2xl leading-none">+</span> {t("createEvent")}
+        </button>
         {created && <p role="status" className="mt-2 text-sm text-green-400">{t("eventSaved")}</p>}
       </div>
       {creating && (

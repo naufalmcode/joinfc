@@ -201,7 +201,11 @@ function splitWithoutGroups(
   return { assignments, bench, emptySlots };
 }
 
-/** Deals players to teams with room at their position, smallest team first. `open` is [team][position index]. */
+/**
+ * Deals players to teams with room at their position. In order, each position is
+ * filled on its own: who paid first is in team 1, the next in team 2. At random,
+ * the smallest team comes first. `open` is [team][position index].
+ */
 function dealToTeams(
   byPosition: Map<string, string[]>,
   positions: MatchPosition[],
@@ -217,10 +221,12 @@ function dealToTeams(
     // In order, nothing is drawn: they are dealt as they queue, first paid first
     const queue = byPosition.get(p.id) ?? [];
     for (const playerId of fill === "random" ? shuffle(queue, random) : queue) {
-      // The smallest team with room; between equal teams, see FillOrder
       const free = open.map((_, t) => t).filter((t) => open[t][index] > 0);
       const teams = fill === "random" ? shuffle(free, random) : free;
-      const team = teams.reduce((min, t) => (teamSize[t] < teamSize[min] ? t : min), teams[0]);
+      const team = teams.reduce(
+        (best, t) => (fill === "random" ? (teamSize[t] < teamSize[best] ? t : best) : open[t][index] > open[best][index] ? t : best),
+        teams[0]
+      );
       open[team][index]--;
       teamSize[team]++;
       assign(playerId, p.id, team);
