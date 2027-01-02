@@ -275,10 +275,10 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
     const r = 48 * depth;
     const centre = drawJersey(ctx, x, y, r, spot.name ? color : "#374151");
     ctx.textAlign = "center";
-    if (spot.name) {
+    if (spot.name && spot.number) {
       ctx.fillStyle = textOn(color);
       font(38 * depth, 700);
-      ctx.fillText([...spot.name][0].toUpperCase(), x, centre + 2);
+      ctx.fillText(String(spot.number), x, centre + 2);
     }
     if (spot.captain) captainBadge(ctx, font, x + r * 0.85, centre - r * 0.75);
     ctx.textAlign = "center";
@@ -312,7 +312,7 @@ export function drawList({ title, subtitle, teams, waiting, logo }: {
   logo: HTMLImageElement | null;
   title: string;
   subtitle: string;
-  teams: { name: string; color: string; rows: { name: string; label: string; captain: boolean }[] }[];
+  teams: { name: string; color: string; rows: { number: number; name: string; label: string; captain: boolean }[] }[];
   /** Label and names, or null when nobody is waiting. */
   waiting: string | null;
 }): string {
@@ -357,7 +357,7 @@ export function drawList({ title, subtitle, teams, waiting, logo }: {
         ctx.textAlign = "left";
         ctx.fillStyle = "#f3f4f6";
         font(30);
-        const name = fit(ctx, `${n + 1}. ${r.name}`, cardWidth - labelWidth - 64 - (r.captain ? 44 : 0));
+        const name = fit(ctx, `${r.number}. ${r.name}`, cardWidth - labelWidth - 64 - (r.captain ? 44 : 0));
         ctx.fillText(name, x + 24, rowY);
         if (r.captain) {
           captainBadge(ctx, font, x + 24 + ctx.measureText(name).width + 26, rowY - 1);

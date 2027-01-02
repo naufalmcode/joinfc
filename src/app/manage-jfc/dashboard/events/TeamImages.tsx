@@ -6,8 +6,10 @@ import { useI18n } from "@/lib/i18n";
 import { formatEventTime } from "@/lib/event-time";
 import { futsalTurns, paidOrder } from "@/lib/formations";
 import { layoutTeam } from "@/lib/pitch-layout";
+import { shirtNumbers } from "@/lib/shirt-numbers";
 import { drawFormation, drawList, loadLogo } from "@/lib/team-canvas";
 import { goalkeeperPosition, parseMatchPositions } from "@/lib/team-split";
+import type { TeamInfo } from "@/lib/team-info";
 import type { EventItem } from "./types";
 
 const fileName = (...parts: string[]) =>
@@ -23,7 +25,7 @@ function download(image: { file: string; url: string }) {
 }
 
 /** Pictures of the teams to share: one per team, plus a list when there are several. */
-export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name: string; color: string; captain: string | null }[] }) {
+export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamInfo[] }) {
   const { t } = useI18n();
   const [images, setImages] = useState<{ file: string; url: string; title: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -35,7 +37,11 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name
     const goalkeeperId = goalkeeperPosition(positions)?.id;
     const ordered = paidOrder(ev.registrations);
     const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
-    const members = teams.map((_, i) => ordered.filter((r) => r.teamNumber === i + 1).map((r) => ({ ...r, captain: r.id === teams[i].captain })));
+    const members = teams.map((team, i) => {
+      const own = ordered.filter((r) => r.teamNumber === i + 1);
+      const numbers = shirtNumbers(positions, own, team.numbers);
+      return own.map((r) => ({ ...r, captain: r.id === team.captain, number: numbers.get(r.id)! }));
+    });
 
     const made = teams.map((team, i) => {
       const { spots, turns } = layoutTeam(positions, members[i], ev.gameType);
@@ -61,9 +67,10 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: { name
           teams: teams.map((team, i) => {
             const { turns } = futsalTurns(members[i].filter((r) => r.assignedPosition !== goalkeeperId));
             const order = (id: string | null) => { const n = positions.findIndex((p) => p.id === id); return n < 0 ? positions.length : n; };
-            const rows = [...members[i]].sort((a, b) => order(a.assignedPosition) - order(b.assignedPosition)).map((r) => {
+            const rows = [...members[i]].sort((a, b) => order(a.assignedPosition) - order(b.assignedPosition) || a.number - b.number).map((r) => {
               const turn = ev.gameType === "futsal" ? turns.indexOf(r) : -1;
               return {
+                number: r.number,
                 name: r.name,
                 captain: r.captain,
                 label: turn >= 0 ? `${t("turnLabel")} ${turn + 1}` : positions.find((p) => p.id === r.assignedPosition)?.name ?? "?",

@@ -158,6 +158,7 @@ Mengelola open events (main bareng):
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
 - **Nama dan warna tim** (kalau timnya lebih dari satu): klik lingkaran untuk memilih warna, isi namanya, lalu **Simpan**
 - **Kapten**: terpilih acak setiap kali Bagi Tim, dan bisa diganti lewat pilihan **Kapten** di kartu tim. Di gambar tim, kapten bertanda **C**
+- **Nomor punggung**: otomatis per tim, kiper nomor 1 lalu berurutan dari belakang ke depan. Bisa diganti lewat **Atur nomor punggung** di kartu tim (1-99, tidak bisa kembar)
 - **Buat gambar tim** (setelah tim dibagi): satu PNG formasi per tim, ditambah satu PNG daftar semua pemain kalau timnya lebih dari satu. Download semuanya sekaligus atau satu per satu
 - Futsal: hasil tim menampilkan siapa yang main dulu dan urutan gilirannya
 

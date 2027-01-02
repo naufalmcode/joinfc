@@ -12,16 +12,18 @@ export interface Spot {
   /** Empty when nobody plays here. */
   name: string;
   captain: boolean;
+  number?: number;
 }
 
 interface Member {
   name: string;
   assignedPosition: string | null;
   captain?: boolean;
+  number?: number;
 }
 
 /** Lines from the own goal forward; only their order matters. */
-const LINES: Record<string, number> = {
+export const LINES: Record<string, number> = {
   kiper: 0, bek: 1, bekTengah: 1, bekSayap: 1, gelandangBertahan: 2,
   tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
 };
@@ -51,7 +53,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       for (let i = 0; i < Math.max(p.perTeam, here.length); i++) add(LINES.kiper, false, p.name, here[i]);
     } else if (gameType === "futsal" && roleOf(p) === "pemain") {
       const { starters, turns: rest } = futsalTurns(here);
-      turns = rest.map((m) => (m.captain ? `${m.name} (C)` : m.name));
+      turns = rest.map((m) => (m.number ? `#${m.number} ` : "") + (m.captain ? `${m.name} (C)` : m.name));
       // Diamond: one behind, two wide, one in front
       [[1, false], [3, true], [3, true], [5, false]].forEach(([line, wide], i) => add(line as number, wide as boolean, p.name, starters[i]));
     } else {
@@ -77,6 +79,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       label: p.label,
       name: p.member?.name ?? "",
       captain: p.member?.captain ?? false,
+      number: p.member?.number,
     }));
   });
   return { spots, turns };

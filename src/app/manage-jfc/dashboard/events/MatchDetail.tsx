@@ -4,6 +4,8 @@ import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import TeamImages from "./TeamImages";
+import TeamNumbers from "./TeamNumbers";
+import { shirtNumbers } from "@/lib/shirt-numbers";
 import { parseTeamInfo, TEAM_NAME_MAX, type TeamInfo } from "@/lib/team-info";
 import { futsalTurns, paidOrder } from "@/lib/formations";
 import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
@@ -132,14 +134,14 @@ export default function MatchDetail({
     return group + text;
   };
 
-  const member = (r: EventReg) => (
+  const member = (r: EventReg, numbers: Map<string, number>) => (
     <span key={r.id}>
-      {r.name}
+      <span className="text-gray-400">#{numbers.get(r.id)}</span> {r.name}
       {grouped.has(r.id) && <GroupBadge group={r.groupNumber!} label={t("groupLabel")} />}
     </span>
   );
-  const list = (members: EventReg[]) =>
-    members.length === 0 ? "—" : members.flatMap((r, i) => (i === 0 ? [member(r)] : [", ", member(r)]));
+  const list = (members: EventReg[], numbers: Map<string, number>) =>
+    members.length === 0 ? "—" : [...members].sort((a, b) => numbers.get(a.id)! - numbers.get(b.id)!).flatMap((r, i) => (i === 0 ? [member(r, numbers)] : [", ", member(r, numbers)]));
 
   return (
     <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">
@@ -307,6 +309,7 @@ export default function MatchDetail({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {Array.from({ length: ev.teamCount }, (_, i) => i + 1).map((team) => {
               const inTeam = ordered.filter((r) => r.teamNumber === team);
+              const numbers = shirtNumbers(positions, inTeam, teams[team - 1].numbers);
               const at = (id: string) => inTeam.filter((r) => r.assignedPosition === id);
               const { starters, turns } = futsalTurns(inTeam.filter((r) => r.assignedPosition !== goalkeeperId));
               const rows: [string, EventReg[]][] = ev.gameType === "futsal"
@@ -337,9 +340,11 @@ export default function MatchDetail({
                   {rows.map(([label, members], i) => (
                     <div key={i} className="text-sm mb-1">
                       <span className="text-gray-400">{label}:</span>{" "}
-                      <span className="text-gray-200">{list(members)}</span>
+                      <span className="text-gray-200">{list(members, numbers)}</span>
                     </div>
                   ))}
+                  <TeamNumbers members={inTeam} numbers={numbers} custom={teams[team - 1].numbers ?? {}} disabled={savingTeams}
+                    onSave={(next) => saveTeams(savedTeams.map((s, i) => (i === team - 1 ? { ...s, numbers: next } : s)))} />
                 </div>
               );
             })}
