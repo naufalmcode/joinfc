@@ -23,9 +23,9 @@ export async function POST(request: NextRequest, { params }: Params) {
   if (!isAdmin) return errorResponse("Unauthorized", 401);
 
   const { id } = await params;
-  const { order } = await readJson(request);
+  const { order, captains } = await readJson(request);
   try {
-    const result = await eventService.splitTeams(id, order === "random" ? "random" : "ordered");
+    const result = await eventService.splitTeams(id, order === "random" ? "random" : "ordered", captains !== "none");
     return successResponse(result);
   } catch (err: unknown) {
     return errorResponse(err instanceof Error ? err.message : "Team split failed");

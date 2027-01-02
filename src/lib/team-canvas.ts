@@ -198,9 +198,9 @@ function drawJersey(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.ellipse(x + r * 0.35, y, r * 1.15, r * 0.36, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.fill();
-  const centre = y - r;
+  const centre = y - r * 1.35;
   // Right half of the outline from the collar down; the left half mirrors it
-  const half: Point[] = [[0.38, -1], [0.78, -0.88], [1.4, -0.34], [1.04, 0.1], [0.74, -0.14], [0.74, 1]];
+  const half: Point[] = [[0.38, -1], [0.78, -0.88], [1.4, -0.34], [1.04, 0.1], [0.74, -0.14], [0.74, 1.35]];
   const outline = () => {
     path(ctx, [...half, ...[...half].reverse().map(([u, v]): Point => [-u, v])].map(([u, v]): Point => [x + u * r, centre + v * r]));
     ctx.quadraticCurveTo(x, centre - r * 0.58, x + half[0][0] * r, centre + half[0][1] * r);
@@ -210,7 +210,7 @@ function drawJersey(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.fillStyle = color;
   ctx.fill();
   // Light from the upper left
-  const shine = ctx.createLinearGradient(x - r, centre - r, x + r, centre + r);
+  const shine = ctx.createLinearGradient(x - r, centre - r, x + r, centre + r * 1.35);
   shine.addColorStop(0, "rgba(255,255,255,0.28)");
   shine.addColorStop(0.5, "rgba(255,255,255,0)");
   shine.addColorStop(1, "rgba(0,0,0,0.35)");

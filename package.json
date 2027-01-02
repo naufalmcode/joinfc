@@ -11,6 +11,7 @@
     "test:api": "node tests/api/run.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "@prisma/client": "6.19.3",
     "@vercel/blob": "^2.3.3",
     "bcryptjs": "^3.0.3",

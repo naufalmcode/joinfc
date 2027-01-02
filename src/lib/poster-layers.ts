@@ -13,6 +13,8 @@ export interface Cutout {
   source: HTMLCanvasElement;
   options: CutoutOptions;
   image: HTMLCanvasElement;
+  /** The picture before AI removed its background. */
+  original?: HTMLCanvasElement;
 }
 
 /** x and y are the middle, from 0 to 1, so they survive another poster size. */

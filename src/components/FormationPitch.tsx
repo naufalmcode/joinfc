@@ -19,7 +19,7 @@ function numbersOf(slots: Slot[]): Map<Slot, number> {
   return new Map(order.map((s, i) => [s, i + 1]));
 }
 
-const SHIRT = "M30 6 L12 12 L0 32 L11 40 L18 33 L18 58 L62 58 L62 33 L69 40 L80 32 L68 12 L50 6 Q40 18 30 6 Z";
+const SHIRT = "M30 6 L12 12 L0 32 L11 40 L18 33 L18 74 L62 74 L62 33 L69 40 L80 32 L68 12 L50 6 Q40 18 30 6 Z";
 
 /** The pitch with the own goal at the bottom. Without `onMove` it is a small preview. */
 export default function FormationPitch({ slots, marks, labels, selected, onSelect, onMove }: {
@@ -60,10 +60,10 @@ export default function FormationPitch({ slots, marks, labels, selected, onSelec
         const crowded = slots.some((o, j) => j !== i && tooClose(s, o));
         const shirt = (
           <>
-            <svg viewBox="-3 0 86 62" className="w-full" aria-hidden="true">
+            <svg viewBox="-3 0 86 78" className="w-full" aria-hidden="true">
               <path d={SHIRT} fill={s.role === "kiper" ? "#2563eb" : "#dc2626"} stroke={crowded ? "#facc15" : selected === i ? "#ffffff" : "#ffffff99"}
                 strokeWidth={crowded || selected === i ? 6 : 3} strokeLinejoin="round" />
-              <text x={40} y={44} textAnchor="middle" fontSize={marks ? 20 : 26} fontWeight={700} fill="#ffffff">{marks ? marks[i] : numbers.get(s)}</text>
+              <text x={40} y={50} textAnchor="middle" fontSize={marks ? 20 : 26} fontWeight={700} fill="#ffffff">{marks ? marks[i] : numbers.get(s)}</text>
             </svg>
             {(onMove || labels) && <span className="min-w-full max-w-[170%] truncate whitespace-nowrap text-center rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
           </>

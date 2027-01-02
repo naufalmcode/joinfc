@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import type { PosterPhoto } from "@/lib/poster-canvas";
 import { MAX_PHOTOS, POSTER_LAYOUTS, type PosterLayout } from "@/lib/poster-layout";
 import { readImage } from "@/lib/read-image";
+import PosterAi from "./PosterAi";
 
 const LAYOUT_KEYS = { big: "layoutBig", columns: "layoutColumns", rows: "layoutRows", grid: "layoutGrid" } as const;
 const SLIDERS = [
@@ -35,6 +36,7 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
         <input type="file" accept="image/*" multiple aria-label={t("posterPhoto")} onChange={(e) => add(e.target)}
           className="w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" />
       )}
+      {photos.length < MAX_PHOTOS && <PosterAi onImage={(image) => onChange((list) => [...list, { image, zoom: 1, x: 50, y: 50 }].slice(0, MAX_PHOTOS))} />}
       {photos.length > 1 && (
         <label className="block text-gray-300 text-sm">{t("posterLayout")}
           <select value={layout} onChange={(e) => onLayout(e.target.value as PosterLayout)}

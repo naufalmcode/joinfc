@@ -343,7 +343,7 @@ export class EventService implements IEventService {
     await this.fillFreedPlaces(eventId);
   }
 
-  async splitTeams(eventId: string, fill: "ordered" | "random" = "ordered"): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
+  async splitTeams(eventId: string, fill: "ordered" | "random" = "ordered", captains = true): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
     if (!event.matchMode) throw new Error("Event is not in match mode");
@@ -362,7 +362,7 @@ export class EventService implements IEventService {
     const members = [...result.assignments].map(([id, a]) => ({ id, teamNumber: a.teamNumber }));
     await this.registrationRepo.saveTeamAssignments(
       eventId,
-      drawCaptains(event.teamInfo, event.teamCount, members),
+      drawCaptains(event.teamInfo, event.teamCount, members, Math.random, captains),
       coming.map((r) => {
         const a = result.assignments.get(r.id);
         const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;

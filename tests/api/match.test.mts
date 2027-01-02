@@ -187,3 +187,18 @@ test("paying after the split fills the empty place without moving anyone", async
   const byName = Object.fromEntries((await regs()).map((r) => [r.name, [r.teamNumber, r.assignedPosition, r.status]]));
   assert.deepEqual(byName, { P0: [1, "cm", "registered"], P1: [2, "cm", "registered"] });
 });
+
+test("the split can leave every team without a captain, and one can be taken away", async () => {
+  const boss = await admin();
+  const { event, regs } = await matchEvent(14);
+  const captains = async () => JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!).map((t: { captain: string | null }) => t.captain);
+  await boss.send("POST", `/api/events/${event.id}/split-teams`, { captains: "none" });
+  assert.deepEqual(await captains(), [null, null]);
+  await boss.post(`/api/events/${event.id}/split-teams`);
+  const [first, second] = await captains();
+  assert.ok(first && second);
+  const teams = JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);
+  await boss.send("PUT", `/api/events/${event.id}`, { teamInfo: [{ ...teams[0], captain: "" }, teams[1]] });
+  assert.deepEqual(await captains(), [null, second]);
+  assert.ok((await regs()).length === 14);
+});

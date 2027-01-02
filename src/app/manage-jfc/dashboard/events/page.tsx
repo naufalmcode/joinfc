@@ -85,13 +85,13 @@ export default function EventsPage() {
     loadData();
   }
 
-  async function handleSplitTeams(eventId: string, order: "ordered" | "random") {
+  async function handleSplitTeams(eventId: string, order: "ordered" | "random", captains: "draw" | "none") {
     setSplitting(eventId);
     setSplitMsg(null);
     const res = await fetch(`/api/events/${eventId}/split-teams`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ order }),
+      body: JSON.stringify({ order, captains }),
     });
     const data = await res.json();
     if (data.success) {
@@ -213,7 +213,7 @@ export default function EventsPage() {
                   ev={ev}
                   splitting={splitting === ev.id}
                   splitMsg={splitMsg?.eventId === ev.id ? splitMsg : null}
-                  onSplit={(order) => handleSplitTeams(ev.id, order)}
+                  onSplit={(order, captains) => handleSplitTeams(ev.id, order, captains)}
                   onPayment={updateRegPayment}
                   onDelete={(regId) => setDeleteRegId(regId)}
                   onChanged={loadData}

@@ -27,7 +27,7 @@ export default function MatchDetail({
   ev: EventItem;
   splitting: boolean;
   splitMsg: { text: string; error?: boolean } | null;
-  onSplit: (order: "ordered" | "random") => void;
+  onSplit: (order: "ordered" | "random", captains: "draw" | "none") => void;
   onPayment: (regId: string, choice: PaymentChoice) => void;
   onDelete: (regId: string) => void;
   onChanged: () => Promise<void>;
@@ -37,6 +37,7 @@ export default function MatchDetail({
   const [saving, setSaving] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
   const [order, setOrder] = useState<"ordered" | "random">("ordered");
+  const [captains, setCaptains] = useState<"draw" | "none">("draw");
   const [groupError, setGroupError] = useState("");
   // Names and colours being edited; null when they are as saved. Captains are saved at once.
   const [draft, setDraft] = useState<TeamInfo[] | null>(null);
@@ -314,7 +315,12 @@ export default function MatchDetail({
               </select>
             </label>
           )}
-          <button onClick={() => onSplit(order)} disabled={splitting || saving || blocked || regs.length === 0}
+          <select value={captains} aria-label={t("captain")} onChange={(e) => setCaptains(e.target.value === "none" ? "none" : "draw")}
+            className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
+            <option value="draw">{t("captainDraw")}</option>
+            <option value="none">{t("captainNone")}</option>
+          </select>
+          <button onClick={() => onSplit(order, captains)} disabled={splitting || saving || blocked || regs.length === 0}
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>
@@ -390,7 +396,7 @@ export default function MatchDetail({
                     <select value={teams[team - 1].captain ?? ""} disabled={savingTeams || inTeam.length === 0}
                       onChange={(e) => saveTeams(savedTeams.map((s, i) => (i === team - 1 ? { ...s, captain: e.target.value } : s)))}
                       className="min-w-0 flex-1 px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 admin-input disabled:opacity-50">
-                      {!teams[team - 1].captain && <option value="" disabled>{t("chooseCaptain")}</option>}
+                      <option value="">{t("noCaptain")}</option>
                       {inTeam.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </select>
                   </label>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { aiCutout, CUTOUT_SIZE } from "@/lib/ai-cutout";
 import { useI18n } from "@/lib/i18n";
 import { makeCutout } from "@/lib/logo-image";
 import type { Cutout } from "@/lib/poster-layers";
@@ -9,7 +11,23 @@ import { DEFAULT_CUTOUT, type CutoutOptions } from "@/lib/remove-background";
 export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChange: (cut: Cutout) => void }) {
   const { t } = useI18n();
   const { options } = cut;
-  const redo = (patch: Partial<CutoutOptions>) => onChange(makeCutout(cut.source, { ...options, ...patch }));
+  const redo = (patch: Partial<CutoutOptions>) => onChange({ ...makeCutout(cut.source, { ...options, ...patch }), original: cut.original });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const original = cut.original ?? cut.source;
+
+  async function runAi() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const result = await aiCutout(original);
+      onChange({ ...makeCutout(result, { ...DEFAULT_CUTOUT, auto: false }), original });
+    } catch (err) {
+      console.error(err);
+      setFailed(true);
+    }
+    setBusy(false);
+  }
   const slider = (label: string, key: "tolerance" | "trim", min: number, max: number) => (
     <label className="flex items-center gap-2">
       <span className="w-28 shrink-0">{label}</span>
@@ -28,6 +46,14 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
     <details className="text-gray-300 text-xs">
       <summary className="cursor-pointer text-blue-400">{t("cutoutTitle")}</summary>
       <div className="space-y-2 mt-2">
+        <div className="rounded-lg bg-gray-700 p-2 space-y-2">
+          <p>✨ {t("aiCutout")}</p>
+          <button type="button" disabled={busy} onClick={runAi} className="px-2 py-1 rounded bg-purple-600 hover:bg-purple-700 text-white disabled:opacity-50">
+            {busy ? t("aiWorking") : `${t("aiPeople")} (±${CUTOUT_SIZE})`}
+          </button>
+          {failed && <p role="alert" className="text-red-400">{t("aiCutoutFailed")}</p>}
+          <p className="text-gray-400">{t("aiCutoutHint")}</p>
+        </div>
         {check(t("cutoutAuto"), "auto")}
         {check(t("cutoutEverywhere"), "everywhere")}
         {slider(t("cutoutTolerance"), "tolerance", 8, 160)}
@@ -43,7 +69,7 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
         </button>
         <div className="flex gap-3">
           {options.picks.length > 0 && <button type="button" onClick={() => redo({ picks: options.picks.slice(0, -1) })} className="text-blue-400 underline">{t("cutoutUndo")}</button>}
-          <button type="button" onClick={() => redo(DEFAULT_CUTOUT)} className="text-blue-400 underline">{t("cutoutReset")}</button>
+          <button type="button" onClick={() => onChange(makeCutout(original, DEFAULT_CUTOUT))} className="text-blue-400 underline">{t("cutoutReset")}</button>
         </div>
       </div>
     </details>

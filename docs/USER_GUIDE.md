@@ -143,6 +143,12 @@ Mengelola berita dan artikel:
 - Di daftar berita, thumbnail menampilkan max 2 foto + badge "+N" jika lebih
 
 #### 5. Events
+**Kapten:** di samping tombol Bagi Tim pilih "diacak otomatis" atau "tanpa kapten". Di tiap tim, kapten bisa diganti atau diset **Tanpa kapten** (jadi bisa semua tim, sebagian, atau tidak ada).
+
+**AI di poster (opsional):**
+- *Hapus latar pakai AI*: tombol "Pisahkan orang dari latar" di Hapus latar (lanjutan). Gratis, diproses di perangkat; pertama kali mengunduh model (±26 MB).
+- *Buat latar pakai AI*: perlu diaktifkan sekali. 1) Buat akun gratis di dash.cloudflare.com. 2) Menu Workers AI → Use REST API → buat API Token, salin juga Account ID. 3) Di Vercel: Settings → Environment Variables → isi `CF_ACCOUNT_ID` dan `CF_AI_TOKEN` → Redeploy. Jangan kirim token lewat chat.
+
 **Poster:** selain logo, skor, foto, dan sponsor, ada **Garis tepi** (logo, tulisan, skor), **Tambahan** tulisan atau gambar yang bisa digeser langsung di poster (ukuran, tebal, miring, warna, garis tepi), dan **Hapus latar (lanjutan)**: kepekaan warna, ketuk bagian yang mau dibuang, rapikan tepi. Semua diproses di perangkat, tidak disimpan.
 
 Di form event, klik ikon **ⓘ** di sebelah tiap kolom untuk melihat kegunaan dan cara mengisinya.
