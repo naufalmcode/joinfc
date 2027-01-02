@@ -1,3 +1,4 @@
+import { cleanSurface } from "@/lib/surface";
 import { cleanEventType, SPARRING } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText } from "@/lib/match-result";
@@ -49,6 +50,7 @@ export async function POST(request: NextRequest) {
     matchPositions: JSON.stringify(body.matchPositions ?? []),
     choiceMode: body.choiceMode,
     gameType: body.gameType ?? null,
+    surface: cleanSurface(body.surface),
   });
   return successResponse(event, 201);
 }

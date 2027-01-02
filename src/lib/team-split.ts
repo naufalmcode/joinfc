@@ -39,7 +39,8 @@ export function parseMatchPositions(raw: string | null | undefined): MatchPositi
       .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
       .map((p) => ({
         id: p.id,
-        name: p.name,
+        // Saved before position codes: the keeper reads GK like the rest
+        name: p.role === "kiper" && p.name === "Kiper" ? "GK" : p.name,
         perTeam: Math.max(0, Math.floor(Number(p.perTeam) || 0)),
         ...(typeof p.role === "string" ? { role: p.role } : {}),
         ...(typeof p.isGoalkeeper === "boolean" ? { isGoalkeeper: p.isGoalkeeper } : {}),

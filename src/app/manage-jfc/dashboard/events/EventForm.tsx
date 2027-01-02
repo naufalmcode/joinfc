@@ -13,6 +13,7 @@ import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, ma
 import { customEventTypes, eventTypeName, eventTypeOf, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
+import { SURFACES } from "@/lib/surface";
 
 export interface EditableEvent {
   id: string;
@@ -26,6 +27,7 @@ export interface EditableEvent {
   fee: number | null;
   opponent: string | null;
   eventType: string | null;
+  surface: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -39,7 +41,7 @@ export interface EditableEvent {
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
-  opponent: "", eventType: INTERNAL as string,
+  opponent: "", eventType: INTERNAL as string, surface: "",
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
@@ -64,6 +66,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     fee: ev.fee,
     opponent: ev.opponent || "",
+    surface: ev.surface || "",
     eventType: eventTypeOf(ev.eventType, ev.opponent),
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
@@ -247,6 +250,13 @@ export default function EventForm({ event, onSaved, onCancel }: {
         <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("location")}</label><InfoTip field="location" label={t("location")} /></div>
         <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
           placeholder="Lapangan ABC" className={ic} required />
+      </div>
+      <div>
+        <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("surfaceLabel")}</label><InfoTip field="surface" label={t("surfaceLabel")} /></div>
+        <select value={form.surface} aria-label={t("surfaceLabel")} onChange={(e) => setForm((f) => ({ ...f, surface: e.target.value }))} className={ic}>
+          <option value="">{t("surfaceNone")}</option>
+          {SURFACES.map((s) => <option key={s} value={s}>{t(`surface_${s}`)}</option>)}
+        </select>
       </div>
       <div>
         <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("locationLinkLabel")}</label><InfoTip field="locationUrl" label={t("locationLinkLabel")} /></div>

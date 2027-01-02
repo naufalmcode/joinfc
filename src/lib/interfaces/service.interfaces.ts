@@ -61,7 +61,7 @@ export interface IEventService {
     matchMode?: boolean;
     teamCount?: number;
     matchPositions?: string;
-    gameType?: string | null; choiceMode?: string;
+    gameType?: string | null; choiceMode?: string; surface?: string | null;
   }): Promise<Event>;
   update(id: string, data: Partial<Event>): Promise<Event>;
   delete(id: string): Promise<void>;

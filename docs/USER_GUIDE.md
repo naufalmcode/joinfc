@@ -145,6 +145,7 @@ Mengelola berita dan artikel:
 #### 5. Events
 **Pilih prioritas posisi:** tombol membuka pop up; ketuk dari posisi yang paling disukai, yang terpilih jadi daftar bernomor (✕ untuk membatalkan). Kalau semua harus diurutkan, cukup pilih favorit lalu "Isi sisanya otomatis". Admin memakai pop up yang sama lewat tombol Ubah.
 **Kapten:** bawaannya tanpa kapten. Sebelum Bagi Tim bisa pilih "Kapten: pilih sendiri" (satu pemain per tim, tiap kapten ditaruh di timnya) atau "diacak otomatis". Setelah dibagi, kapten tetap bisa diganti per tim.
+**Tipe lapangan:** pilih Rumput Tanah atau Rumput Sintetis saat buat/edit event; pemain melihatnya di beranda dan halaman event.
 **Tutup event:** skor wajib diisi (tanda *), pencetak gol opsional.
 
 **Jenis acara:** pilih Sparing, Internal, atau Tambah jenis baru. Kolom nama lawan hanya muncul untuk Sparing. Jenis yang pernah dibuat muncul lagi di pilihan, dan dipakai sebagai judul poster ("… Match").

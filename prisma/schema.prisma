@@ -68,6 +68,7 @@ model Event {
   opponent       String?
   /// "sparring", "internal" or a name the admin gave
   eventType      String?
+  surface        String?
   result         String? // JSON: { home, away, scorers: [{ name, goals }] }
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)

@@ -18,6 +18,7 @@ import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
+import { cleanSurface } from "@/lib/surface";
 import PriorityPopup from "@/components/PriorityPopup";
 import { eventTypeName, eventTypeOf } from "@/lib/event-type";
 import { phoneInput } from "@/lib/player-rules";
@@ -47,6 +48,7 @@ interface EventDetail {
   maxGoalkeepers: number;
   status: string;
   gameType: string | null;
+  surface: string | null;
   teamInfo: string | null;
   matchMode: boolean;
   teamCount: number;
@@ -185,6 +187,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               {eventTimeLines(event.eventDate, event.endDate, dateLocale)}
             </p>
             {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
+            {cleanSurface(event.surface) && <p className="text-gray-300">🌱 {t("surfaceLabel")}: <span className="font-semibold text-white">{t(`surface_${cleanSurface(event.surface)!}`)}</span></p>}
             <p className="text-gray-400">
               📍 {event.location}
               {cleanLocationUrl(event.locationUrl) && (

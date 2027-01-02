@@ -66,16 +66,16 @@ export default function FormationPitch({ slots, color, marks, labels, selected, 
             <svg viewBox="-3 0 86 78" className="w-full" aria-hidden="true">
               <path d={SHIRT} fill={color ?? (s.role === "kiper" ? "#2563eb" : "#dc2626")} stroke={crowded ? "#facc15" : selected === i ? "#ffffff" : "#ffffff99"}
                 strokeWidth={crowded || selected === i ? 6 : 3} strokeLinejoin="round" />
-              <text x={40} y={50} textAnchor="middle" fontSize={marks ? 20 : 26} fontWeight={700} fill={color ? textOn(color) : "#ffffff"}>{marks ? marks[i] : numbers.get(s)}</text>
+              <text x={40} y={50} textAnchor="middle" fontSize={!marks ? 26 : marks[i].length > 2 ? 19 : 22} fontWeight={700} fill={color ? textOn(color) : "#ffffff"}>{marks ? marks[i] : numbers.get(s)}</text>
             </svg>
             {(onMove || labels) && <span className="min-w-full max-w-[170%] truncate whitespace-nowrap text-center rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
           </>
         );
         const position = { left: `${s.x * 100}%`, top: `${(1 - s.y) * 100}%` };
-        if (!onMove) return <div key={i} className="absolute w-[14%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center" style={position}>{shirt}</div>;
+        if (!onMove) return <div key={i} className="absolute w-[17%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center" style={position}>{shirt}</div>;
         return (
           <button key={i} type="button" style={position} aria-pressed={selected === i} aria-label={`${s.name} ${numbers.get(s)}. ${t("formationMoveHint")}`}
-            className={`absolute w-[13%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing ${selected === i ? "z-10" : ""}`}
+            className={`absolute w-[15%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing ${selected === i ? "z-10" : ""}`}
             onPointerDown={(e) => { dragging.current = i; e.currentTarget.setPointerCapture(e.pointerId); onSelect?.(i); }}
             onPointerMove={(e) => move(e, i)}
             onPointerUp={() => { dragging.current = null; }}

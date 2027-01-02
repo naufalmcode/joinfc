@@ -2,7 +2,7 @@
 // line of every entry says what it is for, the second how to fill it.
 
 export type EventHelpKey =
-  | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl"
+  | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
   | "bankName" | "accountNumber" | "accountName" | "opponent" | "eventType" | "fee" | "maxPlayers" | "maxGoalkeepers"
   | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions";
 
@@ -15,6 +15,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     endTime: ["Jam event selesai, waktu Jakarta (WIB).", "Format 24 jam. Kalau lebih kecil dari jam mulai, dianggap selesai keesokan harinya."],
     location: ["Nama tempat main.", "Tulis nama lapangannya, misalnya \"Lapangan ABC Cibubur\"."],
     locationUrl: ["Supaya pemain bisa membuka lokasi di Google Maps.", "Di Google Maps klik Bagikan, salin link, lalu tempel di sini. Boleh kosong."],
+    surface: ["Jenis lapangannya, supaya pemain membawa sepatu yang cocok.", "Pilih Rumput Tanah atau Rumput Sintetis. Boleh tidak ditentukan."],
     bankName: ["Bank atau e-wallet tujuan pembayaran.", "Misalnya BCA, Mandiri, atau GoPay."],
     accountNumber: ["Nomor yang ditransfer pemain. Pemain bisa menyalinnya.", "Hanya angka, tanpa spasi atau titik."],
     accountName: ["Nama pemilik rekening, supaya pemain yakin transfernya benar.", "Tulis sesuai nama di rekening."],
@@ -39,6 +40,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     endTime: ["When the event ends, Jakarta time (WIB).", "24-hour clock. Earlier than the start time means the next day."],
     location: ["The name of the venue.", "Write the name of the pitch, such as \"ABC Pitch Cibubur\"."],
     locationUrl: ["Lets players open the venue in Google Maps.", "In Google Maps choose Share, copy the link and paste it here. Optional."],
+    surface: ["The kind of pitch, so players bring the right boots.", "Choose natural grass or synthetic turf. May be left unset."],
     bankName: ["The bank or e-wallet that receives payments.", "For example BCA, Mandiri or GoPay."],
     accountNumber: ["The number players transfer to. They can copy it.", "Digits only, without spaces or dots."],
     accountName: ["The account holder, so players know they are paying the right person.", "Write it as it appears on the account."],

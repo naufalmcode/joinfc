@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { cleanSurface } from "@/lib/surface";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, useRef } from "react";
@@ -63,6 +64,7 @@ interface EventItem {
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
+  surface: string | null;
   matchMode: boolean;
   registrations: EventReg[];
 }
@@ -375,6 +377,7 @@ export default function HomePage() {
                             <h3 className="text-lg font-bold text-white">{ev.title}</h3>
                             {ev.opponent && <p className="text-white text-sm font-semibold">🆚 {ev.opponent}</p>}
                             {isGameType(ev.gameType) && <p className="text-gray-300 text-sm">⚽ {t(ev.gameType)}</p>}
+                            {cleanSurface(ev.surface) && <p className="text-gray-300 text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
                             <p className="text-sm mt-1 whitespace-pre-line" style={{ color: accent }}>
                               {eventTimeLines(ev.eventDate, ev.endDate, dateLocale)}
                             </p>

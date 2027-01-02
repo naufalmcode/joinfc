@@ -17,6 +17,7 @@ import AddPlayer from "./AddPlayer";
 import type { EventItem } from "./types";
 import { isGameType } from "@/lib/formations";
 import { formatBankAccount } from "@/lib/bank-account";
+import { cleanSurface } from "@/lib/surface";
 import { formatEventTime } from "@/lib/event-time";
 
 export default function EventsPage() {
@@ -171,6 +172,7 @@ export default function EventsPage() {
                       <a href={cleanLocationUrl(ev.locationUrl)!} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
                     )}
                   </p>
+                  {cleanSurface(ev.surface) && <p className="text-gray-400 text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
                   {ev.fee && <p className="text-gray-400 text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
                   <p className="text-gray-400 text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <ResultCard result={ev.result} opponent={ev.opponent} teamInfo={ev.teamInfo} />
