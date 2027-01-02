@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import RollingBall, { type BallHandle } from "@/components/RollingBall";
+import TacticPitch, { H, px, VIEW } from "@/components/TacticPitch";
+import { useFilm } from "@/components/useFilm";
 import { useI18n } from "@/lib/i18n";
-import { advance, FPS, frameAt, ROLE, SCENARIOS, THEM, US, type Spot, type Us } from "@/lib/tactic-433";
+import { FPS, frameAt, ROLE, SCENARIOS, THEM, US, type Spot, type Us } from "@/lib/tactic-433";
 
-// The pitch is 105 by 68 m, so 100 wide and 154.4 high, our goal at the bottom
-const H = (105 / 68) * 100;
-const px = ([x, y]: Spot): [number, number] => [y, H - (x * H) / 100];
 const line = (points: Spot[]) => points.map((p) => px(p).map((n) => n.toFixed(1)).join(" ")).join("L");
 const SPEEDS = [0.5, 1, 1.5, 2];
 const TAB_COLOR = { attack: "bg-green-400", hold: "bg-sky-300", lost: "bg-red-400", defend: "bg-yellow-400" };
@@ -22,61 +21,21 @@ export default function TacticBoard({ mine }: { mine?: Us }) {
   const { t, locale } = useI18n();
   const say = (words: [string, string]) => words[locale === "en" ? 1 : 0];
   const [tab, setTab] = useState(0);
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
-  const [visible, setVisible] = useState(false);
   const [show, setShow] = useState({ trail: true, lines: true, foes: true, zone: true });
-  const [fps, setFps] = useState(0);
-  const clock = useRef({ frame: 0, rest: 0 });
-  const board = useRef<SVGSVGElement>(null);
   const ball = useRef<BallHandle>(null);
   const swipe = useRef<number | null>(null);
 
   const scenario = SCENARIOS[tab];
-  // The clock goes on past the end, where the last picture stays for a moment
-  const now = Math.min(frame, scenario.total);
+  const { board, frame, now, fps, playing, running, setPlaying, seek, pauseAt, restart } = useFilm(scenario.total, speed);
   const picture = frameAt(scenario, now);
   const step = scenario.steps[picture.step];
-  const running = playing && visible;
 
-  function seek(to: number) {
-    clock.current = { frame: Math.max(0, Math.min(scenario.total, to)), rest: 0 };
-    setFrame(clock.current.frame);
-  }
-  const pauseAt = (to: number) => { setPlaying(false); seek(to); };
   function open(index: number) {
     if (!SCENARIOS[index]) return;
-    clock.current = { frame: 0, rest: 0 };
     setTab(index);
-    setFrame(0);
-    setPlaying(true);
+    restart();
   }
-
-  useEffect(() => {
-    if (!running) return;
-    let before = 0;
-    let since = 0;
-    let drawn = 0;
-    let request = requestAnimationFrame(function tick(time) {
-      if (before) {
-        const last = clock.current.frame;
-        clock.current = advance(clock.current, time - before, speed, scenario.total);
-        if (clock.current.frame !== last) { drawn++; setFrame(clock.current.frame); }
-        if (time - since >= 1000) { setFps(Math.round((drawn * 1000) / (time - since))); since = time; drawn = 0; }
-      } else since = time;
-      before = time;
-      request = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(request);
-  }, [running, speed, scenario.total]);
-
-  // Nothing plays while it is scrolled out of sight
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.4 });
-    if (board.current) observer.observe(board.current);
-    return () => observer.disconnect();
-  }, []);
 
   const [ballX, ballY] = px(picture.ball);
   useLayoutEffect(() => { ball.current?.show(ballX, ballY, picture.height * LIFT); }, [ballX, ballY, picture.height]);
@@ -128,7 +87,7 @@ export default function TacticBoard({ mine }: { mine?: Us }) {
             <span className={`h-3 w-4 rounded-sm border border-dashed ${scenario.key === "lost" ? "border-red-300 bg-red-500/30" : "border-yellow-300 bg-yellow-400/30"}`} />
             {zone ? say(zone.label) : "-"}
           </p>
-          <svg ref={board} viewBox={`-3 -10 106 ${H + 20}`} className="w-full block rounded-lg touch-pan-y select-none cursor-grab" role="img" aria-label={`${say(scenario.title)}: ${say(step.text)}`}
+          <svg ref={board} viewBox={VIEW} className="w-full block rounded-lg touch-pan-y select-none cursor-grab" role="img" aria-label={`${say(scenario.title)}: ${say(step.text)}`}
             onPointerDown={(e) => { swipe.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerUp={(e) => {
               const moved = swipe.current === null ? 0 : e.clientX - swipe.current;
@@ -136,20 +95,7 @@ export default function TacticBoard({ mine }: { mine?: Us }) {
               if (Math.abs(moved) > 40) open(tab + (moved < 0 ? 1 : -1));
             }}
             onPointerCancel={() => { swipe.current = null; }}>
-            <rect x={-3} y={-10} width={106} height={H + 20} fill="#14532d" />
-            {Array.from({ length: 10 }, (_, i) => <rect key={i} x={0} y={(i * H) / 10} width={100} height={H / 10} fill={i % 2 ? "#15803d" : "#167f3e"} />)}
-            <g fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={0.6}>
-              <rect x={0} y={0} width={100} height={H} />
-              <path d={`M0 ${H / 2}H100M21 0V${0.155 * H}H79V0M21 ${H}V${0.845 * H}H79V${H}`} />
-              <circle cx={50} cy={H / 2} r={13.5} />
-              {[-7, H].map((top, i) => (
-                <g key={top} transform={`translate(${i === 0 ? shake : 0} ${top})`} strokeOpacity={0.9}>
-                  <rect x={42.5} y={0} width={15} height={7} />
-                  <path d="M45 0V7M47.5 0V7M50 0V7M52.5 0V7M55 0V7M42.5 2.3H57.5M42.5 4.6H57.5" strokeWidth={0.3} />
-                </g>
-              ))}
-            </g>
-
+            <TacticPitch theirs={shake} />
             {show.zone && zone && (
               <g>
                 <rect x={zone.left} y={px([zone.to, 0])[1]} width={zone.right - zone.left} height={((zone.to - zone.from) * H) / 100} rx={2}

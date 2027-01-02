@@ -440,7 +440,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
 
-        {guideFor && <PositionGuideModal positions={positions} positionId={guideFor} gameType={event.gameType} onClose={closeGuide} />}
+        {guideFor && <PositionGuideModal positions={positions} positionId={guideFor} gameType={event.gameType} strategy={event.strategy} onClose={closeGuide} />}
 
         {event.matchMode && (
           <>

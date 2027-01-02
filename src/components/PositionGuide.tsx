@@ -1,10 +1,13 @@
 "use client";
 
 import AnimatedBoard from "@/components/AnimatedBoard";
+import RoleGuide from "@/components/RoleGuide";
 import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
 import { positionFocus } from "@/lib/position-focus";
 import { buildGuide, stepText, type SceneKey } from "@/lib/position-guide";
+import { playerOf } from "@/lib/role-433";
+import { isTactic433 } from "@/lib/tactic-433";
 import type { MatchPosition } from "@/lib/team-split";
 import { cleanStrategy } from "@/lib/team-strategy";
 
@@ -25,6 +28,9 @@ export default function PositionGuide({ positions, positionId, gameType, place, 
   const { t, locale } = useI18n();
   const style = cleanStrategy(strategy);
   const guide = useMemo(() => buildGuide(positions, positionId, gameType, place, style), [positions, positionId, gameType, place, style]);
+  // 4-3-3 (Defend) with the club's own tactics has its own guide for every position
+  const me = isTactic433(gameType, positions, strategy) ? playerOf(positions, positionId, gameType, place) : undefined;
+  if (me) return <RoleGuide key={me} me={me} />;
   if (!guide) return null;
   const focus = positionFocus(style, guide.role, guide.scenes[0].steps[0].me, locale);
 

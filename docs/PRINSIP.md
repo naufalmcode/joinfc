@@ -50,6 +50,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Video panduan: jumlah lawan sama dengan jumlah pemain, satu bar saja, gerakannya mengalir dan tidak terlalu pendek, bolanya 3D dan menggelinding sesuai arah.
 - Tiap video tim dimulai dari susunan formasinya, baru bergerak sesuai ciri strateginya (contoh Tiki-Taka: umpan pendek terus sampai depan kotak penalti, baru tembak). Tulisan "GOL!" muncul setelah bola di dalam jaring.
 - Pengecualian: **4-3-3 (Defend) + Strategi Join FC** mengikuti `docs/PRD_ANIMASI_433.md` (urutan dan frame dari tabelnya, 30 FPS, lapangan tetap tegak). Bagian Bola Hilang dan Bertahan mulai dari posisi di PRD, bukan dari formasi.
+- Panduan posisi untuk kombinasi itu mengikuti `docs/PRD_PERAN_433.md`, ditulis dengan kata sederhana: dua aturan emas, 4 situasi, boleh keluar posisi dan siapa yang menutup, serta "kalau lupa balik" (aturan lama yang tidak dihilangkan).
 - Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja

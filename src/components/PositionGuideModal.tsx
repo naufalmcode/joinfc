@@ -5,10 +5,11 @@ import PositionGuide from "@/components/PositionGuide";
 import { useI18n } from "@/lib/i18n";
 import type { MatchPosition } from "@/lib/team-split";
 
-export default function PositionGuideModal({ positions, positionId, gameType, onClose }: {
+export default function PositionGuideModal({ positions, positionId, gameType, strategy, onClose }: {
   positions: MatchPosition[];
   positionId: string;
   gameType: string | null;
+  strategy: string | null;
   onClose: () => void;
 }) {
   const { t } = useI18n();
@@ -26,7 +27,7 @@ export default function PositionGuideModal({ positions, positionId, gameType, on
           <h2 id="position-guide-title" className="text-lg font-bold">{t("positionGuide")}: {positions.find((p) => p.id === positionId)?.name}</h2>
           <button type="button" autoFocus onClick={onClose} aria-label={t("guideClose")} className="w-9 h-9 shrink-0 rounded-lg bg-gray-700 hover:bg-gray-600">✕</button>
         </div>
-        <PositionGuide positions={positions} positionId={positionId} gameType={gameType} />
+        <PositionGuide positions={positions} positionId={positionId} gameType={gameType} strategy={strategy} />
       </div>
     </div>
   );

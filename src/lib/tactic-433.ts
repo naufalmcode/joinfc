@@ -11,7 +11,7 @@ export const THEM = ["oGK", "oLB", "oCB1", "oCB2", "oRB", "oCM1", "oCM2", "oCAM"
 export type Us = (typeof US)[number];
 type Them = (typeof THEM)[number];
 type Who = Us | Them;
-type Words = [id: string, en: string];
+export type Words = [id: string, en: string];
 
 export const FPS = 30;
 export const FRAME_MS = 1000 / FPS;
@@ -33,9 +33,11 @@ export interface KeyStep {
   loft?: boolean;
   /** Taken by the other team on the way. */
   stolen?: boolean;
+  /** For the film of one position: its place is left empty here. */
+  mark?: "empty";
 }
-export interface Scenario {
-  key: "attack" | "hold" | "lost" | "defend";
+export interface Scenario<K extends string = "attack" | "hold" | "lost" | "defend"> {
+  key: K;
   title: Words;
   total: number;
   zone?: { label: Words; from: number; to: number; left: number; right: number };
@@ -163,13 +165,19 @@ export const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3
 const mix = (a: Spot, b: Spot, t: number): Spot => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /** Everybody on every key frame: who is not named stays. */
-const tracks = new Map(SCENARIOS.map((scenario) => {
-  const all: Record<string, Spot> = { ...BASE, ...PRESS };
-  return [scenario.key, scenario.steps.map((step) => {
-    Object.assign(all, step.us, step.them);
-    return { ...all } as Record<Who, Spot>;
-  })];
-}));
+const tracks = new WeakMap<Scenario<string>, Record<Who, Spot>[]>();
+function keysOf(scenario: Scenario<string>) {
+  let keys = tracks.get(scenario);
+  if (!keys) {
+    const all: Record<string, Spot> = { ...BASE, ...PRESS };
+    keys = scenario.steps.map((step) => {
+      Object.assign(all, step.us, step.them);
+      return { ...all } as Record<Who, Spot>;
+    });
+    tracks.set(scenario, keys);
+  }
+  return keys;
+}
 
 const isThem = (who: Who) => (THEM as readonly string[]).includes(who);
 /** The ball lies a little in front of the foot, towards the goal its owner attacks. */
@@ -193,9 +201,9 @@ export interface Picture {
 }
 
 /** The whole pitch on one picture of a scenario. */
-export function frameAt(scenario: Scenario, frame: number): Picture {
+export function frameAt(scenario: Scenario<string>, frame: number): Picture {
   const { steps } = scenario;
-  const keys = tracks.get(scenario.key)!;
+  const keys = keysOf(scenario);
   const f = Math.max(0, Math.min(scenario.total, frame));
   const step = steps.findIndex((k) => k.frame >= f);
   const back = Math.max(0, step - 1);
@@ -207,7 +215,7 @@ export function frameAt(scenario: Scenario, frame: number): Picture {
   let ball: Spot;
   let pass: Pass | null = null;
   let travel = 0;
-  if (typeof from !== "string") ball = mix(from, to as Spot, ease(t));
+  if (typeof from !== "string") ball = mix(from, typeof to === "string" ? feet(to, place(to)) : to, ease(t));
   else if (from === to) ball = feet(from, place(from));
   else {
     // The ball stays with the passer for a moment, and then goes
