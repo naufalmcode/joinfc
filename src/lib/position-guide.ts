@@ -115,9 +115,11 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
   const others = spots.filter((s) => s !== own[0]);
   const mates = others.map((s): Point => [s.x, s.y]);
 
-  const zoneOf = (spot: { x: number; y: number }): Zone => {
+  const isBack = (s: { label?: string }) => ["CB", "RB", "LB"].includes(s.label ?? "");
+  const zoneOf = (spot: { x: number; y: number; label?: string }): Zone => {
     if (isKeeper) return { left: 0.24, right: 0.76, from: 0, to: 0.17 };
-    const row = spots.filter((s) => Math.abs(s.y - spot.y) < 0.08).map((s) => s.x).sort((a, b) => a - b);
+    // Full-backs stand a little higher than the centre-backs, and still share the width with them
+    const row = spots.filter((s) => Math.abs(s.y - spot.y) < 0.08 || (isBack(s) && isBack(spot))).map((s) => s.x).sort((a, b) => a - b);
     const i = row.indexOf(spot.x);
     const [from, to] = (REACH[role] ?? [spot.y - 0.2, spot.y + 0.2]);
     return {
@@ -323,7 +325,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     }
     // Everybody else: ask, receive, pass on and support
     const full = role === "bekSayap";
-    const from = full ? pick((p) => Math.abs(p[1] - home[1]) < 0.08, near) : home[1] < 0.4 && keeper >= 0 ? keeper : pick(lower, near);
+    const from = full ? pick((p) => Math.abs(p[1] - home[1]) < 0.12, near) : home[1] < 0.4 && keeper >= 0 ? keeper : pick(lower, near);
     const wide = role === "gelandangBertahan" || role === "tengah" || role === "gelandangTengah";
     const to = pick((p) => higher(p) && p !== mates[from], ([x, y]) => (wide ? y - home[1] - Math.abs(x - 0.5) : Math.abs(x - home[0]) * 1.5 + y - home[1]));
     names.attack = { from: nameOf(from), to: nameOf(to) };

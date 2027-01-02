@@ -32,8 +32,8 @@ export const LINES: Record<string, number> = {
 const LEFT = ["lb", "lwb", "lm", "lw"];
 const RIGHT = ["rb", "rwb", "rm", "rw"];
 const WIDE = ["bekSayap", "sayap", ...LEFT, ...RIGHT];
-/** Full-backs stand just in front of the centre-backs, wing-backs just behind the CDM. */
-const STAND: Record<string, number> = { ...LINES, rb: 1.25, lb: 1.25, rwb: 1.85, lwb: 1.85 };
+/** Full-backs stand between the centre-backs and the CDM, wing-backs between the CDM and the CM. */
+const STAND: Record<string, number> = { ...LINES, rb: 1.5, lb: 1.5, rwb: 2.5, lwb: 2.5 };
 /** LM and RM stand between CM and CAM, LW and RW between CAM and ST, whichever of those there are. */
 const WINGS = [STAND.rm, STAND.rw];
 const BACKS = [STAND.rb, STAND.rwb];

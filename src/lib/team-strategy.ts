@@ -544,7 +544,7 @@ function squad(home: Point[]) {
   const field = home.map((_, i) => i).filter((i) => i !== keeper);
   const heights = field.map((i) => home[i][1]);
   const [bottom, top] = [Math.min(...heights), Math.max(...heights)];
-  const back = field.filter((i) => home[i][1] <= bottom + 0.06);
+  const back = field.filter((i) => home[i][1] <= bottom + 0.12);
   const front = field.filter((i) => home[i][1] >= top - 0.05 && !back.includes(i));
   const mid = field.filter((i) => !back.includes(i) && !front.includes(i));
   const wide = (i: number) => Math.abs(home[i][0] - 0.5) > 0.24;
