@@ -128,6 +128,85 @@ test("a goal ends in the net, which moves", () => {
 test("every sentence can be read before the next one starts", () => {
   for (const { at, film: f, steps } of films) {
     assert.equal(f.lines.length, steps.length, at);
-    f.lines.forEach((l, i) => assert.ok(l.end - l.start >= 3.5 && l.end - l.start < 9.5 && l.end - l.acted >= 0.9, `${at} ${i}: ${JSON.stringify(l)}`));
+    // Quick passes share the sentence they started with
+    steps.forEach((s, i) => {
+      if (s.quick) return;
+      let last = i;
+      while (steps[last + 1]?.quick) last++;
+      const time = f.lines[last].end - f.lines[i].start;
+      assert.ok(time >= 3.5 && time < 13 && f.lines[last].end - f.lines[last].acted >= 0.9, `${at} ${i}: ${time}`);
+    });
   }
+});
+
+test("every video of a team starts in its formation, and stands there for a moment", () => {
+  const faults: string[] = [];
+  let seen = 0;
+  for (const [type, id] of all.filter((_, n) => n % parts === part)) {
+    const positions = buildPositions(type, id, []);
+    const home = layoutTeam(positions, [], type).spots;
+    for (const v of films.filter((v) => v.steps[0].team && strategiesFor(type).some((key) => v.at.startsWith(`${type} ${id} ${key} `)))) {
+      seen++;
+      for (const i of [0, FPS]) {
+        const ours = v.film.people[i].slice(0, home.length);
+        ours.forEach((p, n) => {
+          if (Math.abs(p[0] - home[n].x) > 0.04) faults.push(`${v.at} ${i}: ${home[n].label} at ${p[0].toFixed(2)}, not ${home[n].x.toFixed(2)}`);
+          if (p[1] > 0.5) faults.push(`${v.at} ${i}: ${home[n].label} over the halfway line`);
+          // Whoever stands higher in the formation stands higher here
+          home.forEach((h, m) => { if (h.y > home[n].y + 0.08 && ours[m][1] <= p[1]) faults.push(`${v.at} ${i}: ${h.label} behind ${home[n].label}`); });
+        });
+        if (v.film.people[i].slice(home.length).some((p) => p[1] < 0.5)) faults.push(`${v.at} ${i}: an opponent in our half`);
+      }
+    }
+  }
+  assert.ok(seen > 0);
+  report(faults);
+});
+
+test("the player's own videos start from the own place in the formation", () => {
+  const faults: string[] = [];
+  for (const v of films) if (!v.steps[0].team && v.steps[0].start) {
+    const me = v.steps[0].mates.length;
+    if (gap(v.film.people[0][me], v.steps[0].start[me]) > 0.01) faults.push(v.at);
+  }
+  assert.ok(films.some((v) => !v.steps[0].team && v.steps[0].start));
+  report(faults);
+});
+
+test("the word for a goal only comes after the ball is in the net", () => {
+  let goals = 0;
+  for (const { at, film: f, steps } of films) steps.forEach((s, i) => {
+    if (!s.goal) return assert.equal(f.lines[i].cheer, undefined, at);
+    goals++;
+    const { acted, cheer, end } = f.lines[i];
+    assert.ok(cheer! - acted >= 0.5 && end - cheer! >= 1.5, `${at}: ${acted} ${cheer} ${end}`);
+    const ball = f.ball[Math.round(acted * FPS)];
+    assert.ok(s.goal === "ours" ? ball[1] > 1.02 : ball[1] < -0.02, `${at}: ${ball}`);
+  });
+  assert.ok(goals > 5);
+});
+
+test("tiki-taka passes short all the way to the edge of the box, and only then shoots", () => {
+  const faults: string[] = [];
+  const passes = (v: (typeof films)[number]) => v.film.moves.filter((m) => m.land !== undefined && m.kind !== "shot" && m.kind !== "steal" && m.kind !== "lost" && !m.theirs);
+  const attack = (key: string) => films.filter((v) => v.at.endsWith(` ${key} attack`) && v.steps[0].team);
+  const mean = (key: string) => attack(key).reduce((n, v) => n + passes(v).length, 0) / attack(key).length;
+  for (const v of attack("tiki")) {
+    const list = passes(v);
+    if (list.length < 10) faults.push(`${v.at}: ${list.length} passes`);
+    for (const m of list) if (m.kind !== "short") faults.push(`${v.at}: ${m.kind}`);
+    const shot = v.film.moves.find((m) => m.kind === "shot")!;
+    if (shot.from[1] < 0.72 || shot.from[1] > 0.86 || Math.abs(shot.from[0] - 0.5) > 0.25) faults.push(`${v.at}: shot from ${shot.from.map((n) => n.toFixed(2))}`);
+    // Everybody joins in, instead of two who pass to and fro
+    const touched = new Set(v.steps.map((s) => s.holder)).size, field = v.film.mates - 1;
+    if (touched < Math.ceil(field * 0.65)) faults.push(`${v.at}: only ${touched} of ${field} have the ball`);
+    const holders = v.steps.slice(0, -1).map((s) => s.holder);
+    const again = holders.filter((h, i) => i > 1 && h === holders[i - 2]).length;
+    if (again > 3) faults.push(`${v.at}: ${again} times straight back`);
+    // One after the other, without a long wait
+    const quick = list.slice(1).filter((m, i) => m.release - list[i].land! < 1.2).length;
+    if (quick < list.length * 0.5) faults.push(`${v.at}: only ${quick} of ${list.length} at once`);
+  }
+  report(faults);
+  assert.ok(mean("tiki") > mean("control") && mean("control") > mean("gegenpress") && mean("control") > mean("direct"), ["tiki", "control", "gegenpress", "direct"].map(mean).join());
 });

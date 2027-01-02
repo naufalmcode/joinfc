@@ -1,7 +1,7 @@
 // Styles of play for a whole team, animated from the places of its formation.
 // Pure functions only, no "@/" imports, so the tests can load this file.
 import { roleOf } from "./formations.ts";
-import { apart, arrange, atFeet, IN_GOAL, keeperOf, NORMAL, opponentHome, type Frame, type Shape } from "./match-engine.ts";
+import { apart, arrange, atFeet, IN_GOAL, keeperOf, kickOff, NORMAL, opponentHome, type Frame, type Shape } from "./match-engine.ts";
 import { layoutTeam } from "./pitch-layout.ts";
 import { LOFTED, passKind, type PassKind } from "./passes.ts";
 import type { Point, Step } from "./position-guide.ts";
@@ -29,6 +29,8 @@ interface Play {
   /** How many close in on the opponent with the ball. */
   press?: number;
   goal?: boolean;
+  /** Passed on at once, while the sentence before is still there. */
+  quick?: boolean;
   /** How the ball gets there, when the places alone do not tell. */
   by?: PassKind;
   zone?: Step["zone"];
@@ -40,11 +42,15 @@ interface Phases { hold: Play[]; attack: Play[]; lost: Play[]; defend: Play[] }
 interface Style extends Phases {
   /** Attacking with two forwards, and without anybody wide in front of the defence. */
   pair?: Play[]; narrow?: Play[];
-  name: string | Line; shape: Shape }
+  name: string | Line; shape: Shape;
+  /** Attacks while the opponents are still far up the pitch. */
+  counter?: boolean }
 
 type Extra = Omit<Play, "who" | "at" | "text">;
 const to = (who: Pick | "same", x: number, y: number, id: string, en: string, extra: Extra = {}): Play => ({ who, at: [x, y], text: [id, en], ...extra });
 const foe = (x: number, y: number, id: string, en: string, extra: Extra = {}): Play => ({ who: "foe", at: [x, y], text: [id, en], ...extra });
+/** Quick short passes, each to whoever is nearest to the place. */
+const quick = (...places: Point[]): Play[] => places.map((at) => ({ who: "any", at, text: ["", ""], quick: true, by: "short" }));
 const danger: Extra = { zone: "danger" };
 const safe: Extra = { zone: "safe" };
 
@@ -52,16 +58,22 @@ const safe: Extra = { zone: "safe" };
 const OWN: Phases = {
   hold: [
     to("back", 0.38, 0.3, "Yang pegang bola angkat kepala, cari teman yang kosong.", "Whoever has the ball looks up for a teammate who is free."),
-    to("back", 0.62, 0.3, "Yang lain cari ruang kosong supaya gampang dioper.", "The others find free space so that it is easy to pass to them."),
-    to("mid", 0.6, 0.45, "Utamakan umpan pendek. Lebih gampang sampai.", "Short passes first. They arrive more easily."),
+    ...quick([0.62, 0.3]),
+    to("side", 0.88, 0.4, "Yang lain cari ruang kosong supaya gampang dioper.", "The others find free space so that it is easy to pass to them."),
+    ...quick([0.66, 0.44]),
+    to("mid", 0.5, 0.48, "Utamakan umpan pendek. Lebih gampang sampai.", "Short passes first. They arrive more easily."),
+    ...quick([0.34, 0.44], [0.4, 0.32]),
     to("mid", 0.38, 0.5, "Habis mengoper, bergerak lagi dan bantu teman.", "After a pass, move again and help your teammate."),
+    ...quick([0.56, 0.5]),
   ],
   attack: [
-    to("mid", 0.4, 0.46, "Maju bareng dengan umpan pendek. Jangan selalu umpan jauh.", "Go forward together with short passes, not always long ones."),
+    to("back", 0.4, 0.32, "Maju bareng dengan umpan pendek. Jangan selalu umpan jauh.", "Go forward together with short passes, not always long ones."),
+    ...quick([0.38, 0.46], [0.54, 0.5]),
     to("wing", 0.88, 0.66, "Ada teman jauh yang kosong dan pede? Umpan jauh, gas aja!", "Somebody far away is free and you feel confident? Play it long!", { by: "long" }),
     to("same", 0.86, 0.72, "Awas offside! Yang depan tunggu sejajar bek lawan. Wasit cuma 1, bisa salah.", "Mind offside: forwards wait level with their defence. The 1 referee can be wrong.", { football: true }),
-    to("mid", 0.56, 0.64, "Balik ke tengah. Depan terbuka? Boleh coba dari jauh.", "Back to the middle. Open ahead? Try one from far."),
-    to("same", 0.55, 0.66, "Tembak! Tidak gol juga tidak apa-apa.", "Shoot! No goal is no problem.", { goal: true }),
+    to("mid", 0.66, 0.66, "Balik ke tengah. Depan terbuka? Boleh coba dari jauh.", "Back to the middle. Open ahead? Try one from far."),
+    ...quick([0.52, 0.68]),
+    to("same", 0.52, 0.7, "Tembak! Tidak gol juga tidak apa-apa.", "Shoot! No goal is no problem.", { goal: true }),
   ],
   lost: [
     to("mid", 0.6, 0.56, "Kita menyerang. Satu bek ikut maju, boleh saja.", "We attack. One defender joins in, which is fine.", { runs: [["side", [0.9, 0.62]]] }),
@@ -84,30 +96,43 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
     shape: { width: 1.08, up: 0.05, length: 0.36 },
     hold: [
       to("back", 0.38, 0.32, "Bek saling oper. Tidak perlu maju kalau belum ada celah.", "Defenders pass to each other. No need to go forward without a gap."),
-      to("back", 0.62, 0.32, "Pindahkan bola pelan-pelan, pancing lawan keluar.", "Move the ball calmly and lure them out."),
-      to("side", 0.9, 0.42, "Geser bola ke samping supaya lawan ikut bergeser.", "Move the ball wide so that they have to shift."),
-      to("mid", 0.6, 0.46, "Kembali ke tengah. Lawan lari terus, kita hemat tenaga.", "Back to the middle. They keep running, we save energy."),
+      ...quick([0.62, 0.32]),
+      to("side", 0.9, 0.42, "Pindahkan bola pelan-pelan, pancing lawan keluar.", "Move the ball calmly and lure them out."),
+      ...quick([0.64, 0.46]),
+      to("mid", 0.42, 0.46, "Geser ke sisi lain supaya lawan ikut bergeser.", "Move it to the other side so that they have to shift."),
+      ...quick([0.12, 0.44]),
+      to("back", 0.36, 0.32, "Kembali ke belakang. Lawan lari terus, kita hemat tenaga.", "Back again. They keep running, we save energy."),
+      ...quick([0.6, 0.32]),
     ],
     attack: [
-      to("back", 0.4, 0.34, "Mulai dari bek. Semua melebar supaya lapangan jadi luas.", "Start from the back. Everyone spreads out to make the pitch big."),
-      to("mid", 0.42, 0.5, "Oper pendek ke tengah. Tidak usah buru-buru.", "Short pass into midfield. No need to hurry."),
-      to("wing", 0.12, 0.64, "Coba lewat sisi. Tertutup? Jangan dipaksa.", "Try the side. Closed down? Do not force it."),
-      to("mid", 0.44, 0.58, "Balik ke tengah, cari celah di sisi lain.", "Back to the middle, look for a gap on the other side."),
+      to("back", 0.38, 0.32, "Mulai dari bek. Semua melebar supaya lapangan jadi luas.", "Start from the back. Everyone spreads out to make the pitch big."),
+      ...quick([0.62, 0.34]),
+      to("side", 0.9, 0.48, "Coba sisi kanan. Tertutup? Jangan dipaksa.", "Try the right. Closed down? Do not force it."),
+      ...quick([0.66, 0.5]),
+      to("mid", 0.44, 0.52, "Pindahkan ke sisi lain. Lawan harus lari lagi.", "Move it to the other side. They have to run again."),
+      ...quick([0.14, 0.62]),
+      to("mid", 0.36, 0.58, "Balik ke tengah dengan sabar, tunggu celahnya.", "Patiently back to the middle, wait for the gap."),
+      ...quick([0.52, 0.62]),
       to("front", 0.58, 0.8, "Umpan terobosan lewat celah antara bek lawan!", "Through ball between their defenders!", { by: "through" }),
       to("same", 0.57, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     pair: [
       to("back", 0.4, 0.34, "Mulai dari bek. Semua melebar supaya lapangan jadi luas.", "Start from the back. Everyone spreads out to make the pitch big."),
-      to("mid", 0.42, 0.5, "Oper pendek ke tengah. Tidak usah buru-buru.", "Short pass into midfield. No need to hurry."),
+      ...quick([0.62, 0.34]),
+      to("side", 0.9, 0.46, "Coba satu sisi dulu. Tidak usah buru-buru.", "Try one side first. No need to hurry."),
+      ...quick([0.62, 0.5], [0.42, 0.52]),
       to("front", 0.36, 0.66, "Satu penyerang turun menjemput. Bek lawan ikut tertarik.", "One forward drops to fetch it. Their defender is drawn along.", { runs: [["front", [0.64, 0.74]]] }),
       to("mid", 0.48, 0.56, "Balikkan ke tengah. Penyerang kedua sudah lepas.", "Back to the middle. The second forward is free now."),
       to("front", 0.64, 0.8, "Umpan terobosan lewat celah antara bek lawan!", "Through ball between their defenders!", { by: "through" }),
       to("same", 0.6, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     narrow: [
-      to("back", 0.6, 0.32, "Mulai dari bek. Tunggu lawan keluar.", "Start from the back. Wait for them to come out."),
+      to("back", 0.4, 0.32, "Mulai dari bek. Tunggu lawan keluar.", "Start from the back. Wait for them to come out."),
+      ...quick([0.6, 0.32]),
       to("side", 0.9, 0.44, "Bek sisi membuka lapangan, karena tidak ada pemain sisi di depan.", "The full-back makes the pitch wide, as nobody else is out there."),
-      to("mid", 0.62, 0.54, "Lawan bergeser ke pinggir. Balik ke tengah!", "They shift to the side. Back to the middle!"),
+      ...quick([0.66, 0.48]),
+      to("mid", 0.46, 0.5, "Lawan bergeser ke pinggir. Kita balik ke tengah!", "They shift to the side. We go back to the middle!"),
+      ...quick([0.36, 0.56], [0.52, 0.6]),
       to("front", 0.48, 0.78, "Umpan terobosan lewat celah antara bek lawan!", "Through ball between their defenders!", { by: "through" }),
       to("same", 0.5, 0.83, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
@@ -129,23 +154,29 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
     shape: { width: 0.92, up: 0.1, length: 0.34 },
     hold: [
       to("back", 0.4, 0.38, "Bek ikut naik supaya jarak antar pemain dekat.", "Defenders move up too, so the team stays close."),
-      to("mid", 0.44, 0.52, "Tahan bola sebentar saja, lalu cari jalan ke depan.", "Keep the ball only briefly, then look forward."),
-      to("back", 0.6, 0.42, "Tertutup? Balik ke bek yang sudah ikut naik.", "Blocked? Back to a defender who has moved up."),
+      ...quick([0.6, 0.4]),
+      to("mid", 0.56, 0.52, "Tahan bola sebentar saja, lalu cari jalan ke depan.", "Keep the ball only briefly, then look forward."),
+      ...quick([0.42, 0.52]),
+      to("back", 0.42, 0.4, "Tertutup? Balik ke bek yang sudah ikut naik.", "Blocked? Back to a defender who has moved up."),
+      ...quick([0.6, 0.42]),
     ],
     attack: [
-      to("mid", 0.44, 0.52, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      to("back", 0.42, 0.38, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      ...quick([0.5, 0.52]),
       to("wing", 0.82, 0.74, "Umpan terobosan ke sayap, jangan lama pegang bola.", "Through ball to the winger, do not hold the ball.", { by: "through", runs: [["front", [0.5, 0.78]]] }),
       to("front", 0.56, 0.82, "Umpan silang datar sebelum lawan siap.", "Low cross before they are ready.", { by: "lowCross" }),
       to("same", 0.55, 0.85, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     pair: [
-      to("mid", 0.46, 0.5, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      to("back", 0.42, 0.38, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      ...quick([0.48, 0.5]),
       to("front", 0.38, 0.64, "Langsung ke penyerang pertama.", "Straight to the first forward."),
       to("front", 0.62, 0.8, "Umpan terobosan ke penyerang kedua yang lari!", "Through ball to the second forward, who runs!", { by: "through" }),
       to("same", 0.58, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     narrow: [
-      to("mid", 0.4, 0.48, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      to("back", 0.42, 0.38, "Main cepat dan maju bersama-sama.", "Play fast and move up together."),
+      ...quick([0.42, 0.5]),
       to("mid", 0.56, 0.58, "Satu operan lagi di tengah.", "One more pass in the middle."),
       to("front", 0.48, 0.8, "Umpan terobosan lewat celah antara bek lawan!", "Through ball between their defenders!", { by: "through" }),
       to("same", 0.5, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
@@ -168,40 +199,64 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
     name: "Tiki-Taka",
     shape: { width: 0.8, up: 0.08, length: 0.34 },
     hold: [
-      to("back", 0.42, 0.36, "Berdiri berdekatan. Selalu ada dua pilihan umpan.", "Stand close together. There are always two passes."),
-      to("mid", 0.4, 0.5, "Oper pendek, satu dua sentuhan.", "Short passes, one or two touches."),
-      to("mid", 0.6, 0.5, "Habis oper, pindah tempat supaya segitiganya tetap ada.", "After a pass, move so that the triangle stays."),
-      to("back", 0.58, 0.36, "Jalan tertutup? Balik ke bek, mulai lagi.", "Blocked? Go back to a defender and start again."),
+      to("back", 0.42, 0.34, "Berdiri berdekatan. Selalu ada dua pilihan umpan.", "Stand close together. There are always two passes."),
+      ...quick([0.6, 0.34], [0.52, 0.46]),
+      to("mid", 0.38, 0.5, "Oper pendek, satu dua sentuhan.", "Short passes, one or two touches."),
+      ...quick([0.52, 0.56], [0.62, 0.48], [0.48, 0.44]),
+      to("any", 0.34, 0.5, "Habis oper, pindah tempat supaya segitiganya tetap ada.", "After a pass, move so that the triangle stays."),
+      ...quick([0.46, 0.58], [0.6, 0.54], [0.54, 0.42]),
+      to("back", 0.42, 0.34, "Jalan tertutup? Balik ke bek, mulai lagi.", "Blocked? Go back to a defender and start again."),
+      ...quick([0.58, 0.36], [0.5, 0.48]),
     ],
     attack: [
-      to("back", 0.42, 0.36, "Mulai pendek dari belakang.", "Start short from the back."),
-      to("mid", 0.38, 0.5, "Buat segitiga: yang pegang bola selalu punya 2 pilihan.", "Make triangles: whoever has the ball always has 2 options."),
-      to("mid", 0.56, 0.58, "Oper, lalu bergerak lagi. Satu dua sentuhan saja.", "Pass, then move again. One or two touches only."),
-      to("wing", 0.79, 0.79, "Umpan terobosan ke celah di samping bek.", "Through ball into the gap beside the defender.", { by: "through" }),
-      to("front", 0.54, 0.74, "Umpan tarik ke belakang. Bek lawan sudah terlanjur mundur.", "Cut it back. Their defenders have already dropped.", { by: "cutback" }),
-      to("same", 0.54, 0.78, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
+      to("back", 0.42, 0.32, "Mulai pendek dari belakang, semua berdekatan.", "Start short from the back, everyone close together."),
+      ...quick([0.6, 0.34], [0.52, 0.45]),
+      to("any", 0.34, 0.46, "Segitiga: yang pegang bola selalu punya 2 pilihan.", "Triangles: whoever has the ball always has 2 options."),
+      ...quick([0.18, 0.52], [0.36, 0.56]),
+      to("any", 0.54, 0.54, "Satu dua sentuhan, oper, lalu pindah tempat.", "One or two touches, pass, then move."),
+      ...quick([0.72, 0.56], [0.84, 0.64]),
+      to("any", 0.64, 0.64, "Lawan capek mengejar bola. Kita maju bersama.", "They tire from chasing the ball. We move up together."),
+      ...quick([0.46, 0.64], [0.24, 0.7]),
+      to("any", 0.62, 0.71, "Sudah di depan kotak penalti. Oper terus sampai ada celah.", "At the edge of the box. Keep passing until there is a gap.", { by: "short" }),
+      ...quick([0.48, 0.71], [0.34, 0.74]),
+      to("front", 0.53, 0.78, "Celahnya terbuka! Terima di depan kotak penalti.", "There is the gap! Receive it at the edge of the box.", { by: "short" }),
+      to("same", 0.53, 0.79, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     pair: [
-      to("back", 0.42, 0.36, "Mulai pendek dari belakang.", "Start short from the back."),
-      to("mid", 0.38, 0.5, "Buat segitiga: yang pegang bola selalu punya 2 pilihan.", "Make triangles: whoever has the ball always has 2 options."),
-      to("front", 0.38, 0.66, "Penyerang jadi tembok.", "A forward is the wall."),
-      to("mid", 0.52, 0.58, "Satu sentuhan, langsung balik.", "One touch and straight back."),
-      to("front", 0.62, 0.79, "Umpan terobosan lewat celah antara bek lawan!", "Through ball between their defenders!", { by: "through" }),
-      to("same", 0.58, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
+      to("back", 0.42, 0.32, "Mulai pendek dari belakang, semua berdekatan.", "Start short from the back, everyone close together."),
+      ...quick([0.6, 0.34], [0.52, 0.45]),
+      to("any", 0.38, 0.5, "Segitiga: yang pegang bola selalu punya 2 pilihan.", "Triangles: whoever has the ball always has 2 options."),
+      ...quick([0.52, 0.55], [0.64, 0.5]),
+      to("front", 0.6, 0.66, "Penyerang jadi tembok: terima, langsung balikkan.", "A forward is the wall: receive and give it straight back.", { by: "short" }),
+      ...quick([0.5, 0.57], [0.3, 0.6]),
+      to("any", 0.18, 0.64, "Sisi ikut membantu, supaya lawan melebar.", "The side helps too, so that they spread out.", { by: "short" }),
+      ...quick([0.36, 0.69], [0.5, 0.65]),
+      to("any", 0.62, 0.71, "Sudah di depan kotak penalti. Oper terus sampai ada celah.", "At the edge of the box. Keep passing until there is a gap.", { by: "short" }),
+      ...quick([0.48, 0.71], [0.34, 0.74]),
+      to("front", 0.53, 0.78, "Celahnya terbuka! Terima di depan kotak penalti.", "There is the gap! Receive it at the edge of the box.", { by: "short" }),
+      to("same", 0.53, 0.79, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     narrow: [
-      to("back", 0.58, 0.34, "Mulai pendek dari belakang.", "Start short from the back."),
-      to("mid", 0.62, 0.5, "Segitiga di tengah. Lawan ikut merapat.", "A triangle in the middle. They close in too.", { runs: [["side", [0.88, 0.58]]] }),
-      to("side", 0.86, 0.66, "Sisi jadi kosong. Bek sisi masuk!", "The side is open. The full-back arrives!"),
-      to("same", 0.82, 0.79, "Bawa sampai dekat ujung lapangan.", "Take it close to the end of the pitch.", { runs: [["front", [0.5, 0.76]]] }),
-      to("front", 0.54, 0.74, "Umpan tarik ke belakang. Bek lawan sudah terlanjur mundur.", "Cut it back. Their defenders have already dropped.", { by: "cutback" }),
-      to("same", 0.54, 0.78, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
+      to("back", 0.58, 0.32, "Mulai pendek dari belakang, semua berdekatan.", "Start short from the back, everyone close together."),
+      ...quick([0.42, 0.34], [0.5, 0.45]),
+      to("any", 0.62, 0.5, "Segitiga di tengah. Lawan ikut merapat.", "A triangle in the middle. They close in too."),
+      ...quick([0.5, 0.56], [0.38, 0.5]),
+      to("side", 0.2, 0.58, "Sisi jadi kosong. Bek sisi ikut mengoper.", "The side is open. The full-back joins the passing."),
+      ...quick([0.36, 0.62], [0.5, 0.6]),
+      to("any", 0.64, 0.62, "Pindah ke sisi lain, tetap umpan pendek.", "To the other side, still with short passes.", { by: "short" }),
+      ...quick([0.8, 0.64], [0.64, 0.68]),
+      to("any", 0.62, 0.71, "Sudah di depan kotak penalti. Oper terus sampai ada celah.", "At the edge of the box. Keep passing until there is a gap.", { by: "short" }),
+      ...quick([0.48, 0.71], [0.34, 0.74]),
+      to("front", 0.53, 0.78, "Celahnya terbuka! Terima di depan kotak penalti.", "There is the gap! Receive it at the edge of the box.", { by: "short" }),
+      to("same", 0.53, 0.79, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     lost: [
-      to("mid", 0.5, 0.6, "Kita main umpan pendek di daerah lawan.", "We pass short in their half."),
+      to("mid", 0.44, 0.5, "Kita main umpan pendek di daerah lawan.", "We pass short in their half."),
+      ...quick([0.56, 0.54], [0.48, 0.62]),
       foe(0.54, 0.67, "Umpan terpotong.", "A pass is cut out.", danger),
       foe(0.55, 0.65, "Karena berdekatan, tiga orang bisa langsung menekan.", "Being close together, three players can press at once.", { press: 3 }),
       to("any", 0.52, 0.59, "Bola didapat lagi, lanjut umpan pendek.", "We have it again, back to short passes.", safe),
+      ...quick([0.4, 0.56], [0.52, 0.5]),
     ],
     defend: [
       foe(0.4, 0.74, "Rebut bola setinggi mungkin, jauh dari gawang sendiri.", "Win the ball as high as possible, far from your own goal."),
@@ -214,15 +269,20 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
     name: "Vertical Tiki-Taka",
     shape: { width: 0.74, up: 0.03, length: 0.34 },
     hold: [
-      to("back", 0.5, 0.34, "Bek menunggu teman di tengah kosong.", "The defender waits until a midfielder is free."),
-      to("mid", 0.46, 0.5, "Oper ke tengah, langsung lihat ke depan.", "Pass into midfield and look forward at once."),
-      to("mid", 0.6, 0.54, "Belum ada jalan? Oper pendek lagi, tetap di tengah.", "No way yet? Another short pass, staying in the middle."),
+      to("back", 0.4, 0.33, "Bek menunggu teman di tengah kosong.", "The defender waits until a midfielder is free."),
+      ...quick([0.58, 0.34]),
+      to("mid", 0.5, 0.48, "Oper ke tengah, langsung lihat ke depan.", "Pass into midfield and look forward at once."),
+      ...quick([0.42, 0.56]),
+      to("mid", 0.56, 0.54, "Belum ada jalan? Oper pendek lagi, tetap di tengah.", "No way yet? Another short pass, staying in the middle."),
+      ...quick([0.48, 0.44], [0.58, 0.48]),
     ],
     attack: [
-      to("back", 0.48, 0.34, "Semua merapat ke tengah.", "Everyone moves towards the middle."),
-      to("mid", 0.45, 0.5, "Oper pendek, tapi arahnya ke depan.", "A short pass, but going forward."),
-      to("front", 0.52, 0.68, "Depan menerima dan menahan bola sebentar.", "The forward receives and holds the ball for a moment."),
-      to("mid", 0.58, 0.58, "Satu-dua! Balik ke teman yang datang dari belakang.", "One-two! Back to the teammate arriving from behind."),
+      to("back", 0.42, 0.33, "Semua merapat ke tengah.", "Everyone moves towards the middle."),
+      ...quick([0.56, 0.35]),
+      to("mid", 0.5, 0.48, "Oper pendek, tapi arahnya selalu ke depan.", "Short passes, but always going forward."),
+      ...quick([0.44, 0.57]),
+      to("front", 0.52, 0.68, "Depan menerima, langsung balikkan. Satu-dua!", "The forward receives and gives it straight back. One-two!"),
+      ...quick([0.58, 0.59]),
       to("front", 0.48, 0.8, "Umpan terobosan lewat tengah.", "A through ball down the middle.", { by: "through" }),
       to("same", 0.5, 0.84, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
@@ -243,18 +303,22 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
     hold: [
       to("back", 0.6, 0.32, "Semua melebar. Lihat sisi mana yang kosong.", "Everyone spreads out. See which side is free."),
       to("mid", 0.5, 0.46, "Pancing lawan ke tengah dulu.", "Draw them into the middle first."),
+      ...quick([0.62, 0.48]),
       to("side", 0.91, 0.46, "Sekarang sisi luar kosong. Oper ke samping!", "Now the outside is free. Pass it wide!"),
     ],
     attack: [
-      to("side", 0.9, 0.44, "Bola ke samping. Pemain sisi berdiri selebar mungkin.", "Ball to the side. Wide players stand as wide as they can."),
-      to("wing", 0.89, 0.62, "Oper ke depan, tetap di pinggir.", "Pass it up the line, staying wide."),
+      to("back", 0.58, 0.32, "Cari sisi yang kosong. Pemain sisi berdiri selebar mungkin.", "Find the free side. Wide players stand as wide as they can."),
+      ...quick([0.64, 0.44]),
+      to("side", 0.9, 0.48, "Bola ke samping!", "Ball to the side!"),
+      to("wing", 0.89, 0.64, "Oper ke depan, tetap di pinggir.", "Pass it up the line, staying wide."),
       to("same", 0.76, 0.68, "Sayap masuk ke dalam. Teman di belakangnya menyusul lewat luar!", "The winger goes inside. The teammate behind overlaps outside!", { runs: [["side", [0.93, 0.72]]] }),
       to("side", 0.93, 0.8, "Oper ke yang menyusul di luar.", "Pass it to the one overlapping.", { by: "short", runs: [["front", [0.5, 0.78]]] }),
       to("front", 0.5, 0.83, "Umpan silang lambung, lewat di atas bek lawan!", "High cross, over their defenders!", { by: "highCross" }),
       to("same", 0.5, 0.86, "Tembak! Bola masuk ke jaring.", "Shoot! Into the net.", { goal: true }),
     ],
     pair: [
-      to("mid", 0.56, 0.48, "Pancing lawan ke tengah dulu.", "Draw them into the middle first."),
+      to("back", 0.44, 0.33, "Pancing lawan ke tengah dulu.", "Draw them into the middle first."),
+      ...quick([0.44, 0.46], [0.58, 0.48]),
       to("wing", 0.9, 0.58, "Lempar ke sisi yang kosong.", "Send it to the open side."),
       to("same", 0.91, 0.77, "Bawa maju. Dua penyerang lari ke dua tiang.", "Take it forward. Two forwards run to both posts.", { runs: [["front", [0.38, 0.79]], ["front", [0.6, 0.78]]] }),
       to("front", 0.4, 0.83, "Umpan silang lambung ke tiang jauh!", "High cross to the far post!", { by: "highCross" }),
@@ -315,6 +379,7 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
   },
   fluid: {
     name: "Fluid Counter-Attack",
+    counter: true,
     shape: { width: 0.98, up: -0.03, length: 0.34 },
     hold: [
       to("back", 0.44, 0.24, "Baru dapat bola? Tenangkan dulu sebentar.", "Just won the ball? Calm it down for a moment."),
@@ -359,6 +424,7 @@ const STYLES: Record<Exclude<Strategy, "joinfc">, Style> = {
   },
   direct: {
     name: "Direct Counter-Attack",
+    counter: true,
     shape: { width: 0.95, up: -0.04, length: 0.4 },
     hold: [
       to("keeper", 0.5, 0.08, "Kiper pegang bola, lihat dulu ke depan.", "The keeper has the ball and looks ahead first."),
@@ -507,12 +573,15 @@ function lifts(home: Point[], ball: Point, holder: number, runs: number[]): Reco
   return lift;
 }
 
-function animate(home: Point[], shape: Shape, plays: Play[]): Step[] {
+function animate(home: Point[], shape: Shape, plays: Play[], counter = false): Step[] {
   const { kinds, keeper, back } = squad(home);
   const foeHome = opponentHome(home);
   const steps: Step[] = [];
+  const opening = kickOff(home, foeHome);
   let before: Frame | null = null;
   let holder = -1;
+  /** Who passed to the one with the ball. */
+  let giver = -1;
   let foeHolder = -1;
   for (const play of plays) {
     const ours = play.who !== "foe";
@@ -524,11 +593,13 @@ function animate(home: Point[], shape: Shape, plays: Play[]): Step[] {
       // Near the line, the ball goes to somebody of that side, not across the pitch
       const near = (i: number) => Math.abs(at[0] - 0.5) < 0.25 || (home[i][0] - 0.5) * (at[0] - 0.5) > -0.02;
       const open = (list: number[]) => list.filter((i) => (run || i !== had) && !(i in places));
+      // A quick pass goes on to a third player, which makes the triangle
+      const third = (list: number[]) => (kind === "any" && !run && list.some((i) => i !== giver && apart((before?.mates ?? home)[i], at) < 0.42) ? list.filter((i) => i !== giver) : list);
       const free = (list: number[]) => open(list).filter(near);
       const list = free(kinds[kind]).length ? free(kinds[kind]) : open(home.map((_, i) => i).filter((i) => i !== keeper && near(i)));
       if (list.length === 0) list.push(...open(home.map((_, i) => i)));
       const here = before?.mates ?? home;
-      return list.reduce((best, i) => (apart(here[i], at) < apart(here[best], at) ? i : best), list[0]);
+      return third(list).reduce((best, i) => (best < 0 || apart(here[i], at) < apart(here[best], at) ? i : best), -1);
     };
     // Nobody appears somewhere out of nowhere
     const reach = (i: number, at: Point, most: number): Point => {
@@ -541,7 +612,8 @@ function animate(home: Point[], shape: Shape, plays: Play[]): Step[] {
       holder = play.who === "same" && had >= 0 ? had : choose(play.who === "same" ? "any" : play.who as Pick, play.at);
       ball = reach(holder, play.at, 0.34);
       places[holder] = ball;
-    } else holder = -1;
+      if (holder !== had) giver = had;
+    } else holder = giver = -1;
     const runs: number[] = [];
     for (const [kind, at] of play.runs ?? []) {
       const i = choose(kind, at, true);
@@ -558,7 +630,7 @@ function animate(home: Point[], shape: Shape, plays: Play[]): Step[] {
       : !ours && from && had < 0 && foeHolder >= 0 ? passKind([1 - start[0], 1 - start[1]], [1 - ball[0], 1 - ball[1]]) : undefined;
     const goal = play.goal ? "ours" as const : undefined;
     const frame: ReturnType<typeof arrange> = arrange({
-      home, foeHome, shape, ball, ours, places, press: play.press && Math.min(play.press, pressers(home.length)), before, goal, runners: runs,
+      home, foeHome, shape, ball, ours, places, press: play.press && Math.min(play.press, pressers(home.length)), before, goal, runners: runs, late: counter && ours,
       lift: ours ? lifts(home, ball, holder, runs) : undefined, row: ours && back.includes(holder) ? holder : undefined,
       lead: ours ? undefined : play.at, leader, passer: passer < 0 ? undefined : passer,
       lane: goal ? [steps.at(-1)?.ball ?? ball, IN_GOAL.ours] : passed && !LOFTED.includes(pass!) ? [steps.at(-1)!.ball, atFeet(ball, false)] : null,
@@ -571,6 +643,7 @@ function animate(home: Point[], shape: Shape, plays: Play[]): Step[] {
       runners: [...new Set([...moving, ...runs, ...frame.pressing])],
       ball: goal ? IN_GOAL.ours : atFeet(ours ? frame.mates[holder] : frame.foes[foeHolder], !ours),
       ...(pass ? { pass } : {}), ...(goal ? { goal } : {}), ...(play.sign ? { sign: play.sign } : {}),
+      ...(play.quick ? { quick: true } : {}), ...(steps.length === 0 ? { start: [...opening.mates, ...opening.foes] } : {}),
     });
   }
   return steps;
@@ -650,11 +723,18 @@ export function strategyChapters(positions: MatchPosition[], gameType: string | 
     labels,
     chapters: PHASES.map(({ key, title }) => {
       const plays = (key === "attack" ? attackOf(style, home) : style[key]).filter((m) => !m.football || gameType === "football");
-      const steps = animate(home, shape, plays);
+      const steps = animate(home, shape, plays, key === "attack" && "counter" in style);
+      /** The steps of the sentence that step `i` belongs to. */
+      const together = (i: number) => {
+        let [from, to] = [i, i];
+        while (steps[from].quick) from--;
+        while (steps[to + 1]?.quick) to++;
+        return steps.map((_, j) => j).slice(from, to + 1);
+      };
       return {
-        key, title: title[n], texts: plays.map((m) => m.text[n]),
+        key, title: title[n], texts: plays.map((_, i) => plays[together(i)[0]].text[n]),
         steps: me === undefined ? steps : steps.map((s) => ({ ...s, mine: me })),
-        ...(me === undefined ? {} : { duties: steps.map((_, i) => duty(steps, i, me, home, labels, n, gameType)) }),
+        ...(me === undefined ? {} : { duties: steps.map((_, i) => duty(steps, together(i).find((j) => steps[j].holder === me) ?? together(i)[0], me, home, labels, n, gameType)) }),
       };
     }),
   };

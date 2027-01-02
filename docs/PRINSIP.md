@@ -48,6 +48,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Animasi langsung main, tanpa minta izin.
 - Animasi strategi = satu tim (formasi + strategi), tampil di bawah formasi dan di Preview admin. Animasi khusus pemain (posisi, aturan balik, tugas di strategi) dipisah dan baru muncul setelah dapat posisi.
 - Video panduan: jumlah lawan sama dengan jumlah pemain, satu bar saja, gerakannya mengalir dan tidak terlalu pendek, bolanya 3D dan menggelinding sesuai arah.
+- Tiap video tim dimulai dari susunan formasinya, baru bergerak sesuai ciri strateginya (contoh Tiki-Taka: umpan pendek terus sampai depan kotak penalti, baru tembak). Tulisan "GOL!" muncul setelah bola di dalam jaring.
 - Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja

@@ -228,6 +228,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 - Di halaman event ada dua animasi. **Animasi strategi tim** ada di bawah formasi dan selalu tampil. **Khusus kamu** baru tampil setelah tim dibagi dan pemain dapat posisi: isinya panduan posisi dan tugasnya di strategi tim
 - Di atas videonya selalu tertulis formasi dan **Gaya bermain** yang dipilih admin. Strategi Join FC juga dimainkan sesuai formasi. Di Preview admin dan di bawah formasi isinya gerakan satu tim (menguasai bola, menyerang, bola hilang, bertahan); tugas per pemain hanya ada di **Khusus kamu**
+- Tiap bagian video dimulai dari susunan formasi, tiap tim di separuh lapangannya. Satu kalimat bisa berisi beberapa operan cepat; tombol **Lanjut** dan **Kembali** berpindah per kalimat
 
 #### Resolusi logo dan poster
 

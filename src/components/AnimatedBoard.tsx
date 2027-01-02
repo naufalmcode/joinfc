@@ -54,7 +54,7 @@ function Arrow({ from, to, color, dashed }: { from: Point; to: Point; color: str
 /** Plays chapters of movements with one sentence each. Only render it in the browser. */
 export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { chapters: Chapter[]; zones?: Zone[]; labels?: string[] }) {
   const { t } = useI18n();
-  const [{ chapter, line, acted, done }, setPlace] = useState({ chapter: 0, line: 0, acted: false, done: false });
+  const [{ chapter, line, acted, scored, done }, setPlace] = useState({ chapter: 0, line: 0, acted: false, scored: false, done: false });
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
   const board = useRef<SVGSVGElement>(null);
@@ -77,8 +77,12 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   const text = texts[line];
   // Until the ball has moved, a player still has the task from before
   const duty = duties?.[acted ? line : Math.max(0, line - 1)];
-  const atStart = chapter === 0 && line === 0;
-  const atEnd = chapter === chapters.length - 1 && line === steps.length - 1;
+  /** Quick passes share the sentence of the step before them. */
+  const sentences = (c: Chapter) => c.steps.flatMap((s, i) => (s.quick ? [] : [i]));
+  const earlier = sentences(chapters[chapter]).filter((i) => i <= line).at(-2);
+  const later = sentences(chapters[chapter]).find((i) => i > line);
+  const atStart = chapter === 0 && earlier === undefined;
+  const atEnd = chapter === chapters.length - 1 && later === undefined;
   const running = playing && visible;
 
   // Drawn outside React: everybody moves with every picture on the screen
@@ -120,18 +124,19 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
       before = time;
       draw();
       if (clock.current >= total) {
-        if (!chapters[chapter + 1]) { setPlaying(false); setPlace((p) => ({ ...p, acted: true, done: true })); return; }
+        if (!chapters[chapter + 1]) { setPlaying(false); setPlace((p) => ({ ...p, acted: true, scored: true, done: true })); return; }
         clock.current = 0;
-        setPlace({ chapter: chapter + 1, line: 0, acted: false, done: false });
+        setPlace({ chapter: chapter + 1, line: 0, acted: false, scored: false, done: false });
         return;
       }
       const at = Math.max(0, movie.lines.findLastIndex((l) => l.start <= clock.current));
       const has = movie.lines[at].acted <= clock.current;
-      setPlace((p) => (p.line === at && p.acted === has ? p : { ...p, line: at, acted: has, done: false }));
+      const cheers = (movie.lines[at].cheer ?? Infinity) <= clock.current;
+      setPlace((p) => (p.line === at && p.acted === has && p.scored === cheers ? p : { ...p, line: at, acted: has, scored: cheers, done: false }));
       frame = requestAnimationFrame(play);
     });
     return () => cancelAnimationFrame(frame);
-  }, [movie, steps, running, total, chapter, chapters, line, acted, done]);
+  }, [movie, steps, running, total, chapter, chapters, line, acted, scored, done]);
 
   // Nothing plays while it is scrolled out of sight
   useEffect(() => {
@@ -143,13 +148,14 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   /** Plays from a sentence of a part. */
   function start(part: number, at: number) {
     seek.current = at;
-    setPlace({ chapter: part, line: at, acted: false, done: false });
+    setPlace({ chapter: part, line: at, acted: false, scored: false, done: false });
     setPlaying(true);
   }
   function go(by: 1 | -1) {
-    if (steps[line + by]) start(chapter, line + by);
+    const to = by === 1 ? later : earlier;
+    if (to !== undefined) start(chapter, to);
     else if (by === 1) start(chapter + 1, 0);
-    else start(chapter - 1, chapters[chapter - 1].steps.length - 1);
+    else start(chapter - 1, sentences(chapters[chapter - 1]).at(-1)!);
   }
   /** To the next or the previous part. */
   const slide = (by: number) => { if (chapters[chapter + by]) start(chapter + by, 0); };
@@ -163,7 +169,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
   const tone = step.zone === "danger" ? "bg-red-900/60" : step.zone === "safe" ? "bg-green-900/60" : "bg-gray-700";
   // The name goes below when somebody stands right above
   const labelBelow = y > 0.93 || [...step.mates, ...step.foes].some(([a, b]) => Math.abs(a - x) < 0.12 && b > y && b - y < 0.11);
-  const sign = step.goal ? (acted ? t("guideGoal") : undefined) : step.replay ? t("guideAgain") : step.sign;
+  const sign = step.goal ? (scored ? t("guideGoal") : undefined) : step.replay ? t("guideAgain") : step.sign;
 
   return (
     <div className="text-left">

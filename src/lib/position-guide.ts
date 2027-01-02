@@ -1,7 +1,7 @@
 // Areas and movements for the animated position guide. Pure functions only, no
 // "@/" imports, so the tests can load this file directly.
 import { roleOf } from "./formations.ts";
-import { apart, arrange, atFeet, beside, clamp, IN_GOAL, opponentHome, type Frame } from "./match-engine.ts";
+import { apart, arrange, atFeet, beside, clamp, IN_GOAL, loosen, opponentHome, type Frame } from "./match-engine.ts";
 import { layoutTeam } from "./pitch-layout.ts";
 import { concedes, cutsOut, hasRoleText, sceneLines, type SceneKey } from "./position-guide-text.ts";
 import { LOFTED, passKind, type PassKind } from "./passes.ts";
@@ -28,6 +28,10 @@ export interface Step {
   goal?: "ours" | "theirs";
   /** The number of the opponent who matters; the first when left out. */
   foe?: number;
+  /** Passed on at once, within the sentence of the step before. */
+  quick?: boolean;
+  /** Where everybody stands before the story starts: mates, me, opponents. */
+  start?: Point[];
   /** The story starts again from here, the right way this time. */
   replay?: boolean;
   /** The teammate who covers for me. */
@@ -370,7 +374,12 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
 
   const scene = (key: SceneKey, steps: () => Step[]): Scene => {
     before = null;
-    return { key, steps: steps() };
+    const list = steps();
+    if (list.length === 0) return { key, steps: list };
+    // From the formation as it is drawn, with the opponents around it
+    const all = [...mates, home];
+    const { foes } = loosen({ mates: all, foes: list[0].foes }, new Set([...all.keys(), all.length + list[0].foes.length - 1]));
+    return { key, steps: [{ ...list[0], start: [...all, ...foes] }, ...list.slice(1)] };
   };
   const scenes: Scene[] = [
     scene("area", area),

@@ -1,7 +1,7 @@
 // Turns the steps of a story into a film: people who run with a limit to their
 // speed, and a ball that is passed, lifted over somebody, crossed or shot. Pure
 // functions only, no "@/" imports, so the tests can load this file.
-import { atFeet, clamp, keeperOf, loosen, type Frame } from "./match-engine.ts";
+import { atFeet, clamp, keeperOf } from "./match-engine.ts";
 import { LOFTED, type PassKind } from "./passes.ts";
 import type { Point, Step } from "./position-guide.ts";
 
@@ -10,6 +10,8 @@ export { LOFTED } from "./passes.ts";
 /** Pictures per second; the player draws everything in between. */
 export const FPS = 20;
 const DT = 1 / FPS;
+/** How long everybody stands in the formation before it starts, in seconds. */
+const STAND = 1.2;
 
 export type MoveKind = PassKind | "dribble" | "steal" | "lost";
 /** One thing that happens with the ball. */
@@ -27,7 +29,7 @@ export interface Move {
   /** Between two opponents. */
   theirs?: boolean;
 }
-export interface Line { start: number; /** When it has happened. */ acted: number; end: number }
+export interface Line { start: number; /** When it has happened. */ acted: number; end: number; /** The ball has been in the net for a moment. */ cheer?: number }
 export interface Film {
   /** Everybody in every picture: ours (the player who watches last), then theirs. */
   people: Point[][];
@@ -141,16 +143,7 @@ const count = (s: Step) => s.mates.length + (s.team ? 0 : 1);
 /** The number of the one with the ball. */
 const holderOf = (s: Step) => (s.holder === "me" ? count(s) - 1 : s.holder === "foe" ? count(s) + (s.foe ?? 0) : s.holder);
 
-/** A story starts with everybody on the move, not standing still. */
-function opening(first: Step, keepers: number[]): Point[] {
-  const n = count(first);
-  const moved = everyone(first).map((p, i): Point => keepers.includes(i) ? p
-    : [p[0] + (0.5 - p[0]) * 0.14, clamp(p[1] + (i < n ? -1 : 1) * (i % 2 ? 0.07 : 0.04), 0.05, 0.95)]);
-  const frame: Frame = loosen({ mates: moved.slice(0, n), foes: moved.slice(n) }, new Set([holderOf(first), ...keepers]));
-  return [...frame.mates, ...frame.foes];
-}
-
-/** `seconds` is how long it takes to read each sentence. */
+/** `seconds` is how long it takes to read each sentence; quick steps belong to the one before. */
 export function film(steps: Step[], seconds: number[]): Film {
   const out: Film = { people: [], ball: [], mates: steps.length ? count(steps[0]) : 0, lines: [], moves: [] };
   if (steps.length === 0) return out;
@@ -158,7 +151,7 @@ export function film(steps: Step[], seconds: number[]): Film {
   const total = everyone(steps[0]).length;
   const first = everyone(steps[0]);
   const keepers = [keeperOf(first.slice(0, n)), total - 1].filter((i) => i >= 0);
-  let state: State = { p: opening(steps[0], keepers).map(flat), v: first.map((): V => [0, 0]), time: 0 };
+  let state: State = { p: (steps[0].start ?? first).map(flat), v: first.map((): V => [0, 0]), time: 0 };
   let holder = holderOf(steps[0]);
   /** From the feet of the holder to the ball. */
   let hold: V = [0.045, 0.028];
@@ -188,8 +181,19 @@ export function film(steps: Step[], seconds: number[]): Film {
     show(carried(state));
   };
 
+  if (steps[0].start) {
+    const places = state.p.map((p): V => [...p]);
+    for (let t = 0; t < STAND; t += DT) carry({ targets: places, keepers, fast: new Set(), carrier: holder, lane: null });
+  }
+
+  /** When the sentence on the screen started, and how long it has to stay. */
+  let sentence = { start: 0, lasts: 0 };
   steps.forEach((step, line) => {
     const start = line === 0 ? 0 : now();
+    if (!step.quick) sentence = { start, lasts: seconds[line] };
+    const more = steps[line + 1]?.quick;
+    const wait = step.quick ? 0.15 : 0.8;
+    const unread = () => now() - sentence.start < sentence.lasts;
     const before = steps[line - 1];
     const next = holderOf(step);
     const goal = step.goal;
@@ -265,7 +269,7 @@ export function film(steps: Step[], seconds: number[]): Film {
       // The ball goes as soon as its way is free
       let best: { flight: ReturnType<typeof fly>; keep: number; state: State; hold: V; ball: V } | null = null;
       for (let t = 0; t <= 3.2; t += DT) {
-        const ready = t >= 0.8 && Math.round(t * FPS) % 3 === 0;
+        const ready = t >= wait && Math.round(t * FPS) % 3 === 0;
         const near = kind === "steal" ? far(state.p[next], state.p[holder]) < 0.13 : kind === "lost" ? t > 1.1 : true;
         if (ready && near) {
           const from: V = carried(state);
@@ -290,12 +294,12 @@ export function film(steps: Step[], seconds: number[]): Film {
       out.moves.push({ line, kind, release, land: now() - DT, from: back(best.ball), to: back(flight.target), bend: flight.bend, ...(!ours && theirs ? { theirs: true } : {}) });
       acted = now();
       if (goal) {
-        for (let t = 0; t < 1.6 || now() - start < seconds[line]; t += DT) { state = tick(state, { ...after, carrier: -1 }); show(end); }
-        out.lines.push({ start, acted, end: now() });
+        for (let t = 0; t < 2.6 || unread(); t += DT) { state = tick(state, { ...after, carrier: -1 }); show(end); }
+        out.lines.push({ start, acted, end: now(), cheer: acted + 0.7 });
         return;
       }
     }
-    for (let t = 0; t < 1 || now() - start < seconds[line]; t += DT) carry(after);
+    for (let t = 0; more ? t < 0.15 : t < 1 || unread(); t += DT) carry(after);
     out.lines.push({ start, acted, end: now() });
   });
   return out;

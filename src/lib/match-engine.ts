@@ -33,6 +33,17 @@ export function opponentHome(home: Point[]): Point[] {
   return [...places.filter((_, i) => i !== keeper), places[keeper] ?? [0.5, 0.08]];
 }
 
+/** Both teams before the kick-off: in their formation, each in its own half. */
+export function kickOff(home: Point[], foeHome: Point[]): Frame {
+  const half = (team: Point[]) => {
+    const keeper = keeperOf(team);
+    const low = keeper < 0 ? Math.min(...team.map((p) => p[1])) : team[keeper][1];
+    const high = Math.max(...team.map((p) => p[1]));
+    return team.map(([x, y]): Point => [x, 0.06 + ((y - low) / (high - low || 1)) * 0.395]);
+  };
+  return loosen({ mates: half(home), foes: half(foeHome).map(flip) }, new Set());
+}
+
 /** Where a team stands for a ball at `ball`, both seen from the own goal. */
 function block(home: Point[], ball: Point, has: boolean, shape: Shape): Point[] {
   const keeper = keeperOf(home);
@@ -141,6 +152,8 @@ export interface Order {
   /** Moves everybody in the row of this player along with them. */
   row?: number;
   before?: Frame | null;
+  /** They were caught far up the pitch, and only get back slowly. */
+  late?: boolean;
   /** The ball goes into a goal: the keeper there dives to the wrong side. */
   goal?: "ours" | "theirs";
 }
@@ -164,7 +177,7 @@ export function arrange(o: Order): Frame & { foe: number; pressing: number[] } {
     return from && far > most ? [from[0] + ((to[0] - from[0]) * most) / far, from[1] + ((to[1] - from[1]) * most) / far] : to;
   };
   mates.forEach((p, i) => { mates[i] = places[i] ?? run(p, o.before?.mates[i], 0.3); });
-  foes.forEach((p, i) => { foes[i] = run(p, o.before?.foes[i], 0.3); });
+  foes.forEach((p, i) => { foes[i] = run(p, o.before?.foes[i], o.late && i !== theirKeeper ? 0.06 : 0.3); });
 
   const lastLine = Math.max(...foes.slice(0, -1).map((p) => p[1]));
   for (const i of o.runners ?? []) places[i] = mates[i] = [mates[i][0], Math.min(mates[i][1], lastLine - 0.01)];
@@ -183,7 +196,7 @@ export function arrange(o: Order): Frame & { foe: number; pressing: number[] } {
     foes[foe] = lead;
     fixed.add(mates.length + foe);
   }
-  if (o.ours && !o.goal) {
+  if (o.ours && !o.goal && !o.late) {
     // One of them goes to the ball, from the side of their goal
     const near = closest(field(foes, theirKeeper).filter((i) => i !== foe), foes, o.ball)[0];
     const spot: Point = [o.ball[0] + (0.5 - o.ball[0]) * 0.15, o.ball[1] + 0.105];

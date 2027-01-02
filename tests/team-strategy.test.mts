@@ -82,7 +82,7 @@ test("every strategy is played in every formation the way football is played", (
         const holder = s.holder === "foe" ? s.foes[s.foe!] : s.mates[s.holder as number];
         check(s.goal ? s.ball[1] > 0.98 : apart(holder, s.ball) < 0.08, "the ball is with nobody");
         if (c.key === "hold") check(s.holder !== "foe" && !s.goal, "lost while keeping it");
-        if (c.key === "lost") check((s.holder === "foe") === (i > 0) || i > 1, "the ball is ours first, then lost");
+        if (c.key === "lost") check((s.holder === "foe") === (c.steps.slice(1, i + 1).some((q) => !q.quick)) || c.steps.slice(0, i).some((q) => q.holder === "foe"), "the ball is ours first, then lost");
         if (c.key === "defend" && i === 0) check(s.holder === "foe", "they attack");
         if (c.key === "attack" && i === c.steps.length - 1) check(s.goal === "ours", "ends with a shot");
         const before = c.steps[i - 1];
@@ -182,4 +182,19 @@ test("the team video of the club's own tactics is about the whole team and keeps
     assert.ok(!/\bkamu\b/i.test(text) && !labels.some((l) => new RegExp(`\\b${l}\\b`).test(text)), id);
     assert.ok(chapters.every((c) => !c.duties && c.steps.every((s) => s.mine === undefined && s.runner === undefined)), id);
   }
+});
+
+test("on a counter-attack the opponents are late, so there is space behind them", () => {
+  const faults: string[] = [];
+  for (const [type, id] of all) for (const key of ["fluid", "direct"] as const) {
+    const attack = strategyChapters(build(type, id), type, key, "id").chapters[1].steps;
+    const won = attack.findIndex((s) => s.holder !== "foe");
+    const last = Math.max(...attack[won].foes.slice(0, -1).map((p) => p[1]));
+    if (last > 0.76) faults.push(`${id} ${key}: already back at ${last.toFixed(2)}`);
+    // Whoever gets the ball in front of goal has few of them ahead
+    const end = attack.at(-2)!;
+    const ahead = end.foes.slice(0, -1).filter((p) => p[1] > end.ball[1] + 0.02).length;
+    if (ahead > 1) faults.push(`${id} ${key}: ${ahead} opponents still ahead`);
+  }
+  assert.deepEqual([faults.length, ...faults.slice(0, 20)], [0]);
 });
