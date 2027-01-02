@@ -41,7 +41,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Waktu **WIB**, format **24 jam**. Admin: `YYYY/MM/DD`. Pemain: tanggal bulan tahun.
 - Nama klub ditulis **Join FC** (bukan huruf kapital semua). Poster memakai `#JoinTheGame`.
 - Uang: hanya angka, ditulis `Rp` dengan titik pemisah ribuan.
-- HTM pemain dan HTM kiper bisa beda. HTM kiper kosong berarti sama dengan pemain, 0 berarti kiper gratis.
+- HTM pemain dan HTM kiper bisa beda. HTM kiper kosong berarti sama dengan pemain, 0 berarti kiper gratis. Di form admin dan di tampilan harga, **kiper di atas pemain**.
 - Nomor WhatsApp: hanya angka dan `+`.
 - Username unik, gabungan huruf besar, huruf kecil, angka, dan simbol. Contoh yang ditampilkan tidak boleh dipakai.
 - Nomor rekening bisa disalin sekali ketuk.

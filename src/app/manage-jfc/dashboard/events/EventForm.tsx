@@ -346,8 +346,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
         </div>
       </div>
       </fieldset>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {([["fee", "event-fee", "feeLabel", "50.000"], ["goalkeeperFee", "event-keeper-fee", "keeperFeeLabel", t("keeperFeeSame")]] as const).map(([key, id, label, hint]) => (
+      <div className="space-y-4 sm:w-64">
+        {([["goalkeeperFee", "event-keeper-fee", "keeperFeeLabel", t("keeperFeeSame")], ["fee", "event-fee", "feeLabel", "50.000"]] as const).map(([key, id, label, hint]) => (
           <div key={key}>
             <div className="flex items-center gap-1.5 mb-1"><label htmlFor={id} className="text-white text-sm">{t(label)}</label><InfoTip field={key} label={t(label)} /></div>
             <div className="flex items-center gap-2">

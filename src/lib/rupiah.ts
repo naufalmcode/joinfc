@@ -25,8 +25,8 @@ export function cleanKeeperFee(value: unknown): number | null | undefined {
   return value === 0 ? 0 : cleanFee(value);
 }
 
-/** The prices to show: one for everybody, unless the goalkeeper's differs. */
+/** The prices to show: one for everybody, unless the goalkeeper's differs; then that one comes first. */
 export function feeList(fee: number | null, goalkeeperFee: number | null): { who: "all" | "player" | "goalkeeper"; amount: number }[] {
   if (goalkeeperFee === null || goalkeeperFee === fee) return fee ? [{ who: "all", amount: fee }] : [];
-  return [...(fee ? [{ who: "player" as const, amount: fee }] : []), { who: "goalkeeper" as const, amount: goalkeeperFee }];
+  return [{ who: "goalkeeper", amount: goalkeeperFee }, ...(fee ? [{ who: "player" as const, amount: fee }] : [])];
 }
