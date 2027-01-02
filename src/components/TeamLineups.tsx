@@ -48,7 +48,7 @@ export default function TeamLineups({ teams, members, positions, gameType, myTea
           ))}
         </div>
       )}
-      <div className="max-w-xs mx-auto"><FormationPitch slots={slots} marks={spots.map((s) => s.label)} labels /></div>
+      <div className="max-w-xs mx-auto"><FormationPitch slots={slots} color={team.color} marks={spots.map((s) => s.label)} labels /></div>
     </div>
   );
 }
