@@ -31,8 +31,40 @@ const WIDE = ["bekSayap", "sayap"];
 /** The mini soccer midfielder stands back, in the lower half of the centre circle. */
 const MIDFIELD_Y = 0.43;
 
+/** The layout of a formation the admin drew, or null when the positions have none that fits. */
+function drawnLayout(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[]; turns: string[] } | null {
+  const rotates = (p: MatchPosition) => gameType === "futsal" && roleOf(p) === "pemain";
+  // Changing a number per position afterwards falls back to the automatic places
+  if (positions.length === 0 || positions.some((p) => p.spots?.length !== (rotates(p) ? Math.min(p.perTeam, 4) : p.perTeam))) return null;
+
+  let turns: string[] = [];
+  const spot = (x: number, y: number, label: string, member?: Member): Spot =>
+    ({ x, y, label, name: member?.name ?? "", captain: member?.captain ?? false, number: member?.number });
+  const spots = positions.flatMap((p) => {
+    let here = members.filter((m) => m.assignedPosition === p.id);
+    if (rotates(p)) {
+      const { starters, turns: rest } = futsalTurns(here);
+      here = starters;
+      turns = rest.map(turnName);
+    }
+    const places = p.spots ?? [];
+    // More players than places, after the positions were changed: stand them nearby
+    return Array.from({ length: Math.max(places.length, here.length) }, (_, i) => {
+      const [x, y] = places[i] ?? places[places.length - 1] ?? [0.5, 0.5];
+      return spot(x, i < places.length ? y : Math.max(0.04, y - 0.09 * (i - places.length + 1)), p.name, here[i]);
+    });
+  });
+  for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) spots.push(spot(0.08, 0.5, "?", m));
+  return { spots, turns };
+}
+
+const turnName = (m: Member) => (m.number ? `#${m.number} ` : "") + (m.captain ? `${m.name} (C)` : m.name);
+
 /** `members` must be sorted by payment order, which decides the futsal turns. */
 export function layoutTeam(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[]; turns: string[] } {
+  const drawn = drawnLayout(positions, members, gameType);
+  if (drawn) return drawn;
+
   const goalkeeperId = goalkeeperPosition(positions)?.id;
   const lines = new Map<number, { wide: boolean; label: string; member?: Member }[]>();
   const add = (line: number, wide: boolean, label: string, member?: Member) =>
@@ -55,7 +87,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       for (let i = 0; i < Math.max(p.perTeam, here.length); i++) add(LINES.kiper, false, p.name, here[i]);
     } else if (gameType === "futsal" && roleOf(p) === "pemain") {
       const { starters, turns: rest } = futsalTurns(here);
-      turns = rest.map((m) => (m.number ? `#${m.number} ` : "") + (m.captain ? `${m.name} (C)` : m.name));
+      turns = rest.map(turnName);
       // Diamond: one behind, two wide, one in front
       [[1, false], [3, true], [3, true], [5, false]].forEach(([line, wide], i) => add(line as number, wide as boolean, p.name, starters[i]));
     } else {

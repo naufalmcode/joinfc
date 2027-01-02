@@ -9,6 +9,8 @@ export interface MatchPosition {
   role?: string;
   /** Set by the admin; when missing, the goalkeeper is recognised by name. */
   isGoalkeeper?: boolean;
+  /** Places on the pitch from a formation the admin drew, as [x, y] from 0 to 1. */
+  spots?: [number, number][];
 }
 
 const GOALKEEPER_NAME = /kiper|keeper|penjaga gawang|\bgk\b/i;
@@ -25,6 +27,10 @@ export type ChoiceMode = "single" | "rankSome" | "rankAll";
 
 export const CHOICE_MODES: ChoiceMode[] = ["single", "rankSome", "rankAll"];
 
+const isSpotList = (value: unknown): value is [number, number][] =>
+  Array.isArray(value) && value.length > 0 && value.length <= 20 &&
+  value.every((s) => Array.isArray(s) && s.length === 2 && s.every((n) => typeof n === "number" && n >= 0 && n <= 1));
+
 export function parseMatchPositions(raw: string | null | undefined): MatchPosition[] {
   try {
     const parsed = JSON.parse(raw || "[]");
@@ -37,6 +43,7 @@ export function parseMatchPositions(raw: string | null | undefined): MatchPositi
         perTeam: Math.max(0, Math.floor(Number(p.perTeam) || 0)),
         ...(typeof p.role === "string" ? { role: p.role } : {}),
         ...(typeof p.isGoalkeeper === "boolean" ? { isGoalkeeper: p.isGoalkeeper } : {}),
+        ...(isSpotList(p.spots) ? { spots: p.spots } : {}),
       }));
   } catch {
     return [];

@@ -134,3 +134,10 @@ export interface IPlayerRepository {
   rename(id: string, nickname: string, nicknameKey: string): Promise<Player>;
   delete(id: string): Promise<void>;
 }
+
+export interface IFormationRepository {
+  findAll(): Promise<import("@prisma/client").Formation[]>;
+  create(data: Omit<import("@prisma/client").Formation, "id" | "createdAt">): Promise<import("@prisma/client").Formation>;
+  update(id: string, data: Omit<import("@prisma/client").Formation, "id" | "createdAt">): Promise<import("@prisma/client").Formation>;
+  delete(id: string): Promise<void>;
+}

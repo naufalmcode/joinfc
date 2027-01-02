@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
+import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
+import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, ROLES, type GameType } from "@/lib/formations";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
@@ -72,6 +74,12 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const [form, setForm] = useState(() => (event ? toForm(event) : EMPTY_FORM));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [drawn, setDrawn] = useState<SavedFormation[]>([]);
+
+  useEffect(() => {
+    // Without them the built-in formations still work
+    fetch("/api/formations").then((res) => res.json()).then((data) => data.success && setDrawn(data.data)).catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -124,7 +132,19 @@ export default function EventForm({ event, onSaved, onCancel }: {
   // Positions keep their id, so what people already chose stays valid
   const original = event ? parseMatchPositions(event.matchPositions) : [];
   function chooseFormation(gameType: GameType, formation: string) {
-    setForm((f) => ({ ...f, gameType, matchPositions: buildPositions(gameType, formation, f.matchPositions, original) }));
+    setForm((f) => {
+      let positions = buildPositions(gameType, formation, f.matchPositions, original);
+      // Another futsal team size keeps the drawn places
+      if (gameType === "futsal") positions = positions.map((p) => ({ ...p, spots: f.matchPositions.find((o) => o.role === p.role)?.spots }));
+      return { ...f, gameType, matchPositions: positions };
+    });
+  }
+  const ownFormations = drawn.filter((d) => d.gameType === form.gameType);
+  const chosenOwn = ownFormations.find((d) => form.gameType && sameFormation(form.gameType, form.matchPositions, d.slots));
+  function chooseOwn(id: string) {
+    const chosen = ownFormations.find((d) => d.id === id);
+    if (!chosen) return;
+    setForm((f) => ({ ...f, matchPositions: positionsFromSlots(chosen.gameType, chosen.slots, f.matchPositions, original) }));
   }
 
   const roles = form.gameType ? ROLES[form.gameType] : [];
@@ -279,12 +299,31 @@ export default function EventForm({ event, onSaved, onCancel }: {
                   <label className="block text-gray-300 text-sm mb-1" htmlFor="formation">
                     {t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")}
                   </label>
-                  <select id="formation" value={matchFormation(form.gameType, form.matchPositions) ?? ""}
-                    onChange={(e) => form.gameType && chooseFormation(form.gameType, e.target.value)} className={ic}>
+                  <select id="formation"
+                    value={form.gameType !== "futsal" && chosenOwn ? `own:${chosenOwn.id}` : matchFormation(form.gameType, form.matchPositions) ?? ""}
+                    onChange={(e) => {
+                      if (e.target.value.startsWith("own:")) chooseOwn(e.target.value.slice(4));
+                      else if (form.gameType) chooseFormation(form.gameType, e.target.value);
+                    }} className={ic}>
                     <option value="" disabled>{t("formationCustom")}</option>
                     {(form.gameType === "futsal" ? FUTSAL_SIZES : FORMATIONS[form.gameType].map((f) => f.id)).map((id) => (
                       <option key={id} value={id}>{id}</option>
                     ))}
+                    {form.gameType !== "futsal" && ownFormations.length > 0 && (
+                      <optgroup label={t("formationsOwn")}>
+                        {ownFormations.map((d) => <option key={d.id} value={`own:${d.id}`}>{d.name} ({d.slots.length})</option>)}
+                      </optgroup>
+                    )}
+                  </select>
+                </div>
+              )}
+              {form.gameType === "futsal" && ownFormations.length > 0 && (
+                <div>
+                  <label className="block text-gray-300 text-sm mb-1" htmlFor="court">{t("formationLabel")}</label>
+                  <select id="court" value={chosenOwn?.id ?? ""} className={ic}
+                    onChange={(e) => (e.target.value ? chooseOwn(e.target.value) : setForm((f) => ({ ...f, matchPositions: f.matchPositions.map((p) => ({ ...p, spots: undefined })) })))}>
+                    <option value="">{t("formationDefault")}</option>
+                    {ownFormations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>
               )}

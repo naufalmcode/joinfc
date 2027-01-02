@@ -79,7 +79,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
 
   const zoneOf = (spot: { x: number; y: number }): Zone => {
     if (isKeeper) return { left: 0.24, right: 0.76, from: 0, to: 0.17 };
-    const row = spots.filter((s) => s.y === spot.y).map((s) => s.x).sort((a, b) => a - b);
+    const row = spots.filter((s) => Math.abs(s.y - spot.y) < 0.08).map((s) => s.x).sort((a, b) => a - b);
     const i = row.indexOf(spot.x);
     const [from, to] = REACH[role] ?? [spot.y - 0.2, spot.y + 0.2];
     return {

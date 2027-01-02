@@ -4,6 +4,8 @@
 import { SiteSettingsRepository } from "@/lib/repositories/settings.repository";
 import { HighlightRepository } from "@/lib/repositories/highlight.repository";
 import { CalendarRepository } from "@/lib/repositories/calendar.repository";
+import { FormationRepository } from "@/lib/repositories/formation.repository";
+import { FormationService } from "@/lib/services/formation.service";
 import { EventRepository, EventRegistrationRepository } from "@/lib/repositories/event.repository";
 import { JerseyLaunchRepository, JerseyRegistrationRepository } from "@/lib/repositories/jersey.repository";
 import { NewsRepository } from "@/lib/repositories/news.repository";
@@ -44,3 +46,4 @@ export const reportService = new ReportService(eventRepo, jerseyLaunchRepo);
 export const newsService = new NewsService(newsRepo);
 export const voteService = new VoteService(voteRepo, voteOptionRepo, voteResponseRepo);
 export const playerService = new PlayerService(playerRepo);
+export const formationService = new FormationService(new FormationRepository());

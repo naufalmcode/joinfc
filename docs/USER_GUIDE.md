@@ -168,6 +168,14 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - **Edit** - Ganti nama panggilan; namanya di daftar peserta event ikut berubah
 - **Hapus** - Akun dihapus permanen, tapi riwayat pendaftaran event-nya tetap tersimpan
 
+#### Formasi (menu "Formasi")
+Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.
+- Tekan **Buat formasi**, atau **Salin** dari formasi bawaan.
+- Isi nama, pilih jenis main dan jumlah pemain.
+- **Geser** kaos ke tempatnya, lalu **ketuk** kaos untuk memilih posisinya (bisa juga nama sendiri, mis. Libero; futsal tidak punya posisi).
+- Harus tepat satu kiper, dan kaos tidak boleh bertumpuk.
+- Pakai di event lewat pilihan **Formasi** di form event (mode match). Event menyimpan salinannya, jadi mengubah atau menghapus formasi tidak mengubah event lama.
+
 #### 7. Jersey
 Mengelola jersey launch:
 - **Launch Jersey Baru** - Isi nama dan upload desain (bisa banyak gambar)

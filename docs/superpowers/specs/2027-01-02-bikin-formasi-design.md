@@ -1,6 +1,6 @@
 # Bikin Formasi (Admin): Detail Kebutuhan
 
-Status: **menunggu persetujuan**, belum ada kode yang dikerjakan.
+Status: **dikerjakan**, versi lengkap (2027-01-02): cara A, termasuk futsal dan nama posisi buatan sendiri. Bagian "Yang perlu dipastikan" dan baris "posisi dengan nama buatan sendiri" di bawah sudah diputuskan begitu.
 
 ## Tujuan
 Admin bisa membuat susunan sendiri (misalnya Mini Soccer 7 orang 3-2-1) dengan mengatur posisi di lapangan, menyimpannya, lalu memakainya di event mana pun.

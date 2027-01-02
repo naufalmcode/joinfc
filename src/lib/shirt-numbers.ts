@@ -20,10 +20,14 @@ export function shirtNumbers(
   custom: Record<string, number> = {}
 ): Map<string, number> {
   const goalkeeperId = goalkeeperPosition(positions)?.id;
+  // A drawn formation says itself what is in front of what
+  const drawn = positions.every((p) => p.spots?.length);
   const order = (positionId: string | null) => {
     const i = positions.findIndex((p) => p.id === positionId);
     if (i < 0) return 100000;
     if (positionId === goalkeeperId) return 0;
+    const spots = positions[i].spots;
+    if (drawn && spots) return 1 + (spots.reduce((sum, [, y]) => sum + y, 0) / spots.length) * 1000 + i / 100;
     return (LINES[roleOf(positions[i]) ?? ""] ?? 3.5) * 1000 + i;
   };
 

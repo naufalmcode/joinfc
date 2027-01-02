@@ -269,7 +269,7 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
     const depth = scaleAt(spot.y);
     // Text shrinks less than the players, to stay readable
     const size = Math.max(0.85, depth);
-    const nearest = Math.min(1, ...spots.filter((s) => s !== spot && s.y === spot.y).map((s) => Math.abs(s.x - spot.x)));
+    const nearest = Math.min(1, ...spots.filter((s) => s !== spot && Math.abs(s.y - spot.y) < 0.08).map((s) => Math.abs(s.x - spot.x)));
     const space = Math.min(300, PITCH_WIDTH * depth * nearest - 12, 2 * (Math.min(x, WIDTH - x) - 8));
     ctx.globalAlpha = spot.name ? 1 : 0.5;
     const r = 48 * depth;

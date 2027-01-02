@@ -375,6 +375,10 @@ GET konten (events, news, highlights, jerseys, votes, calendar) menjawab 401 kal
 - `src/lib/team-split.ts`: siapa yang main ditentukan tanpa melihat kelompok, lalu kelompok ditempatkan utuh. `GroupError` (`groupTooBig`, `groupsDontFit`) kalau mustahil, dan tim lama tidak berubah
 - Bagi tim juga mengubah status: tidak kebagian tempat menjadi `waiting`, kebagian tempat dari `waiting` menjadi `registered`
 
+### Formasi Buatan Admin
+- Tabel `formations` (`name`, `gameType`, `slots` JSON `[{x, y, role?, name}]`), nama unik per jenis main. API `/api/formations` khusus admin.
+- Aturan ada di `src/lib/custom-formation.ts`. Saat dipakai di event, letaknya disalin ke `matchPositions[].spots`; `pitch-layout.ts` memakainya untuk gambar, nomor punggung, dan panduan posisi. Kalau jumlah per posisi diubah manual, letak kembali otomatis.
+
 ### 5. Jersey Launch
 - Grid nomor 0-99 dengan tooltip nama pemilik
 - Field "Nama Pendaftar" terpisah dari "Nama Jersey" (tercetak)

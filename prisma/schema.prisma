@@ -238,3 +238,16 @@ model VoteResponse {
   @@index([optionId])
   @@map("vote_responses")
 }
+
+/// A formation the admin drew; events keep their own copy of it
+model Formation {
+  id        String   @id @default(uuid())
+  name      String
+  gameType  String
+  /// JSON [{ x, y, role?, name }]
+  slots     String
+  createdAt DateTime @default(now())
+
+  @@unique([gameType, name])
+  @@map("formations")
+}
