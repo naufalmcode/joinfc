@@ -42,3 +42,18 @@ test("the event page gets the players' view, also for an admin", async () => {
   const seen = (await boss.get(`/api/events/${event.id}?view=player`)).data.registrations[0];
   assert.deepEqual([seen.phone, seen.teamNumber], [undefined, null]);
 });
+
+test("teams fill in order, unless the admin asks for random", async () => {
+  const boss = await admin();
+  const event = await newEvent({ matchMode: true, gameType: "miniSoccer", teamCount: 2, maxPlayers: 14, matchPositions: MINI });
+  await db.eventRegistration.create({ data: { eventId: event.id, name: "Sendiri", phone: "", status: "registered", positionPrefs: '["cm"]' } });
+  const teamAfter = async (body?: object) => {
+    assert.equal((await boss.post(`/api/events/${event.id}/split-teams`, body)).status, 200);
+    return (await db.eventRegistration.findFirstOrThrow({ where: { eventId: event.id } })).teamNumber;
+  };
+  for (let i = 0; i < 3; i++) assert.equal(await teamAfter(), 1);
+  // One of two teams; 20 tries without ever seeing Tim 2 is one in a million
+  let second = false;
+  for (let i = 0; i < 20 && !second; i++) second = (await teamAfter({ order: "random" })) === 2;
+  assert.ok(second);
+});

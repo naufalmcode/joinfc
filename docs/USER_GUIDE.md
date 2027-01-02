@@ -160,6 +160,7 @@ Mengelola open events (main bareng):
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
+- **Urutan tim** (di sebelah tombol Bagi Tim): **Berurutan** (bawaan) mengisi tim nomor urut 1 dulu saat jumlah pemain antar tim sama (nomornya sesuai daftar **Nama dan warna tim**); **Acak** memilih timnya secara acak. Jumlah pemain tetap dibuat rata.
 - **Nama dan warna tim** (kalau timnya lebih dari satu): klik lingkaran untuk memilih warna, isi namanya, lalu **Simpan**
 - **Kapten**: terpilih acak setiap kali Bagi Tim, dan bisa diganti lewat pilihan **Kapten** di kartu tim. Di gambar tim, kapten bertanda **C**
 - **Nomor punggung**: otomatis per tim mengikuti tempat di formasi, kiper nomor 1 lalu berurutan dari belakang ke depan, tidak tergantung siapa yang daftar duluan. Bisa diganti lewat **Atur nomor punggung** di kartu tim (1-99, tidak bisa kembar)

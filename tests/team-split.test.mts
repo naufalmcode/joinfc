@@ -178,3 +178,16 @@ test("when teams are equally full, the lower numbered team is filled first", () 
     assert.deepEqual(teams, [1, 1, 2]);
   });
 });
+
+test("the admin can let chance pick between equally full teams", () => {
+  const seen = new Set<number>();
+  times(50, (seed) => seen.add(splitTeams([{ id: "a", prefs: ["tengah"] }], MINI, 2, rng(seed), "random").assignments.get("a")!.teamNumber));
+  assert.deepEqual([...seen].sort(), [1, 2]);
+});
+
+test("in order, a lone group also starts at team 1", () => {
+  times(50, (seed) => {
+    const result = splitTeams([{ id: "a", prefs: ["bek"], group: 1 }, { id: "b", prefs: ["bek"], group: 1 }], MINI, 3, rng(seed));
+    assert.deepEqual([...result.assignments.values()].map((x) => x.teamNumber), [1, 1]);
+  });
+});

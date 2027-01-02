@@ -27,7 +27,7 @@ export default function MatchDetail({
   ev: EventItem;
   splitting: boolean;
   splitMsg: { text: string; error?: boolean } | null;
-  onSplit: () => void;
+  onSplit: (order: "ordered" | "random") => void;
   onPayment: (regId: string, choice: PaymentChoice) => void;
   onDelete: (regId: string) => void;
   onChanged: () => Promise<void>;
@@ -36,6 +36,7 @@ export default function MatchDetail({
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
+  const [order, setOrder] = useState<"ordered" | "random">("ordered");
   const [groupError, setGroupError] = useState("");
   // Names and colours being edited; null when they are as saved. Captains are saved at once.
   const [draft, setDraft] = useState<TeamInfo[] | null>(null);
@@ -303,7 +304,17 @@ export default function MatchDetail({
           </ul>
         )}
         <div className="flex flex-wrap items-center gap-3 mb-3">
-          <button onClick={onSplit} disabled={splitting || saving || blocked || regs.length === 0}
+          {ev.teamCount > 1 && (
+            <label className="flex items-center gap-2 text-sm text-gray-300">
+              {t("fillOrderLabel")}
+              <select value={order} onChange={(e) => setOrder(e.target.value === "random" ? "random" : "ordered")}
+                className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
+                <option value="ordered">{t("fillOrdered")}</option>
+                <option value="random">{t("fillRandom")}</option>
+              </select>
+            </label>
+          )}
+          <button onClick={() => onSplit(order)} disabled={splitting || saving || blocked || regs.length === 0}
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>
@@ -324,9 +335,10 @@ export default function MatchDetail({
           <div className="mb-4">
             <h4 className="text-white font-semibold">{t("teamInfoTitle")}</h4>
             <p className="text-gray-400 text-sm mb-2">{t("teamInfoHint")}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="space-y-2 max-w-md">
               {teams.map((team, i) => (
                 <div key={i} className="flex items-center gap-2">
+                  <span className="w-5 shrink-0 text-right text-sm text-gray-400">{i + 1}.</span>
                   <label className="relative w-9 h-9 shrink-0 rounded-full border-2 border-white/80 cursor-pointer" style={{ backgroundColor: team.color }}
                     title={t("teamColor")}>
                     <input type="color" value={team.color} onChange={(e) => editTeam(i, { color: e.target.value })}

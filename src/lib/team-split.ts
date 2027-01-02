@@ -133,7 +133,8 @@ function splitWithoutGroups(
   players: SplitPlayer[],
   positions: MatchPosition[],
   teamCount: number,
-  random: () => number
+  random: () => number,
+  fill: FillOrder = "ordered"
 ): SplitResult {
   const capacity = new Map(positions.map((p) => [p.id, p.perTeam * teamCount]));
   const byPosition = new Map<string, string[]>(positions.map((p) => [p.id, []]));
@@ -176,7 +177,7 @@ function splitWithoutGroups(
   // Step 3: deal each position's players into teams
   const assignments: SplitResult["assignments"] = new Map();
   const open = Array.from({ length: teamCount }, () => positions.map((p) => p.perTeam));
-  dealToTeams(byPosition, positions, open, Array(teamCount).fill(0), random, (id, positionId, team) =>
+  dealToTeams(byPosition, positions, open, Array(teamCount).fill(0), random, fill, (id, positionId, team) =>
     assignments.set(id, { positionId, teamNumber: team + 1, byPreference: byPreference.has(id) })
   );
 
@@ -191,14 +192,16 @@ function dealToTeams(
   open: number[][],
   teamSize: number[],
   random: () => number,
+  fill: FillOrder,
   assign: (playerId: string, positionId: string, team: number) => void
 ): void {
   // Scarce positions (fewest players per team) first, so balancing has the most room later
   const order = positions.map((p, index) => ({ p, index })).sort((a, b) => a.p.perTeam - b.p.perTeam);
   for (const { p, index } of order) {
     for (const playerId of shuffle(byPosition.get(p.id) ?? [], random)) {
-      // The smallest team with room; between equal teams, Tim 1 before Tim 2
-      const teams = open.map((_, t) => t).filter((t) => open[t][index] > 0);
+      // The smallest team with room; between equal teams, see FillOrder
+      const free = open.map((_, t) => t).filter((t) => open[t][index] > 0);
+      const teams = fill === "random" ? shuffle(free, random) : free;
       const team = teams.reduce((min, t) => (teamSize[t] < teamSize[min] ? t : min), teams[0]);
       open[team][index]--;
       teamSize[team]++;
@@ -275,7 +278,8 @@ function assignWithGroups(
   positions: MatchPosition[],
   teamCount: number,
   teamOf: Map<string, number>,
-  random: () => number
+  random: () => number,
+  fill: FillOrder
 ): SplitResult["assignments"] {
   const goalkeeperId = goalkeeperPosition(positions)?.id;
   const indexOf = new Map(positions.map((p, i) => [p.id, i]));
@@ -359,7 +363,7 @@ function assignWithGroups(
   }
 
   const teamSize = open.map((slots) => perTeamTotal(positions) - slots.reduce((a, b) => a + b, 0));
-  dealToTeams(byPosition, positions, open, teamSize, random, (id, _positionId, team) => {
+  dealToTeams(byPosition, positions, open, teamSize, random, fill, (id, _positionId, team) => {
     assignments.get(id)!.teamNumber = team + 1;
   });
   return assignments;
@@ -377,13 +381,17 @@ const PLACEMENTS_TO_TRY = 20;
  *
  * Throws a GroupError when the groups cannot all be kept together.
  */
+/** Between equally full teams: Tim 1 first, or whichever chance picks. */
+export type FillOrder = "ordered" | "random";
+
 export function splitTeams(
   players: SplitPlayer[],
   positions: MatchPosition[],
   teamCount: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  fill: FillOrder = "ordered"
 ): SplitResult {
-  const plain = splitWithoutGroups(players, positions, teamCount, random);
+  const plain = splitWithoutGroups(players, positions, teamCount, random, fill);
   const playing = players.filter((p) => plain.assignments.has(p.id));
   const groups = groupMembers(playing);
   if (groups.size === 0) return plain;
@@ -397,15 +405,17 @@ export function splitTeams(
     const placed = placeGroups(sizes, teamCount, teamSize, random, i % 2 === 0);
     if (!placed) throw new GroupError("groupsDontFit");
     const teamOf = new Map([...groups].flatMap(([group, members]) => members.map((m) => [m.id, placed.get(group)!] as const)));
-    const assignments = assignWithGroups(playing, positions, teamCount, teamOf, random);
+    const assignments = assignWithGroups(playing, positions, teamCount, teamOf, random, fill);
     const perTeam = Array(teamCount).fill(0);
     let chosen = 0;
+    let teamSum = 0;
     for (const a of assignments.values()) {
       perTeam[a.teamNumber - 1]++;
+      teamSum += a.teamNumber;
       if (a.byPreference) chosen++;
     }
-    // Most choices honoured first, then the most even teams
-    const score = chosen * 1000 - (Math.max(...perTeam) - Math.min(...perTeam));
+    // Most choices honoured first, then the most even teams; in order, Tim 1 wins a tie
+    const score = chosen * 1000 - (Math.max(...perTeam) - Math.min(...perTeam)) - (fill === "ordered" ? teamSum / 1e6 : 0);
     if (!best || score > best.score) best = { assignments, score };
   }
   return { ...plain, assignments: best!.assignments };
