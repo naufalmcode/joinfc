@@ -65,16 +65,23 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
       <div className="max-w-md mx-auto mt-6 bg-gray-800 rounded-xl p-5 space-y-3">
         <h2 className="text-white font-bold text-lg">{t("posterTitle")}</h2>
+        <div>
+          <p className="text-gray-300 text-sm mb-1">{t("posterOwnLogo")}</p>
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            {[{ id: "", name: t("posterDefaultLogo"), image: "/logo-joinfc.png" }, ...library].map((l) => (
+              <button key={l.id} type="button" onClick={() => chooseLogo(l.id)} aria-pressed={logoId === l.id}
+                className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 ${logoId === l.id ? "border-green-500 bg-gray-700" : "border-transparent bg-gray-700/50 hover:bg-gray-700"}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or the built-in logo */}
+                <img src={l.image} alt="" className="h-14 w-full object-contain" />
+                <span className="text-xs text-white text-center break-words">{l.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="block text-gray-300 text-sm">{t("posterKind")}
           <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={`${ic} mt-1`}>
             <option value="sparring">Sparing</option>
             <option value="internal">Internal</option>
-          </select>
-        </label>
-        <label className="block text-gray-300 text-sm">{t("posterOwnLogo")}
-          <select value={logoId} onChange={(e) => chooseLogo(e.target.value)} className={`${ic} mt-1`}>
-            <option value="">{t("posterDefaultLogo")}</option>
-            {library.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </label>
         {sparring && (

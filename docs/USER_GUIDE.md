@@ -178,7 +178,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Lawan dan hasil:** isi **Nama lawan** saat membuat atau mengubah event. Saat klik **Tutup**, muncul pop up untuk skor, pencetak gol, dan jumlah golnya; semuanya boleh dikosongkan. Setelah ditutup, hasilnya bisa diubah lewat **Isi / ubah hasil**. Hasil tampil di halaman event (lewat link event-nya).
 
-**Poster:** tombol **Buat poster** ada di tiap event. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, pilih logo Join FC, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
+**Poster:** tombol **Buat poster** ada di tiap event. Pilih **Sparing** atau **Internal** (judulnya jadi Sparing Match / Internal Match), isi skor, klik salah satu logo Join FC dari daftar gambarnya, upload logo lawan dan foto latar; posternya langsung jadi, tinggal **Download poster**. Warna tulisan dan warna hashtag bisa diatur supaya cocok dengan foto latarnya. Foto tidak disimpan di server. Menu **Logo** untuk menyimpan logo-logo Join FC (boleh banyak, masing-masing diberi nama); logo lawan tidak disimpan. Latar polos di sekeliling logo dihapus otomatis; latar yang ramai atau bergradasi tidak bisa.
 
 **Diajak siapa:** pemain boleh mengisinya saat daftar; hanya admin yang melihat.
 
