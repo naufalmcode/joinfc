@@ -167,3 +167,14 @@ test("a full football event with five groups is quick", () => {
   assertValid(result, players, FOOTBALL, 4);
   for (const g of groups) assert.equal(teamsOf(result, g).size, 1);
 });
+
+test("when teams are equally full, the lower numbered team is filled first", () => {
+  times(50, (seed) => {
+    const alone = splitTeams([{ id: "a", prefs: ["tengah"] }], MINI, 2, rng(seed));
+    assert.equal(alone.assignments.get("a")!.teamNumber, 1);
+    // Three players, three positions: two in team 1 and one in team 2
+    const few = splitTeams([{ id: "a", prefs: ["tengah"] }, { id: "b", prefs: ["striker"] }, { id: "c", prefs: ["bek"] }], MINI, 2, rng(seed));
+    const teams = [...few.assignments.values()].map((x) => x.teamNumber).sort();
+    assert.deepEqual(teams, [1, 1, 2]);
+  });
+});

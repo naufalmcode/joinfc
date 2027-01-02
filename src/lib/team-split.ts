@@ -197,7 +197,8 @@ function dealToTeams(
   const order = positions.map((p, index) => ({ p, index })).sort((a, b) => a.p.perTeam - b.p.perTeam);
   for (const { p, index } of order) {
     for (const playerId of shuffle(byPosition.get(p.id) ?? [], random)) {
-      const teams = shuffle(open.map((_, t) => t).filter((t) => open[t][index] > 0), random);
+      // The smallest team with room; between equal teams, Tim 1 before Tim 2
+      const teams = open.map((_, t) => t).filter((t) => open[t][index] > 0);
       const team = teams.reduce((min, t) => (teamSize[t] < teamSize[min] ? t : min), teams[0]);
       open[team][index]--;
       teamSize[team]++;
