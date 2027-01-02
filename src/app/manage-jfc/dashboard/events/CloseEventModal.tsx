@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { foeName } from "@/lib/event-type";
 import { parseResult, sideNames } from "@/lib/match-result";
 import { parseTeamInfo } from "@/lib/team-info";
 import type { EventItem } from "./types";
@@ -20,7 +21,7 @@ export default function CloseEventModal({ ev, onClose, onSaved }: { ev: EventIte
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const [left, right] = sideNames(ev.opponent, parseTeamInfo(ev.teamInfo, 2), t("teamLabel"));
+  const [left, right] = sideNames(foeName(ev.eventType, ev.opponent, t("opponentUnknown")), parseTeamInfo(ev.teamInfo, 2), t("teamLabel"));
   const toNumber = (text: string) => (text === "" ? null : Number(text));
   const change = (index: number, patch: { name?: string; goals?: string }) =>
     setScorers((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));

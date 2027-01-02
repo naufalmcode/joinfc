@@ -35,8 +35,12 @@ export function parseResult(raw: string | null | undefined): MatchResult | null 
   }
 }
 
-/** Whose score is whose: us against the opponent, or the first two teams of an internal match. */
-export function sideNames(opponent: string | null, teams: { name: string }[], teamLabel: string): [string, string] {
-  if (opponent) return ["Join FC", opponent];
+/**
+ * Whose score is whose: us against the opponent, or the first two teams of an
+ * internal match. Against an opponent every team of ours is Join FC; `bring`
+ * says how many there are, where that should be shown.
+ */
+export function sideNames(opponent: string | null, teams: { name: string }[], teamLabel: string, bring = 1): [string, string] {
+  if (opponent) return [bring > 1 ? `Join FC (${bring} ${teamLabel})` : "Join FC", opponent];
   return [teams[0]?.name || `${teamLabel} 1`, teams[1]?.name || `${teamLabel} 2`];
 }

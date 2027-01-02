@@ -21,7 +21,7 @@ export function posterWords(ev: EventItem, kind: string, opponent: string, t: (k
     sparring,
     title: `${eventTypeName(kind)} Match`.toUpperCase(),
     subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
-    sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, parseTeamInfo(ev.teamInfo, ev.teamCount), t("teamLabel")),
+    sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, parseTeamInfo(ev.teamInfo, ev.teamCount), t("teamLabel"), ev.matchMode ? ev.teamCount : 1),
   };
 }
 

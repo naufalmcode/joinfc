@@ -39,7 +39,8 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 
 - Bahasa Indonesia yang mudah dimengerti (English tetap tersedia).
 - Waktu **WIB**, format **24 jam**. Admin: `YYYY/MM/DD`. Pemain: tanggal bulan tahun.
-- Nama klub ditulis **Join FC** (bukan huruf kapital semua). Poster memakai `#JoinTheGame`.
+- Nama klub ditulis **Join FC** (bukan huruf kapital semua). Poster memakai `#JoinTheGame`, warna bawaannya kuning kunyit seperti logo (`#feaa03`).
+- Di **sparing** tidak ada "Tim 1 VS Tim 2": semua tim kita adalah Join FC melawan klub lain. Kalau bawa 2 tim, poster menulis Join FC (2 Tim).
 - Uang: hanya angka, ditulis `Rp` dengan titik pemisah ribuan.
 - HTM pemain dan HTM kiper bisa beda. HTM kiper kosong berarti sama dengan pemain, 0 berarti kiper gratis. Di form admin dan di tampilan harga, **kiper di atas pemain**.
 - Nomor WhatsApp: hanya angka dan `+`.

@@ -18,6 +18,10 @@ export const eventTypeOf = (type: string | null | undefined, opponent: string | 
 
 export const eventTypeName = (type: string): string => (type === SPARRING ? "Sparing" : type === INTERNAL ? "Internal" : type);
 
+/** The opponent to name: a sparring always has one, even before it is typed in. */
+export const foeName = (type: string | null | undefined, opponent: string | null | undefined, unknown: string): string | null =>
+  opponent?.trim() || (eventTypeOf(type, opponent?.trim()) === SPARRING ? unknown : null);
+
 /** Who plays: just us, or us against the opponent. Null when the title already says it. */
 export function matchup(opponent: string | null | undefined, title = ""): string | null {
   if (opponent?.trim()) return `Join FC 🆚 ${opponent.trim()}`;

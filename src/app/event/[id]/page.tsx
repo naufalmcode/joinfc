@@ -200,7 +200,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-700 text-white text-xs font-semibold">{eventTypeName(eventTypeOf(event.eventType, event.opponent))}</span>
           )}
           <p className="text-lg text-white font-semibold">{matchup(event.opponent, event.title)}</p>
-          <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
+          <ResultCard result={event.result} opponent={event.opponent} eventType={event.eventType} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
             <p className="whitespace-pre-line" style={{ color: readableOnDark(accent) }}>
               {eventTimeLines(event.eventDate, event.endDate, dateLocale)}

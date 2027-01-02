@@ -27,3 +27,12 @@ test("without an opponent the score is between the first two teams", () => {
   assert.deepEqual(sideNames(null, [{ name: "Merah" }, { name: "" }], "Tim"), ["Merah", "Tim 2"]);
   assert.deepEqual(sideNames(null, [], "Tim"), ["Tim 1", "Tim 2"]);
 });
+
+test("against an opponent both our teams are Join FC, and the poster can say how many we bring", () => {
+  const teams = [{ name: "Merah" }, { name: "Biru" }];
+  assert.deepEqual(sideNames("Garuda", teams, "Tim"), ["Join FC", "Garuda"]);
+  assert.deepEqual(sideNames("Garuda", teams, "Tim", 2), ["Join FC (2 Tim)", "Garuda"]);
+  assert.deepEqual(sideNames("Garuda", teams, "Tim", 1), ["Join FC", "Garuda"]);
+  // An internal match is still between the teams
+  assert.deepEqual(sideNames(null, teams, "Tim", 2), ["Merah", "Biru"]);
+});

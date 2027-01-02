@@ -14,7 +14,7 @@ test("every writing starts the way posters always looked", () => {
     assert.equal(NO_STYLES[part].font, "default");
     assert.equal(NO_STYLES[part].size, 1);
     assert.equal(NO_STYLES[part].outline.width, 0);
-    assert.equal(NO_STYLES[part].color, part === "hashtag" ? "#4ade80" : "#ffffff");
+    assert.equal(NO_STYLES[part].color, part === "hashtag" ? "#feaa03" : "#ffffff");
     assert.equal(NO_STYLES[part].bold, part !== "subtitle" && part !== "scorers");
   }
 });

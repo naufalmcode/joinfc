@@ -17,9 +17,12 @@ export type Part = (typeof PARTS)[number];
 export interface Writing { font: PosterFont; size: number; bold: boolean; italic: boolean; color: string; outline: Outline }
 export type Writings = Record<Part, Writing>;
 
+/** The turmeric yellow of the club's logo. */
+const CLUB_YELLOW = "#feaa03";
+
 const usual = (bold: boolean, color = "#ffffff"): Writing => ({ font: "default", size: 1, bold, italic: false, color, outline: NO_OUTLINE });
 export const NO_STYLES: Writings = {
-  title: usual(true), subtitle: usual(false), score: usual(true), sides: usual(true), scorers: usual(false), sponsors: usual(true), hashtag: usual(true, "#4ade80"),
+  title: usual(true), subtitle: usual(false), score: usual(true), sides: usual(true), scorers: usual(false), sponsors: usual(true), hashtag: usual(true, CLUB_YELLOW),
 };
 
 /** Changes one writing, or all of them. */
