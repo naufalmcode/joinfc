@@ -5,11 +5,11 @@ import type { ISiteSettingsRepository } from "@/lib/interfaces/repository.interf
 
 export class SiteSettingsRepository implements ISiteSettingsRepository {
   async get(): Promise<SiteSettings> {
-    let settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
-    if (!settings) {
-      settings = await prisma.siteSettings.create({ data: { id: "default", createdAt: jakartaNow() } });
-    }
-    return settings;
+    const saved = await prisma.siteSettings.findUnique({ where: { id: "default" } });
+    if (saved) return saved;
+    // Another visitor may be creating the row at this very moment
+    await prisma.siteSettings.createMany({ data: [{ id: "default", createdAt: jakartaNow() }], skipDuplicates: true });
+    return prisma.siteSettings.findUniqueOrThrow({ where: { id: "default" } });
   }
 
   async upsert(data: Partial<SiteSettings>): Promise<SiteSettings> {

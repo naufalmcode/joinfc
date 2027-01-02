@@ -49,6 +49,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 - Animasi strategi = satu tim (formasi + strategi), tampil di bawah formasi dan di Preview admin. Animasi khusus pemain (posisi, aturan balik, tugas di strategi) dipisah dan baru muncul setelah dapat posisi.
 - Video panduan: jumlah lawan sama dengan jumlah pemain, satu bar saja, gerakannya mengalir dan tidak terlalu pendek, bolanya 3D dan menggelinding sesuai arah.
 - Tiap video tim dimulai dari susunan formasinya, baru bergerak sesuai ciri strateginya (contoh Tiki-Taka: umpan pendek terus sampai depan kotak penalti, baru tembak). Tulisan "GOL!" muncul setelah bola di dalam jaring.
+- Pengecualian: **4-3-3 (Defend) + Strategi Join FC** mengikuti `docs/PRD_ANIMASI_433.md` (urutan dan frame dari tabelnya, 30 FPS, lapangan tetap tegak). Bagian Bola Hilang dan Bertahan mulai dari posisi di PRD, bukan dari formasi.
 - Setiap data yang sedang dimuat menampilkan bar dan persen, di halaman pemain maupun admin.
 
 ## Cara bekerja

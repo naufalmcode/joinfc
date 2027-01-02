@@ -2,8 +2,11 @@
 
 import { useMemo } from "react";
 import AnimatedBoard from "@/components/AnimatedBoard";
+import TacticBoard from "@/components/TacticBoard";
 import { formationLabel } from "@/lib/custom-formation";
 import { useI18n } from "@/lib/i18n";
+import { layoutTeam } from "@/lib/pitch-layout";
+import { isTactic433, tacticId } from "@/lib/tactic-433";
 import type { MatchPosition } from "@/lib/team-split";
 import { cleanStrategy, strategyChapters, strategyName } from "@/lib/team-strategy";
 
@@ -20,7 +23,10 @@ export default function StrategyGuide({ gameType, positions, strategy, mine, hea
           <p className="mt-1 text-base font-semibold text-white">{formationLabel(gameType, positions)}</p>
         </div>
       )}
-      <AnimatedBoard key={`${style}-${labels.join()}`} chapters={chapters} labels={labels} />
+      {/* The club's own tactics in 4-3-3 (Defend) have their own film and controls */}
+      {isTactic433(gameType, positions, strategy)
+        ? <TacticBoard mine={mine !== undefined && mine >= 0 ? tacticId(layoutTeam(positions, [], gameType).spots, mine) : undefined} />
+        : <AnimatedBoard key={`${style}-${labels.join()}`} chapters={chapters} labels={labels} />}
     </>
   );
 }
