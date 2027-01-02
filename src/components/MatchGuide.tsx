@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MatchRules from "@/components/MatchRules";
 import { useI18n } from "@/lib/i18n";
 import { splitTeams, type MatchPosition } from "@/lib/team-split";
 
@@ -41,14 +42,7 @@ export default function MatchGuide({ defaultOpen = false }: { defaultOpen?: bool
     <details open={defaultOpen} className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 group">
       <summary className="cursor-pointer select-none font-semibold text-white">{t("guideTitle")}</summary>
 
-      <ol className="list-decimal list-inside space-y-1 text-sm text-gray-300 mt-3">
-        <li>{t("guideStep1")}</li>
-        <li>{t("guideStep2")}</li>
-        <li>{t("guideStep3")}</li>
-        <li>{t("guideStep4")}</li>
-        <li>{t("guideStep5")}</li>
-        <li>{t("guideStep6")}</li>
-      </ol>
+      <div className="mt-3"><MatchRules /></div>
 
       <p className="text-sm text-gray-400 mt-4 mb-2">{t("guideExample")}</p>
       <div className="overflow-x-auto">

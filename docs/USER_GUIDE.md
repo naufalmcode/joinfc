@@ -59,6 +59,8 @@ Semua halaman publik baru terbuka setelah masuk.
 6. Admin bisa mengubah status ke Confirmed/Registered/Waiting dari dashboard
 7. Satu akun hanya bisa mendaftar satu kali per event
 
+Di event mode match, **Cara kerja pembagian tim** muncul sebagai pop up saat event itu pertama kali dibuka (sekali per event di tiap HP/browser), dan tetap bisa dibaca di bagian bawah halaman.
+
 ### Pesan Jersey
 1. Di halaman utama, klik **"Pesan Jersey"** pada jersey yang diinginkan
 2. Pilih nomor jersey (0-99) dari grid angka

@@ -7,6 +7,7 @@ import { enUS } from "date-fns/locale";
 import Link from "next/link";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import RulesPopup from "@/components/RulesPopup";
 import PositionGuide from "@/components/PositionGuide";
 import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
@@ -404,6 +405,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               </div>
             )}
             <div className="mt-6"><MatchGuide /></div>
+            <RulesPopup eventId={event.id} />
             <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
               <h2 className="text-xl font-bold mb-4">{t("participants")} ({activeRegs.length})</h2>
               {activeRegs.length > 0 ? (
