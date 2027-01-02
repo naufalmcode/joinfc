@@ -16,17 +16,19 @@ import PosterSponsors, { MAX_SPONSORS, type SponsorRow } from "./PosterSponsors"
 import { loadImage } from "@/lib/read-image";
 import { makeCutout, readCutout, toCanvas } from "@/lib/logo-image";
 import { DEFAULT_CUTOUT } from "@/lib/remove-background";
-import { NO_OUTLINES, type Cutout, type Layer, type Outlines } from "@/lib/poster-layers";
+import { loadFont } from "@/lib/poster-fonts";
+import { NO_STYLES, PARTS, restyle, type Part, type PosterFont, type Writing, type Writings } from "@/lib/poster-style";
+import { NO_OUTLINE, type Cutout, type Layer, type Outline } from "@/lib/poster-layers";
 import CutoutControls from "./CutoutControls";
 import OutlineControls from "./OutlineControls";
+import WritingControls from "./WritingControls";
 import PosterLayers from "./PosterLayers";
 import type { EventItem } from "./types";
 
 const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
 const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 
-const TEXT_COLOR = "#ffffff";
-const HASHTAG_COLOR = "#4ade80";
+const PART_KEYS = { title: "writingTitle", subtitle: "writingSubtitle", score: "writingScore", sides: "writingSides", scorers: "writingScorers", sponsors: "posterSponsors", hashtag: "writingHashtag" } as const;
 
 const RESOLUTION_KEYS = { photo: "resolutionPhoto", "0.5": "resolutionSmall", "1": "resolutionNormal", "1.5": "resolutionLarge", "2": "resolutionLargest" } as const;
 const SIZE_KEYS = { feed: "sizeFeed", square: "sizeSquare", story: "sizeStory", landscape: "sizeLandscape" } as const;
@@ -40,14 +42,17 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [home, setHome] = useState(String(saved?.home ?? ""));
   const [away, setAway] = useState(String(saved?.away ?? ""));
   const sparring = kind === "sparring" || !!ev.opponent;
-  const [color, setColor] = useState(TEXT_COLOR);
-  const [accent, setAccent] = useState(HASHTAG_COLOR);
+  const [styles, setStyles] = useState<Writings>(NO_STYLES);
+  /** The writing that is being changed. */
+  const [part, setPart] = useState<Part | "all">("all");
+  /** Goes up when a font has arrived, to draw the poster again with it. */
+  const [fontsLoaded, setFontsLoaded] = useState(0);
   const [library, setLibrary] = useState<{ id: string; name: string; image: string; kind: string }[]>([]);
   const [logoId, setLogoId] = useState("");
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
   const [opponentLogo, setOpponentLogo] = useState<Cutout | null>(null);
-  const [outlines, setOutlines] = useState<Outlines>(NO_OUTLINES);
+  const [logoOutline, setLogoOutline] = useState<Outline>(NO_OUTLINE);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const preview = useRef<HTMLCanvasElement>(null);
@@ -90,6 +95,15 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     setOwnLogo(chosen ? await loadImage(chosen.image) : null);
   }
 
+  const writing = styles[part === "all" ? "title" : part];
+  const changeWriting = (patch: Partial<Writing>) => setStyles((all) => restyle(all, part, patch));
+  const fonts = [...new Set([...PARTS.map((x) => styles[x].font), ...layers.flatMap((l) => (l.type === "text" ? [l.font] : []))])].sort().join();
+  useEffect(() => {
+    let open = true;
+    Promise.all(fonts.split(",").map((font) => loadFont(font as PosterFont))).then(() => { if (open) setFontsLoaded((n) => n + 1); });
+    return () => { open = false; };
+  }, [fonts]);
+
   // Redrawn whenever something changes; nothing is sent anywhere
   const poster = useMemo(() => {
     const teams = parseTeamInfo(ev.teamInfo, ev.teamCount);
@@ -102,10 +116,10 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, color, accent, outlines, layers,
+      logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, styles, logoOutline, layers,
     };
     return { canvas, boxes: drawPoster(canvas, content), content };
-  }, [ev, kind, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, outlines, layers, t]);
+  }, [ev, kind, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, styles, logoOutline, layers, fontsLoaded, t]);
 
   useEffect(() => {
     const shown = preview.current!;
@@ -201,23 +215,26 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
         </div>
         <PosterPhotos photos={photos} onChange={setPhotos} layout={layout} onLayout={setLayout} />
         <PosterSponsors sponsors={sponsors} onChange={setSponsors} />
-        <div className="flex flex-wrap items-end gap-4">
-          <label className="text-white text-sm">{t("posterTextColor")}
-            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
+        <fieldset className="min-w-0 space-y-3 rounded-lg border border-gray-600 p-3">
+          <legend className="px-1 text-white text-sm">{t("writingsTitle")}</legend>
+          <label className="block text-white text-xs">{t("writingWhich")}
+            <select value={part} onChange={(e) => setPart(e.target.value as Part | "all")} className={`${ic} mt-1`}>
+              <option value="all">{t("writingAll")}</option>
+              {PARTS.map((x) => <option key={x} value={x}>{t(PART_KEYS[x])}</option>)}
+            </select>
           </label>
-          <label className="text-white text-sm">{t("posterHashtagColor")}
-            <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
-          </label>
-          {(color !== TEXT_COLOR || accent !== HASHTAG_COLOR) && (
-            <button type="button" onClick={() => { setColor(TEXT_COLOR); setAccent(HASHTAG_COLOR); }} className="pb-2 text-blue-400 text-sm underline">{t("posterColorReset")}</button>
+          <WritingControls value={writing} onChange={changeWriting}>
+            <label className="flex items-center gap-2 text-white text-xs">
+              <span className="w-28 shrink-0">{t("layerSize")}</span>
+              <input type="range" min={0.5} max={1.8} step={0.05} value={writing.size} className="flex-1 min-w-0" onChange={(e) => changeWriting({ size: Number(e.target.value) })} />
+              <span className="w-10 text-right">{Math.round(writing.size * 100)}%</span>
+            </label>
+          </WritingControls>
+          {styles !== NO_STYLES && (
+            <button type="button" onClick={() => setStyles(NO_STYLES)} className="h-10 px-3 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm">{t("writingReset")}</button>
           )}
-        </div>
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="text-white text-sm mb-1">{t("outline")}</legend>
-          {([["logo", "outlineLogo"], ["text", "outlineText"], ["score", "outlineScore"]] as const).map(([key, label]) => (
-            <OutlineControls key={key} label={t(label)} value={outlines[key]} onChange={(outline) => setOutlines((o) => ({ ...o, [key]: outline }))} />
-          ))}
         </fieldset>
+        <OutlineControls label={t("outlineLogo")} value={logoOutline} onChange={setLogoOutline} />
         <PosterLayers layers={layers} onChange={setLayers} selected={selected} onSelect={setSelected} />
         <p className="text-white text-xs">{t("posterHint")}</p>
         <div className="relative">

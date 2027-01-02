@@ -1,6 +1,8 @@
 // Draws the match poster to share, entirely in the browser.
 import type { Scorer } from "@/lib/match-result";
-import type { Box, Layer, Outline, Outlines, Picture } from "@/lib/poster-layers";
+import { fontFamily } from "@/lib/poster-fonts";
+import { fontCss, type Part, type Writings } from "@/lib/poster-style";
+import type { Box, Layer, Outline, Picture } from "@/lib/poster-layers";
 import { cropFor, photoCells, type Framing, type PosterLayout } from "@/lib/poster-layout";
 
 export interface PosterPhoto extends Framing { image: HTMLImageElement }
@@ -23,10 +25,9 @@ export interface Poster {
   /** Only for a sparring match. */
   opponentLogo: Picture | null;
   sparring: boolean;
-  /** Colour of the writing, and of the hashtag. */
-  color: string;
-  accent: string;
-  outlines: Outlines;
+  styles: Writings;
+  /** Around the logos. */
+  logoOutline: Outline;
   /** Writing and pictures added by hand, drawn on top in this order. */
   layers: Layer[];
 }
@@ -71,8 +72,6 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
-  const family = getComputedStyle(document.body).fontFamily || "sans-serif";
-  const font = (size: number, weight = 700) => { ctx.font = `${weight} ${size}px ${family}`; };
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -106,11 +105,14 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
     ctx.fillText(value, x, y, width);
   };
   // Shrinks the text until it fits
-  const text = (value: string, x: number, y: number, size: number, width: number, color = p.color, weight = 700, outline = p.outlines.text) => {
-    let s = Math.round(size);
-    font(s, weight);
-    while (s > 14 && ctx.measureText(value).width > width) font(--s, weight);
-    write(value, x, y, color, outline, width);
+  const text = (part: Part, value: string, x: number, y: number, size: number, width: number, { color = p.styles[part].color, bold = p.styles[part].bold } = {}) => {
+    const style = p.styles[part];
+    const family = fontFamily(style.font);
+    const font = (px: number) => { ctx.font = fontCss({ ...style, bold }, px, family); };
+    let s = Math.round(size * style.size);
+    font(s);
+    while (s > 14 && ctx.measureText(value).width > width) font(--s);
+    write(value, x, y, color, style.outline, width);
   };
   // A picture inside a square, keeping its shape
   const picture = (image: Picture, x: number, y: number, w: number, h: number, outline: Outline) => {
@@ -121,7 +123,7 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
   };
   const inside = (image: Picture, x: number, y: number, size: number) => {
     const scale = size / Math.max(image.width, image.height);
-    picture(image, x, y, image.width * scale, image.height * scale, { ...p.outlines.logo, width: p.outlines.logo.width * u });
+    picture(image, x, y, image.width * scale, image.height * scale, { ...p.logoOutline, width: p.logoOutline.width * u });
   };
   const badge = (image: Picture | null, name: string, x: number, y: number) => {
     if (image) return inside(image, x, y, 220 * u);
@@ -129,26 +131,26 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
     ctx.beginPath();
     ctx.arc(x, y, 100 * u, 0, 2 * Math.PI);
     ctx.fill();
-    text(name.slice(0, 1).toUpperCase(), x, y, 100 * u, 150 * u, "#ffffff");
+    text("sides", name.slice(0, 1).toUpperCase(), x, y, 100 * u, 150 * u, { color: "#ffffff" });
   };
 
   // A sparring poster already has the logo beside the score
   if (p.logo && !p.sparring) inside(p.logo, W / 2, 110 * u, 150 * u);
-  text(p.title, W / 2, 250 * u, 96 * u, W - 100);
-  text(p.subtitle, W / 2, 330 * u, 34 * u, W - 100, p.color, 400);
+  text("title", p.title, W / 2, 250 * u, 96 * u, W - 100);
+  text("subtitle", p.subtitle, W / 2, 330 * u, 34 * u, W - 100);
 
   // Hashtag at the bottom, sponsors above it
   const hashtagY = H - 70 * u;
-  text("#JoinTheGame", W / 2, hashtagY, 60 * u, W - 100, p.accent);
+  text("hashtag", "#JoinTheGame", W / 2, hashtagY, 60 * u, W - 100);
   const sponsors = p.sponsors.filter((s) => s.logo || s.name.trim());
   if (sponsors.length > 0) {
     const slot = Math.min(240 * u, (W - 80) / sponsors.length);
-    text(p.sponsorLabel.toUpperCase(), W / 2, hashtagY - 190 * u, 22 * u, W - 100, p.color, 400);
+    text("sponsors", p.sponsorLabel.toUpperCase(), W / 2, hashtagY - 190 * u, 22 * u, W - 100, { bold: false });
     sponsors.forEach((s, i) => {
       const x = W / 2 + (i - (sponsors.length - 1) / 2) * slot;
       const name = s.name.trim();
       if (s.logo) inside(s.logo, x, hashtagY - 130 * u, Math.min(90 * u, slot - 20));
-      if (name) text(name, x, hashtagY - (s.logo ? 68 : 120) * u, 26 * u, slot - 12);
+      if (name) text("sponsors", name, x, hashtagY - (s.logo ? 68 : 120) * u, 26 * u, slot - 12);
     });
   }
 
@@ -168,14 +170,14 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
     badge(p.opponentLogo, p.sides[1], W / 2 + side, badgeY);
   }
   const hasScore = p.score[0] !== "" || p.score[1] !== "";
-  text(hasScore ? `${p.score[0] || "-"}  :  ${p.score[1] || "-"}` : "VS", W / 2, badgeY, 150 * u, 420 * u, p.color, 700, p.outlines.score);
+  text("score", hasScore ? `${p.score[0] || "-"}  :  ${p.score[1] || "-"}` : "VS", W / 2, badgeY, 150 * u, 420 * u);
   const nameX = p.sparring ? side : 270 * u;
-  text(p.sides[0], W / 2 - nameX, badgeY + 160 * u, 46 * u, 360 * u);
-  text(p.sides[1], W / 2 + nameX, badgeY + 160 * u, 46 * u, 360 * u);
+  text("sides", p.sides[0], W / 2 - nameX, badgeY + 160 * u, 46 * u, 360 * u);
+  text("sides", p.sides[1], W / 2 + nameX, badgeY + 160 * u, 46 * u, 360 * u);
 
   p.scorers.slice(0, rows * columns).forEach((s, i) => {
     const x = W / 2 + (columns === 2 ? (i < rows ? -1 : 1) * W * 0.22 : 0);
-    text(`⚽ ${s.name}${s.goals !== null ? ` (${s.goals})` : ""}`, x, badgeY + 230 * u + (i % rows) * line, 34 * u, columns === 2 ? W * 0.42 : W - 160, p.color, 400);
+    text("scorers", `⚽ ${s.name}${s.goals !== null ? ` (${s.goals})` : ""}`, x, badgeY + 230 * u + (i % rows) * line, 34 * u, columns === 2 ? W * 0.42 : W - 160);
   });
 
   // What was added by hand goes on top
@@ -190,7 +192,7 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Poster, scale = 1): Box
       picture(layer.cut.image, x, y, w, h, { ...layer.outline, width: layer.outline.width * u });
     } else {
       const size = layer.size * u;
-      ctx.font = `${layer.italic ? "italic " : ""}${layer.bold ? 700 : 400} ${size}px ${family}`;
+      ctx.font = fontCss(layer, size, fontFamily(layer.font));
       const lines = layer.text.split("\n");
       h = lines.length * size * 1.2;
       lines.forEach((line, i) => {

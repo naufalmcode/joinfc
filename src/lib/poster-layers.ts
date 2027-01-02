@@ -1,5 +1,6 @@
 // What the admin can put on a poster by hand: outlines, writing and pictures.
-import type { CutoutOptions } from "@/lib/remove-background";
+import type { PosterFont } from "./poster-style.ts";
+import type { CutoutOptions } from "./remove-background.ts";
 
 export type Picture = HTMLImageElement | HTMLCanvasElement;
 
@@ -19,13 +20,10 @@ export interface Cutout {
 
 /** x and y are the middle, from 0 to 1, so they survive another poster size. */
 interface Placed { id: number; x: number; y: number; outline: Outline }
-export type TextLayer = Placed & { type: "text"; text: string; size: number; bold: boolean; italic: boolean; color: string };
+export type TextLayer = Placed & { type: "text"; text: string; font: PosterFont; size: number; bold: boolean; italic: boolean; color: string };
 /** size is the width as a part of the poster's shorter side. */
 export type ImageLayer = Placed & { type: "image"; size: number; cut: Cutout };
 export type Layer = TextLayer | ImageLayer;
 
 /** Where a layer was drawn, as parts of the poster. */
 export interface Box { id: number; x: number; y: number; w: number; h: number }
-
-export interface Outlines { logo: Outline; text: Outline; score: Outline }
-export const NO_OUTLINES: Outlines = { logo: NO_OUTLINE, text: NO_OUTLINE, score: NO_OUTLINE };

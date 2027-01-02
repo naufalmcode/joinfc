@@ -5,6 +5,7 @@ import { readCutout } from "@/lib/logo-image";
 import { NO_OUTLINE, type Layer, type TextLayer, type ImageLayer } from "@/lib/poster-layers";
 import CutoutControls from "./CutoutControls";
 import OutlineControls from "./OutlineControls";
+import WritingControls from "./WritingControls";
 
 const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
 
@@ -23,7 +24,7 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
     onChange((list) => [...list, layer]);
     onSelect(layer.id);
   }
-  const addText = () => add({ id: Date.now(), type: "text", text: t("layerNewText"), x: 0.5, y: 0.5, size: 60, bold: true, italic: false, color: "#ffffff", outline: NO_OUTLINE });
+  const addText = () => add({ id: Date.now(), type: "text", text: t("layerNewText"), font: "default", x: 0.5, y: 0.72, size: 60, bold: true, italic: false, color: "#ffffff", outline: NO_OUTLINE });
 
   async function addImages(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
@@ -57,23 +58,14 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
           className={`rounded-lg p-2 space-y-2 border-2 ${selected === layer.id ? "border-green-500 bg-gray-700" : "border-transparent bg-gray-700/50"}`}>
           <div className="flex items-center justify-between">
             <span className="text-white text-sm">{t(layer.type === "text" ? "layerText" : "layerImage")} {i + 1}</span>
-            <button type="button" onClick={() => onChange((list) => list.filter((l) => l.id !== layer.id))} className="text-red-400 text-xs underline">{t("delete")}</button>
+            <button type="button" onClick={() => onChange((list) => list.filter((l) => l.id !== layer.id))} className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs">{t("delete")}</button>
           </div>
           {layer.type === "text" ? (
             <>
               <textarea value={layer.text} onChange={(e) => change(layer.id, { text: e.target.value })} rows={2} maxLength={200} aria-label={t("layerText")} className={ic} />
-              {slider(t("layerSize"), layer.size, 20, 250, 1, (size) => change(layer.id, { size }), String(layer.size))}
-              <div className="flex items-center gap-2">
-                {(["bold", "italic"] as const).map((style) => (
-                  <button key={style} type="button" aria-pressed={layer[style]} aria-label={t(style === "bold" ? "layerBold" : "layerItalic")}
-                    onClick={() => change(layer.id, { [style]: !layer[style] })}
-                    className={`w-9 h-9 rounded-lg text-white ${style === "bold" ? "font-bold" : "italic"} ${layer[style] ? "bg-green-600" : "bg-gray-600"}`}>
-                    {style === "bold" ? "B" : "I"}
-                  </button>
-                ))}
-                <input type="color" value={layer.color} onChange={(e) => change(layer.id, { color: e.target.value })} aria-label={t("posterTextColor")}
-                  className="h-9 w-14 bg-gray-700 rounded cursor-pointer" />
-              </div>
+              <WritingControls value={layer} onChange={(patch) => change(layer.id, patch)}>
+                {slider(t("layerSize"), layer.size, 20, 250, 1, (size) => change(layer.id, { size }), String(layer.size))}
+              </WritingControls>
             </>
           ) : (
             <>
@@ -81,7 +73,7 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
               <CutoutControls cut={layer.cut} onChange={(cut) => change(layer.id, { cut })} />
             </>
           )}
-          <OutlineControls label={t("outline")} value={layer.outline} onChange={(outline) => change(layer.id, { outline })} />
+          {layer.type === "image" && <OutlineControls label={t("outline")} value={layer.outline} onChange={(outline) => change(layer.id, { outline })} />}
         </div>
       ))}
     </fieldset>
