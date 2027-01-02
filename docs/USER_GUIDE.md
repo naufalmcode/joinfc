@@ -143,6 +143,8 @@ Mengelola berita dan artikel:
 - Di daftar berita, thumbnail menampilkan max 2 foto + badge "+N" jika lebih
 
 #### 5. Events
+Di form event, klik ikon **ⓘ** di sebelah tiap kolom untuk melihat kegunaan dan cara mengisinya.
+
 Mengelola open events (main bareng):
 - **Buat Event Baru** - Isi judul, lokasi, link Google Maps, tanggal, rekening bank, maks pemain, maks kiper
 - **Lihat Peserta** - Klik "Lihat" pada event untuk melihat daftar pendaftar

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { feeDigits, groupThousands } from "@/lib/rupiah";
 import { useI18n } from "@/lib/i18n";
+import InfoTip from "./InfoTip";
 import MatchGuide from "@/components/MatchGuide";
 import { DateInput, TimeInput } from "@/components/DateTimeInputs";
 import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type MatchPosition, type ChoiceMode } from "@/lib/team-split";
@@ -200,23 +201,25 @@ export default function EventForm({ event, onSaved, onCancel }: {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+      <div className="flex items-center gap-1.5"><label htmlFor="event-title" className="text-gray-300 text-sm">{t("eventTitle")}</label><InfoTip field="title" label={t("eventTitle")} /></div>
+      <input id="event-title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
         placeholder={t("eventTitle")} className={ic} required />
-      <textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+      <div className="flex items-center gap-1.5"><label htmlFor="event-description" className="text-gray-300 text-sm">{t("descOptional")}</label><InfoTip field="description" label={t("descOptional")} /></div>
+      <textarea id="event-description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
         placeholder={t("descOptional")} rows={2} className={ic} />
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-gray-300 text-sm mb-1">{t("eventDay")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("eventDay")}</label><InfoTip field="date" label={t("eventDay")} /></div>
           <DateInput value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))}
             label={t("eventDay")} className={ic} />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("startTime")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("startTime")}</label><InfoTip field="startTime" label={t("startTime")} /></div>
           <TimeInput value={form.startTime} onChange={(startTime) => setForm((f) => ({ ...f, startTime }))}
             label={t("startTime")} className={ic} required />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("endTime")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("endTime")}</label><InfoTip field="endTime" label={t("endTime")} /></div>
           {/* Events made before end times existed can still be edited without one */}
           <TimeInput value={form.endTime} onChange={(endTime) => setForm((f) => ({ ...f, endTime }))}
             label={t("endTime")} className={ic} required={!event || !!event.endDate} />
@@ -226,38 +229,38 @@ export default function EventForm({ event, onSaved, onCancel }: {
         <p className="text-yellow-400 text-xs">{t("endsNextDay")}</p>
       )}
       <div>
-        <label className="block text-gray-300 text-sm mb-1">{t("location")}</label>
+        <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("location")}</label><InfoTip field="location" label={t("location")} /></div>
         <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
           placeholder="Lapangan ABC" className={ic} required />
       </div>
       <div>
-        <label className="block text-gray-300 text-sm mb-1">{t("locationLinkLabel")}</label>
+        <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("locationLinkLabel")}</label><InfoTip field="locationUrl" label={t("locationLinkLabel")} /></div>
         <input value={form.locationUrl} onChange={(e) => setForm((f) => ({ ...f, locationUrl: e.target.value }))}
           placeholder={t("locationLinkPlaceholder")} className={ic} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("bankName")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("bankName")}</label><InfoTip field="bankName" label={t("bankName")} /></div>
           <input value={form.bank.bankName} onChange={(e) => updateBank({ bankName: e.target.value })}
             placeholder="BCA" className={ic} required />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("bankAccount")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("bankAccount")}</label><InfoTip field="accountNumber" label={t("bankAccount")} /></div>
           <input value={form.bank.accountNumber} onChange={(e) => updateBank({ accountNumber: e.target.value.replace(/\D/g, "") })}
             placeholder="123456789" inputMode="numeric" className={ic} required />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("accountName")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("accountName")}</label><InfoTip field="accountName" label={t("accountName")} /></div>
           <input value={form.bank.accountName} onChange={(e) => updateBank({ accountName: e.target.value })}
             placeholder="John" className={ic} required />
         </div>
       </div>
       <div>
-        <label htmlFor="event-opponent" className="block text-gray-300 text-sm mb-1">{t("opponentLabel")}</label>
+        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-opponent" className="text-gray-300 text-sm">{t("opponentLabel")}</label><InfoTip field="opponent" label={t("opponentLabel")} /></div>
         <input id="event-opponent" value={form.opponent} onChange={(e) => setForm((f) => ({ ...f, opponent: e.target.value }))} maxLength={60} className={ic} />
       </div>
       <div>
-        <label htmlFor="event-fee" className="block text-gray-300 text-sm mb-1">{t("feeLabel")}</label>
+        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-fee" className="text-gray-300 text-sm">{t("feeLabel")}</label><InfoTip field="fee" label={t("feeLabel")} /></div>
         <div className="flex items-center gap-2 sm:w-64">
           <span className="text-gray-300 font-medium">Rp</span>
           <input id="event-fee" value={form.fee === null ? "" : groupThousands(form.fee)} inputMode="numeric" placeholder="50.000"
@@ -267,12 +270,12 @@ export default function EventForm({ event, onSaved, onCancel }: {
       {!form.matchMode && (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("maxPlayers")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("maxPlayers")}</label><InfoTip field="maxPlayers" label={t("maxPlayers")} /></div>
           <input type="number" min={1} value={numberInputValue(form.maxPlayers)} onChange={(e) => setForm((f) => ({ ...f, maxPlayers: e.target.valueAsNumber }))}
             className={ic} required />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("maxGoalkeepers")}</label>
+          <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("maxGoalkeepers")}</label><InfoTip field="maxGoalkeepers" label={t("maxGoalkeepers")} /></div>
           <input type="number" min={0} value={numberInputValue(form.maxGoalkeepers)} onChange={(e) => setForm((f) => ({ ...f, maxGoalkeepers: e.target.valueAsNumber }))}
             className={ic} required />
         </div>
@@ -281,7 +284,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
 
       {/* Match mode */}
       <div className="border border-gray-700 rounded-lg p-4 space-y-4">
-        <label className="flex items-start gap-3 cursor-pointer">
+        <div className="flex items-start gap-2">
+        <label className="flex-1 flex items-start gap-3 cursor-pointer">
           <input type="checkbox" checked={form.matchMode}
             onChange={(e) => setForm((f) => ({
               ...f,
@@ -296,11 +300,13 @@ export default function EventForm({ event, onSaved, onCancel }: {
             <span className="block text-gray-400 text-sm">{t("matchModeHint")}</span>
           </span>
         </label>
+        <InfoTip field="matchMode" label={t("matchMode")} />
+        </div>
 
         {form.matchMode && (
           <>
             <div>
-              <span className="block text-gray-300 text-sm mb-1">{t("gameTypeLabel")}</span>
+              <div className="flex items-center gap-1.5 mb-1"><span className="text-gray-300 text-sm">{t("gameTypeLabel")}</span><InfoTip field="gameType" label={t("gameTypeLabel")} /></div>
               <div className="grid grid-cols-3 gap-2">
                 {GAME_TYPES.map((type) => (
                   <button key={type} type="button" aria-pressed={form.gameType === type}
@@ -317,9 +323,12 @@ export default function EventForm({ event, onSaved, onCancel }: {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {form.gameType && (
                 <div>
-                  <label className="block text-gray-300 text-sm mb-1" htmlFor="formation">
-                    {t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")}
-                  </label>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <label className="text-gray-300 text-sm" htmlFor="formation">
+                      {t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")}
+                    </label>
+                    <InfoTip field="formation" label={t(form.gameType === "football" ? "formationLabel" : "teamSizeLabel")} />
+                  </div>
                   <select id="formation"
                     value={form.gameType !== "futsal" && chosenOwn ? `own:${chosenOwn.id}` : matchFormation(form.gameType, form.matchPositions) ?? ""}
                     onChange={(e) => {
@@ -340,7 +349,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
               )}
               {form.gameType === "futsal" && ownFormations.length > 0 && (
                 <div>
-                  <label className="block text-gray-300 text-sm mb-1" htmlFor="court">{t("formationLabel")}</label>
+                  <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm" htmlFor="court">{t("formationLabel")}</label><InfoTip field="court" label={t("formationLabel")} /></div>
                   <select id="court" value={chosenOwn?.id ?? ""} className={ic}
                     onChange={(e) => (e.target.value ? chooseOwn(e.target.value) : setForm((f) => ({ ...f, matchPositions: f.matchPositions.map((p) => ({ ...p, spots: undefined })) })))}>
                     <option value="">{t("formationDefault")}</option>
@@ -349,13 +358,13 @@ export default function EventForm({ event, onSaved, onCancel }: {
                 </div>
               )}
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("teamCount")}</label>
+                <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("teamCount")}</label><InfoTip field="teamCount" label={t("teamCount")} /></div>
                 <input type="number" min={1} value={numberInputValue(form.teamCount)}
                   onChange={(e) => setForm((f) => ({ ...f, teamCount: e.target.valueAsNumber }))}
                   className={ic} required />
               </div>
               {outfieldCount > 1 && <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("choiceModeLabel")}</label>
+                <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("choiceModeLabel")}</label><InfoTip field="choiceMode" label={t("choiceModeLabel")} /></div>
                 <select value={form.choiceMode}
                   onChange={(e) => setForm((f) => ({ ...f, choiceMode: e.target.value as ChoiceMode }))}
                   className={ic}>
@@ -367,7 +376,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
             </div>
 
             <div>
-              <label className="block text-gray-300 text-sm mb-2">{t("positionsPerTeam")}</label>
+              <div className="flex items-center gap-1.5 mb-2"><label className="text-gray-300 text-sm">{t("positionsPerTeam")}</label><InfoTip field="positions" label={t("positionsPerTeam")} /></div>
               <div className="space-y-2">
                 {form.matchPositions.map((p, i) => (
                   <div key={p.id} className="flex gap-2 items-center">

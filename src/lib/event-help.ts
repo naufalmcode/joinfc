@@ -1,0 +1,56 @@
+// What each field of the event form is for and how to fill it. The first
+// line of every entry says what it is for, the second how to fill it.
+
+export type EventHelpKey =
+  | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl"
+  | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
+  | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions";
+
+export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
+  id: {
+    title: ["Nama event. Tampil di beranda, halaman event, dan poster.", "Tulis singkat dan jelas, misalnya \"Mini Soccer Jumat Malam\"."],
+    description: ["Info tambahan untuk pemain.", "Boleh kosong. Misalnya warna baju yang dibawa atau jam kumpul."],
+    date: ["Hari event diadakan.", "Urutannya tahun/bulan/hari (YYYY/MM/DD). Bisa dipilih dari kalender."],
+    startTime: ["Jam event dimulai, waktu Jakarta (WIB).", "Format 24 jam, jadi jam 7 malam adalah 19:00."],
+    endTime: ["Jam event selesai, waktu Jakarta (WIB).", "Format 24 jam. Kalau lebih kecil dari jam mulai, dianggap selesai keesokan harinya."],
+    location: ["Nama tempat main.", "Tulis nama lapangannya, misalnya \"Lapangan ABC Cibubur\"."],
+    locationUrl: ["Supaya pemain bisa membuka lokasi di Google Maps.", "Di Google Maps klik Bagikan, salin link, lalu tempel di sini. Boleh kosong."],
+    bankName: ["Bank atau e-wallet tujuan pembayaran.", "Misalnya BCA, Mandiri, atau GoPay."],
+    accountNumber: ["Nomor yang ditransfer pemain. Pemain bisa menyalinnya.", "Hanya angka, tanpa spasi atau titik."],
+    accountName: ["Nama pemilik rekening, supaya pemain yakin transfernya benar.", "Tulis sesuai nama di rekening."],
+    opponent: ["Nama tim lawan kalau sparing. Dipakai di skor dan poster.", "Kosongkan kalau main internal antar teman sendiri."],
+    fee: ["Biaya daftar per orang (HTM).", "Ketik angkanya saja, titik ribuan muncul sendiri. Boleh kosong."],
+    maxPlayers: ["Batas jumlah pemain.", "Kalau sudah penuh, pendaftar berikutnya masuk waiting list."],
+    maxGoalkeepers: ["Batas jumlah kiper, dihitung terpisah dari pemain.", "Kalau sudah penuh, kiper berikutnya masuk waiting list."],
+    matchMode: ["Pemain memilih posisi, lalu kamu membagi mereka ke tim dengan tombol Bagi Tim.", "Centang kalau mau pakai pembagian tim. Jumlah pemain mengikuti jumlah tim dan posisi."],
+    gameType: ["Menentukan pilihan formasi dan gambar lapangan.", "Pilih sesuai lapangan: Futsal, Mini Soccer, atau Sepak Bola."],
+    formation: ["Susunan satu tim. Posisi per tim di bawah terisi otomatis.", "Pilih formasi atau jumlah pemain per tim. Posisinya masih bisa diubah."],
+    court: ["Letak pemain di gambar lapangan futsal, dari menu Formasi.", "Biarkan bawaan kalau tidak punya formasi sendiri."],
+    teamCount: ["Berapa tim yang akan dibuat.", "Misalnya 2. Total slot = jumlah tim × pemain per tim."],
+    choiceMode: ["Cara pemain memilih posisi saat daftar.", "Satu posisi saja, urutkan sebagian (minimal 1), atau wajib urutkan semua."],
+    positions: ["Posisi yang ada di tiap tim dan berapa orang di tiap posisi.", "Pilih posisinya, isi jumlah orang di kotak angka, ✕ untuk menghapus, atau tambah posisi baru."],
+  },
+  en: {
+    title: ["The name of the event. Shown on the home page, the event page and posters.", "Keep it short and clear, such as \"Friday Night Mini Soccer\"."],
+    description: ["Extra information for players.", "Optional. For example the shirt colour to bring or when to gather."],
+    date: ["The day of the event.", "Year/month/day (YYYY/MM/DD). You can pick it from the calendar."],
+    startTime: ["When the event starts, Jakarta time (WIB).", "24-hour clock, so 7 pm is 19:00."],
+    endTime: ["When the event ends, Jakarta time (WIB).", "24-hour clock. Earlier than the start time means the next day."],
+    location: ["The name of the venue.", "Write the name of the pitch, such as \"ABC Pitch Cibubur\"."],
+    locationUrl: ["Lets players open the venue in Google Maps.", "In Google Maps choose Share, copy the link and paste it here. Optional."],
+    bankName: ["The bank or e-wallet that receives payments.", "For example BCA, Mandiri or GoPay."],
+    accountNumber: ["The number players transfer to. They can copy it.", "Digits only, without spaces or dots."],
+    accountName: ["The account holder, so players know they are paying the right person.", "Write it as it appears on the account."],
+    opponent: ["The other team for a sparring match. Used for the score and posters.", "Leave it empty for an internal game."],
+    fee: ["The registration fee per person.", "Type the digits only, separators appear by themselves. Optional."],
+    maxPlayers: ["The most players who can play.", "Once full, later registrations go to the waiting list."],
+    maxGoalkeepers: ["The most goalkeepers, counted apart from players.", "Once full, later goalkeepers go to the waiting list."],
+    matchMode: ["Players choose positions, then you put them into teams with Split Teams.", "Tick it to use teams. The number of players follows the teams and positions."],
+    gameType: ["Decides the formations offered and the pitch drawing.", "Pick what you play: Futsal, Mini Soccer or Football."],
+    formation: ["How one team lines up. The positions below are filled in for you.", "Pick a formation or the players per team. You can still change positions."],
+    court: ["Where players stand on the futsal drawing, from the Formations menu.", "Keep the default if you have not made your own."],
+    teamCount: ["How many teams to make.", "For example 2. Places = teams × players per team."],
+    choiceMode: ["How players choose positions when registering.", "One position, rank some (at least 1), or rank them all."],
+    positions: ["The positions in each team and how many players each takes.", "Pick the position, enter the number, ✕ removes it, or add another."],
+  },
+};
