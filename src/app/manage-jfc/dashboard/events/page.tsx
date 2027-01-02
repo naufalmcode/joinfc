@@ -165,32 +165,32 @@ export default function EventsPage() {
                       <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-600 text-white">{t("statusClosed")}</span>
                     )}
                   </div>
-                  <p className="text-sm mt-1" style={{ color: primary }}>
+                  <p className="text-white text-sm mt-1">
                     {formatEventTime(ev.eventDate, ev.endDate, "yyyy/MM/dd", idLocale)}
                   </p>
-                  <p className="text-gray-400 text-sm">
+                  <p className="text-white text-sm">
                     📍 {ev.location}
                     {cleanLocationUrl(ev.locationUrl) && (
                       <a href={cleanLocationUrl(ev.locationUrl)!} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
                     )}
                   </p>
-                  {cleanSurface(ev.surface) && <p className="text-gray-400 text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
-                  {ev.fee && <p className="text-gray-400 text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
-                  <p className="text-gray-400 text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
+                  {cleanSurface(ev.surface) && <p className="text-white text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
+                  {ev.fee && <p className="text-white text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
+                  <p className="text-white text-sm">💳 {formatBankAccount(ev.bankAccount)}</p>
                   <ResultCard result={ev.result} opponent={ev.opponent} teamInfo={ev.teamInfo} />
                   <button type="button" onClick={() => setPosterFor(ev)} className="mt-2 mr-3 px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">🖼️ {t("posterTitle")}</button>
                   {ev.status !== "open" && (
                     <button type="button" onClick={() => setClosing(ev)} className="mt-2 text-blue-400 text-sm underline">{t("resultEdit")}</button>
                   )}
-                  <p className="text-gray-300 text-sm mt-2">
+                  <p className="text-white text-sm mt-2">
                     {ev.matchMode ? (
                       <>
-                        🎲 {isGameType(ev.gameType) ? t(ev.gameType) : t("matchMode")} · {t("registeredCount")}: <span className="font-semibold" style={{ color: primary }}>{coming.length - waiting}/{ev.maxPlayers}</span>
+                        🎲 {isGameType(ev.gameType) ? t(ev.gameType) : t("matchMode")} · {t("registeredCount")}: <span className="font-semibold">{coming.length - waiting}/{ev.maxPlayers}</span>
                         {" | "}{t("paid")}: <span className="text-green-400 font-semibold">{coming.filter((r) => r.paymentStatus === "paid").length}</span>
                       </>
                     ) : (
                       <>
-                        {t("players")}: <span className="font-semibold" style={{ color: primary }}>{confirmedPlayers}/{ev.maxPlayers}</span>
+                        {t("players")}: <span className="font-semibold">{confirmedPlayers}/{ev.maxPlayers}</span>
                         {" | "}{t("goalkeepers")}: <span className="text-blue-400 font-semibold">{confirmedGK}/{ev.maxGoalkeepers}</span>
                       </>
                     )}

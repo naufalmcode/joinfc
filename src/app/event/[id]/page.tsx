@@ -1,5 +1,6 @@
 "use client";
 
+import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
@@ -202,12 +203,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
           <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
-            <p className="whitespace-pre-line" style={{ color: accent }}>
+            <p className="whitespace-pre-line" style={{ color: readableOnDark(accent) }}>
               {eventTimeLines(event.eventDate, event.endDate, dateLocale)}
             </p>
             {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
             {cleanSurface(event.surface) && <p className="text-gray-300">🌱 {t("surfaceLabel")}: <span className="font-semibold text-white">{t(`surface_${cleanSurface(event.surface)!}`)}</span></p>}
-            <p className="text-gray-400">
+            <p className="text-white">
               📍 {event.location}
               {cleanLocationUrl(event.locationUrl) && (
                 <a href={cleanLocationUrl(event.locationUrl)!} target="_blank" rel="noopener noreferrer"
@@ -216,7 +217,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 </a>
               )}
             </p>
-            {event.description && <p className="text-gray-500">{event.description}</p>}
+            {event.description && <p className="text-white">{event.description}</p>}
             <div className="p-3 bg-gray-700 rounded-lg mt-4">
               {event.fee && <p className="text-white text-lg font-bold mb-2">HTM {formatRupiah(event.fee)}</p>}
               <p className="text-sm text-gray-400">{t("transferTo")}</p>

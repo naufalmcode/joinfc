@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { readableOnDark } from "@/lib/readable-color";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanSurface } from "@/lib/surface";
 import { cleanLocationUrl } from "@/lib/location-url";
@@ -217,7 +218,7 @@ export default function HomePage() {
 
               return (
                 <div className="bg-gray-800 rounded-xl p-4 sticky top-4">
-                  <h2 className="text-lg font-bold mb-3 text-center" style={{ color: accent }}>{t("eventCalendar")}</h2>
+                  <h2 className="text-lg font-bold mb-3 text-center" style={{ color: readableOnDark(accent) }}>{t("eventCalendar")}</h2>
                   <div className="flex items-center justify-between mb-2">
                     <button onClick={() => setCalendarMonth(new Date(year, month - 1, 1))}
                       className="p-1 text-gray-400 hover:text-white transition text-sm">&larr;</button>
@@ -269,7 +270,7 @@ export default function HomePage() {
                       {monthEvents.map((ev) => (
                         <Link key={ev.id} href={`/event/${ev.id}`} className="block p-2 rounded-lg bg-gray-700/50 hover:bg-gray-700 transition">
                           <p className="text-xs font-semibold text-white truncate">{ev.title}</p>
-                          <p className="text-[10px] mt-0.5 whitespace-pre-line" style={{ color: accent }}>
+                          <p className="text-[10px] mt-0.5 whitespace-pre-line" style={{ color: readableOnDark(accent) }}>
                             {eventTimeLines(ev.eventDate, ev.endDate, dateLocale)}
                           </p>
                           <p className="text-[10px] text-gray-400 truncate">📍 {ev.location}</p>
@@ -288,7 +289,7 @@ export default function HomePage() {
 
             {events.length === 0 && (
               <div className="bg-gray-800 rounded-xl p-4">
-                <h2 className="text-lg font-bold mb-3 text-center" style={{ color: accent }}>{t("eventCalendar")}</h2>
+                <h2 className="text-lg font-bold mb-3 text-center" style={{ color: readableOnDark(accent) }}>{t("eventCalendar")}</h2>
                 <p className="text-xs text-gray-400 text-center">{t("noEventsYet")}</p>
               </div>
             )}
@@ -300,7 +301,7 @@ export default function HomePage() {
             {/* Highlights - Activity Gallery (Carousel) */}
             {highlights.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold mb-6" style={{ color: accent }}>{t("highlights")}</h2>
+                <h2 className="text-2xl font-bold mb-6" style={{ color: readableOnDark(accent) }}>{t("highlights")}</h2>
                 <div className="relative group/carousel">
                   {/* Scroll Arrows */}
                   <button
@@ -343,7 +344,7 @@ export default function HomePage() {
             {/* News Section */}
             {news.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold mb-6" style={{ color: accent }}>{t("news")}</h2>
+                <h2 className="text-2xl font-bold mb-6" style={{ color: readableOnDark(accent) }}>{t("news")}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {news.map((n) => (
                     <div key={n.id} className="bg-gray-800 rounded-xl overflow-hidden">
@@ -366,7 +367,7 @@ export default function HomePage() {
             {/* Open Events */}
             {events.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold mb-6" style={{ color: accent }}>{t("openEvents")}</h2>
+                <h2 className="text-2xl font-bold mb-6" style={{ color: readableOnDark(accent) }}>{t("openEvents")}</h2>
                 <div className="space-y-4">
                   {events.map((ev) => {
                     const confirmedPlayers = ev.registrations.filter((r) => (r.status === "confirmed" || r.status === "registered") && r.position === "player").length;
@@ -382,7 +383,7 @@ export default function HomePage() {
                             {ev.opponent && <p className="text-white text-sm font-semibold">🆚 {ev.opponent}</p>}
                             {isGameType(ev.gameType) && <p className="text-gray-300 text-sm">⚽ {t(ev.gameType)}</p>}
                             {cleanSurface(ev.surface) && <p className="text-gray-300 text-sm">🌱 {t(`surface_${cleanSurface(ev.surface)!}`)}</p>}
-                            <p className="text-sm mt-1 whitespace-pre-line" style={{ color: accent }}>
+                            <p className="text-sm mt-1 whitespace-pre-line" style={{ color: readableOnDark(accent) }}>
                               {eventTimeLines(ev.eventDate, ev.endDate, dateLocale)}
                             </p>
                             <p className="text-gray-400 text-sm">
@@ -431,7 +432,7 @@ export default function HomePage() {
             {/* Jersey Launch */}
             {jerseys.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold mb-6" style={{ color: accent }}>{t("jerseyLaunch")}</h2>
+                <h2 className="text-2xl font-bold mb-6" style={{ color: readableOnDark(accent) }}>{t("jerseyLaunch")}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {jerseys.map((j) => (
                     <div key={j.id} className="bg-gray-800 rounded-xl overflow-hidden">
@@ -456,7 +457,7 @@ export default function HomePage() {
             {/* Voting Section */}
             {votes.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold mb-6" style={{ color: accent }}>{t("votingSection")}</h2>
+                <h2 className="text-2xl font-bold mb-6" style={{ color: readableOnDark(accent) }}>{t("votingSection")}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {votes.map((vote) => {
                     const totalVotes = vote.options.reduce((sum, o) => sum + o._count.responses, 0);
