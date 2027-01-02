@@ -152,7 +152,7 @@ test("every team gets a captain, whom the admin can change", async () => {
   const boss = await admin();
   const { event, regs } = await matchEvent(14);
   await boss.send("PUT", `/api/events/${event.id}`, { teamInfo: [{ name: "Garuda", color: "#ff0000" }] });
-  await boss.post(`/api/events/${event.id}/split-teams`);
+  await boss.post(`/api/events/${event.id}/split-teams`, { captains: "draw" });
   const info = async () => JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);
   const teams = await info();
   const after = await regs();
@@ -161,6 +161,36 @@ test("every team gets a captain, whom the admin can change", async () => {
   const other = after.find((r) => r.teamNumber === 1 && r.id !== teams[0].captain)!;
   await boss.send("PUT", `/api/events/${event.id}`, { teamInfo: [{ ...teams[0], captain: other.id }, teams[1]] });
   assert.deepEqual((await info()).map((t: { captain: string }) => t.captain), [other.id, teams[1].captain]);
+});
+
+test("the admin picks the captains before the split, one per team", async () => {
+  const boss = await admin();
+  const { event, ids, regs } = await matchEvent(14);
+  const picked = ids(0, 1);
+  const res = await boss.send("POST", `/api/events/${event.id}/split-teams`, { captains: picked });
+  assert.equal(res.status, 200);
+  const info = JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);
+  assert.deepEqual(info.map((t: { captain: string }) => t.captain), picked);
+  const after = await regs();
+  assert.deepEqual(picked.map((id) => after.find((r) => r.id === id)?.teamNumber), [1, 2]);
+  const sizes = [1, 2].map((n) => after.filter((r) => r.teamNumber === n).length);
+  assert.deepEqual(sizes, [7, 7]);
+});
+
+test("after the split a cancelled keeper is replaced by the waiting keeper", async () => {
+  const boss = await admin();
+  const { event, ids, regs } = await matchEvent(14);
+  await boss.post(`/api/events/${event.id}/split-teams`);
+  const add = (id: string, prefs: string, paidAt: number) => db.eventRegistration.create({ data: {
+    id: `${event.id}-${id}`, eventId: event.id, name: id, phone: "", status: "waiting", paymentStatus: "paid",
+    paidAt: new Date(paidAt), positionPrefs: prefs } });
+  await add("outfield", '["cm"]', 1_900_000_000_000);
+  await add("keeper", '["kiper"]', 1_900_000_001_000);
+  const gone = (await regs()).find((r) => r.id === ids(0)[0])!;
+  await boss.patch(`/api/events/registrations/${gone.id}`, { status: "cancelled" });
+  const after = Object.fromEntries((await regs()).map((r) => [r.name, r]));
+  assert.deepEqual([after.keeper.status, after.keeper.teamNumber, after.keeper.assignedPosition], ["registered", gone.teamNumber, "kiper"]);
+  assert.equal(after.outfield.status, "waiting");
 });
 
 test("a paid player sees the teams but neither payments nor groups", async () => {
@@ -195,6 +225,8 @@ test("the split can leave every team without a captain, and one can be taken awa
   await boss.send("POST", `/api/events/${event.id}/split-teams`, { captains: "none" });
   assert.deepEqual(await captains(), [null, null]);
   await boss.post(`/api/events/${event.id}/split-teams`);
+  assert.deepEqual(await captains(), [null, null]);
+  await boss.post(`/api/events/${event.id}/split-teams`, { captains: "draw" });
   const [first, second] = await captains();
   assert.ok(first && second);
   const teams = JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);

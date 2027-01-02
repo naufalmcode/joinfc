@@ -55,17 +55,18 @@ export function serializeTeamInfo(value: unknown): string | null {
   return Array.isArray(value) ? JSON.stringify(value.slice(0, 100).map(toTeamInfo)) : null;
 }
 
-/** The team info with a random captain for every team, or with none. */
+/** The team info with a random captain for every team, with the ones given, or with none. */
 export function drawCaptains(
   raw: string | null,
   teamCount: number,
   members: { id: string; teamNumber: number }[],
   random: () => number = Math.random,
-  wanted = true
+  wanted: boolean | string[] = true
 ): string {
   return JSON.stringify(
     parseTeamInfo(raw, teamCount).map((team, i) => {
       const own = members.filter((m) => m.teamNumber === i + 1);
+      if (Array.isArray(wanted)) return { ...team, captain: wanted[i] || null };
       return { ...team, captain: wanted ? own[Math.floor(random() * own.length)]?.id ?? null : null };
     })
   );

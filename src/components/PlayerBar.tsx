@@ -39,7 +39,7 @@ export default function PlayerBar() {
 
   if (hidden) return null;
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
       {nickname && (
         <Link href="/profil" className="max-w-36 truncate bg-gray-800 rounded-full px-3 py-2 text-xs font-medium text-white hover:bg-gray-700 transition">
           👤 {nickname}

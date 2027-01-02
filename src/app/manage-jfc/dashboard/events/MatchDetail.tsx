@@ -27,7 +27,7 @@ export default function MatchDetail({
   ev: EventItem;
   splitting: boolean;
   splitMsg: { text: string; error?: boolean } | null;
-  onSplit: (order: "ordered" | "random", captains: "draw" | "none") => void;
+  onSplit: (order: "ordered" | "random", captains: "none" | "draw" | string[]) => void;
   onPayment: (regId: string, choice: PaymentChoice) => void;
   onDelete: (regId: string) => void;
   onChanged: () => Promise<void>;
@@ -37,7 +37,9 @@ export default function MatchDetail({
   const [saving, setSaving] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
   const [order, setOrder] = useState<"ordered" | "random">("ordered");
-  const [captains, setCaptains] = useState<"draw" | "none">("draw");
+  const [captains, setCaptains] = useState<"none" | "draw" | "pick">("none");
+  // Captains chosen by hand, one place per team
+  const [captainPicks, setCaptainPicks] = useState<string[]>([]);
   const [groupError, setGroupError] = useState("");
   // Names and colours being edited; null when they are as saved. Captains are saved at once.
   const [draft, setDraft] = useState<TeamInfo[] | null>(null);
@@ -316,12 +318,29 @@ export default function MatchDetail({
               </select>
             </label>
           )}
-          <select value={captains} aria-label={t("captain")} onChange={(e) => setCaptains(e.target.value === "none" ? "none" : "draw")}
+          <select value={captains} aria-label={t("captain")} onChange={(e) => setCaptains(e.target.value as "none" | "draw" | "pick")}
             className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
-            <option value="draw">{t("captainDraw")}</option>
             <option value="none">{t("captainNone")}</option>
+            <option value="pick">{t("captainPick")}</option>
+            <option value="draw">{t("captainDraw")}</option>
           </select>
-          <button onClick={() => onSplit(order, captains)} disabled={splitting || saving || blocked || regs.length === 0}
+          {captains === "pick" && (
+            <div className="w-full space-y-2">
+              <p className="text-xs text-gray-400">{t("captainPickHint")}</p>
+              {teams.map((team, i) => (
+                <label key={i} className="flex items-center gap-2 text-sm text-gray-300">
+                  <span className="w-4 h-4 shrink-0 rounded-full border border-gray-500" style={{ backgroundColor: team.color }} />
+                  <span className="w-20 shrink-0 truncate">{team.name || `${t("teamLabel")} ${i + 1}`}</span>
+                  <select value={captainPicks[i] ?? ""} onChange={(e) => setCaptainPicks(Array.from({ length: ev.teamCount }, (_, n) => (n === i ? e.target.value : captainPicks[n] ?? "")))}
+                    className="flex-1 min-w-0 max-w-xs px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
+                    <option value="">{t("noCaptain")}</option>
+                    {regs.filter((r) => r.id === captainPicks[i] || !captainPicks.includes(r.id)).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          <button onClick={() => onSplit(order, captains === "pick" ? Array.from({ length: ev.teamCount }, (_, i) => captainPicks[i] ?? "") : captains)} disabled={splitting || saving || blocked || regs.length === 0}
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>

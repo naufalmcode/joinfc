@@ -38,6 +38,14 @@ export function formatEventTime(
   return `${end ? `${from}–${format(toWib(end), "HH:mm")}` : from} WIB`;
 }
 
+/** For players: day, date and time on a line each (show with whitespace-pre-line). */
+export function eventTimeLines(start: string, end: string | null | undefined, locale: Locale): string {
+  const time = format(toWib(start), "HH:mm");
+  const range = end ? `${time}–${format(toWib(end), "HH:mm")}` : time;
+  const day = format(toWib(start), "EEEE", { locale });
+  return `${day}\n${format(toWib(start), "dd MMMM yyyy", { locale })}\n${range} WIB`;
+}
+
 /** Splits stored dates into WIB "YYYY/MM/DD" and "HH:mm" input values. */
 export function toTimeInputs(start: string, end: string | null | undefined) {
   const from = toWib(start);

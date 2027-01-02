@@ -79,6 +79,11 @@ test("captains are drawn from their own team and names are kept", () => {
   assert.deepEqual([draw(0)[0].name, draw(0)[0].color], ["Garuda", "#ff0000"]);
 });
 
+test("the admin's own captains are used, and an empty choice means none", () => {
+  const captains = JSON.parse(drawCaptains(null, 2, [], Math.random, ["b", ""])).map((t: { captain: string | null }) => t.captain);
+  assert.deepEqual(captains, ["b", null]);
+});
+
 test("the captain is marked on the pitch and among the futsal turns", () => {
   const mini = buildPositions("miniSoccer", "7", []);
   const { spots } = layoutTeam(mini, members(mini).map((m) => ({ ...m, captain: m.name === "cm0" })), "miniSoccer");

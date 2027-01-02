@@ -213,8 +213,8 @@ function dealToTeams(
 // ─── Groups that want the same team ──────────────────────────────
 
 export class GroupError extends Error {
-  readonly code: "groupTooBig" | "groupsDontFit";
-  constructor(code: "groupTooBig" | "groupsDontFit") {
+  readonly code: "groupTooBig" | "groupsDontFit" | "captainNotPlaying" | "captainsSameGroup";
+  constructor(code: "groupTooBig" | "groupsDontFit" | "captainNotPlaying" | "captainsSameGroup") {
     super(code);
     this.code = code;
   }
@@ -419,6 +419,45 @@ export function splitTeams(
     if (!best || score > best.score) best = { assignments, score };
   }
   return { ...plain, assignments: best!.assignments };
+}
+
+/**
+ * Puts the captain chosen for Tim 1 in Tim 1, and so on. Whole teams change
+ * number first; two captains still sharing a team means one of them trades
+ * places with someone who has the same position.
+ */
+export function placeCaptains(
+  assignments: SplitResult["assignments"],
+  captains: string[],
+  groupOf: Map<string, number>,
+  teamCount: number
+): SplitResult["assignments"] {
+  const wanted = captains.slice(0, teamCount);
+  if (wanted.some((id) => id && !assignments.has(id))) throw new GroupError("captainNotPlaying");
+
+  const newNumber = new Map<number, number>();
+  wanted.forEach((id, i) => {
+    const team = id ? assignments.get(id)!.teamNumber : 0;
+    if (team && !newNumber.has(team)) newNumber.set(team, i + 1);
+  });
+  const spare = Array.from({ length: teamCount }, (_, i) => i + 1).filter((n) => ![...newNumber.values()].includes(n));
+  for (let team = 1; team <= teamCount; team++) if (!newNumber.has(team)) newNumber.set(team, spare.shift()!);
+  const result = new Map([...assignments].map(([id, a]) => [id, { ...a, teamNumber: newNumber.get(a.teamNumber)! }]));
+
+  wanted.forEach((id, i) => {
+    if (!id) return;
+    const mine = result.get(id)!;
+    const team = i + 1;
+    if (mine.teamNumber === team) return;
+    // Someone in a group stays with it
+    if (groupOf.has(id)) throw new GroupError("captainsSameGroup");
+    const there = [...result].filter(([, a]) => a.teamNumber === team && a.positionId === mine.positionId);
+    const partner = there.find(([other]) => !wanted.includes(other) && !groupOf.has(other));
+    if (partner) result.set(partner[0], { ...partner[1], teamNumber: mine.teamNumber });
+    else if (there.length > 0) throw new GroupError("captainsSameGroup");
+    result.set(id, { ...mine, teamNumber: team });
+  });
+  return result;
 }
 
 /** What the admin should know about the groups before splitting. */

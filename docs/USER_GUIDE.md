@@ -144,6 +144,7 @@ Mengelola berita dan artikel:
 
 #### 5. Events
 **Pilih prioritas posisi:** tombol membuka pop up; ketuk dari posisi yang paling disukai, yang terpilih jadi daftar bernomor (✕ untuk membatalkan). Kalau semua harus diurutkan, cukup pilih favorit lalu "Isi sisanya otomatis". Admin memakai pop up yang sama lewat tombol Ubah.
+**Kapten:** bawaannya tanpa kapten. Sebelum Bagi Tim bisa pilih "Kapten: pilih sendiri" (satu pemain per tim, tiap kapten ditaruh di timnya) atau "diacak otomatis". Setelah dibagi, kapten tetap bisa diganti per tim.
 **Tutup event:** skor wajib diisi (tanda *), pencetak gol opsional.
 
 **Jenis acara:** pilih Sparing, Internal, atau Tambah jenis baru. Kolom nama lawan hanya muncul untuk Sparing. Jenis yang pernah dibuat muncul lagi di pilihan, dan dipakai sebagai judul poster ("… Match").
@@ -208,7 +209,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Batal bagi tim:** tombol merah di sebelah Acak Ulang Tim. Tim, posisi, kapten, dan nomor punggung yang diatur manual dihapus, dan yang masuk waiting list karena pembagian kembali terdaftar. Pendaftaran, pembayaran, nama dan warna tim tetap.
 
-**Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
+**Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan; setelah tim dibagi, yang cocok dengan tempat kosong didahulukan, misalnya kiper diganti kiper), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
 
 #### Formasi (menu "Formasi")
 Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.

@@ -11,7 +11,7 @@ import Image from "next/image";
 import { useI18n } from "@/lib/i18n";
 import { formatBankAccount } from "@/lib/bank-account";
 import { isGameType } from "@/lib/formations";
-import { formatEventTime, formatStoredWib, toWib } from "@/lib/event-time";
+import { eventTimeLines, formatStoredWib, toWib } from "@/lib/event-time";
 
 interface SiteSettings {
   siteName: string;
@@ -263,8 +263,8 @@ export default function HomePage() {
                       {monthEvents.map((ev) => (
                         <Link key={ev.id} href={`/event/${ev.id}`} className="block p-2 rounded-lg bg-gray-700/50 hover:bg-gray-700 transition">
                           <p className="text-xs font-semibold text-white truncate">{ev.title}</p>
-                          <p className="text-[10px] mt-0.5" style={{ color: accent }}>
-                            {formatEventTime(ev.eventDate, ev.endDate, "dd MMMM yyyy", dateLocale)}
+                          <p className="text-[10px] mt-0.5 whitespace-pre-line" style={{ color: accent }}>
+                            {eventTimeLines(ev.eventDate, ev.endDate, dateLocale)}
                           </p>
                           <p className="text-[10px] text-gray-400 truncate">📍 {ev.location}</p>
                         </Link>
@@ -375,8 +375,8 @@ export default function HomePage() {
                             <h3 className="text-lg font-bold text-white">{ev.title}</h3>
                             {ev.opponent && <p className="text-white text-sm font-semibold">🆚 {ev.opponent}</p>}
                             {isGameType(ev.gameType) && <p className="text-gray-300 text-sm">⚽ {t(ev.gameType)}</p>}
-                            <p className="text-sm mt-1" style={{ color: accent }}>
-                              {formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
+                            <p className="text-sm mt-1 whitespace-pre-line" style={{ color: accent }}>
+                              {eventTimeLines(ev.eventDate, ev.endDate, dateLocale)}
                             </p>
                             <p className="text-gray-400 text-sm">
                               📍 {ev.location}

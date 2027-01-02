@@ -85,7 +85,7 @@ export default function EventsPage() {
     loadData();
   }
 
-  async function handleSplitTeams(eventId: string, order: "ordered" | "random", captains: "draw" | "none") {
+  async function handleSplitTeams(eventId: string, order: "ordered" | "random", captains: "none" | "draw" | string[]) {
     setSplitting(eventId);
     setSplitMsg(null);
     const res = await fetch(`/api/events/${eventId}/split-teams`, {

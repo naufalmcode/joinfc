@@ -4,7 +4,7 @@ import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
 import { useCallback, useEffect, useState, use } from "react";
-import { formatEventTime } from "@/lib/event-time";
+import { eventTimeLines } from "@/lib/event-time";
 import { id as idLocale } from "date-fns/locale";
 import { enUS } from "date-fns/locale";
 import Link from "next/link";
@@ -181,8 +181,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
           <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
-            <p style={{ color: accent }}>
-              {formatEventTime(event.eventDate, event.endDate, "EEEE, dd MMMM yyyy", dateLocale)}
+            <p className="whitespace-pre-line" style={{ color: accent }}>
+              {eventTimeLines(event.eventDate, event.endDate, dateLocale)}
             </p>
             {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
             <p className="text-gray-400">

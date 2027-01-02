@@ -1,0 +1,50 @@
+# Prinsip dan cara berpikir JOIN FC
+
+Rangkuman aturan yang disampaikan pemilik proyek. Dibaca sebelum mengerjakan apa pun.
+Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu file ini diperbarui.
+
+## Cara berpikir
+
+1. **Mudah untuk orang awam.** Kata-kata sederhana, langkah sesedikit mungkin. Kalau ada cara yang lebih gampang dari yang sekarang, ganti.
+2. **Layar HP lebih dulu.** Pemain dan admin memakai HP. Cek di lebar 375px.
+3. **Aksi berupa tombol**, bukan tulisan bergaris bawah. Beri jarak, jangan dempet. Isian panjang dibuka lewat pop up.
+4. **Yang satu kesatuan dikumpulkan** dalam satu kotak berjudul (contoh: data rekening).
+5. **Bantu di tempatnya.** Tiap kolom admin punya ikon (i) yang bisa diklik: untuk apa dan cara isinya.
+6. **Wajib dan opsional harus kelihatan.** Yang wajib diberi tanda `*`, sisanya ditulis opsional.
+7. **Beri pilihan, jangan memaksa.** Bawaannya yang paling sederhana (tanpa kapten, isi tim berurutan); yang lain bisa dipilih admin. Fitur AI selalu opsional.
+8. **Kalau ketemu error atau hal janggal, sekalian dibetulkan** dan dilaporkan.
+
+## Admin dan pemain
+
+- Yang mengatur tim, posisi, kapten, dan pembayaran **hanya admin**.
+- Pemain hanya melihat dan mengatur miliknya sendiri. Jangan tampilkan tombol yang bukan haknya.
+- Posisi, nama di formasi, dan panduan posisi baru muncul ke pemain **setelah tim dibagi** dan dia sudah lunas.
+- Nomor punggung tidak ditampilkan di formasi halaman pemain (tiap orang sudah punya jersey).
+
+## Aturan permainan
+
+- Tidak ada kata "cadangan". Yang kelebihan daftar namanya **waiting list**.
+- Waiting list **naik otomatis** kalau ada yang batal, kiper maupun pemain.
+- Pemain ditempatkan sesuai **skala prioritas dan posisi yang tersedia**, bukan diacak.
+- Yang lunas didahulukan. Yang bayar belakangan mengisi tempat kosong tanpa memindahkan yang lain.
+- Daftar sebagai **kiper**: satu pilihan saja. Sebagai **pemain**: urutkan prioritas posisi.
+- Boleh minta satu tim (seluruh tim atau beberapa orang).
+- Batal bagi tim = semua hasil pembagian hilang.
+- Tutup event: **skor wajib**, sisanya opsional.
+
+## Tampilan dan tulisan
+
+- Bahasa Indonesia yang mudah dimengerti (English tetap tersedia).
+- Waktu **WIB**, format **24 jam**. Admin: `YYYY/MM/DD`. Pemain: tanggal bulan tahun.
+- Nama klub ditulis **Join FC** (bukan huruf kapital semua). Poster memakai `#JoinTheGame`.
+- Uang: hanya angka, ditulis `Rp` dengan titik pemisah ribuan.
+- Nomor WhatsApp: hanya angka dan `+`.
+- Username unik, gabungan huruf besar, huruf kecil, angka, dan simbol. Contoh yang ditampilkan tidak boleh dipakai.
+- Nomor rekening bisa disalin sekali ketuk.
+
+## Cara bekerja
+
+- Setelah tiap perubahan: tes, build, **commit dan push ke main** tanpa bertanya.
+- Perubahan database produksi diminta izinnya dulu, dan dijalankan sebelum kode yang memakainya di-push.
+- Fitur besar: jelaskan kebutuhannya dulu (brainstorming) sebelum dikerjakan.
+- Laporan singkat, bahasa awam, pakai "saya". Sebut apa yang belum dicoba.

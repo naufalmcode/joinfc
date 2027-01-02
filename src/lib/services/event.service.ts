@@ -10,6 +10,7 @@ import {
   goalkeeperPosition,
   parseMatchPositions,
   parsePrefs,
+  placeCaptains,
   placeLatecomer,
   splitTeams,
   totalSlots,
@@ -345,7 +346,7 @@ export class EventService implements IEventService {
     await this.fillFreedPlaces(eventId);
   }
 
-  async splitTeams(eventId: string, fill: "ordered" | "random" = "ordered", captains = true): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
+  async splitTeams(eventId: string, fill: "ordered" | "random" = "ordered", captains: "none" | "draw" | string[] = "none"): Promise<{ assigned: number; waiting: number; emptySlots: number }> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
     if (!event.matchMode) throw new Error("Event is not in match mode");
@@ -361,18 +362,22 @@ export class EventService implements IEventService {
       fill
     );
 
-    const members = [...result.assignments].map(([id, a]) => ({ id, teamNumber: a.teamNumber }));
+    const assignments = Array.isArray(captains)
+      ? placeCaptains(result.assignments, captains, new Map(coming.flatMap((r) => (r.groupNumber === null ? [] : [[r.id, r.groupNumber] as const]))), event.teamCount)
+      : result.assignments;
+
+    const members = [...assignments].map(([id, a]) => ({ id, teamNumber: a.teamNumber }));
     await this.registrationRepo.saveTeamAssignments(
       eventId,
-      drawCaptains(event.teamInfo, event.teamCount, members, Math.random, captains),
+      drawCaptains(event.teamInfo, event.teamCount, members, Math.random, Array.isArray(captains) ? captains : captains === "draw"),
       coming.map((r) => {
-        const a = result.assignments.get(r.id);
+        const a = assignments.get(r.id);
         const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;
         return { id: r.id, assignedPosition: a?.positionId ?? null, teamNumber: a?.teamNumber ?? null, status };
       })
     );
 
-    return { assigned: result.assignments.size, waiting: result.bench.length, emptySlots: result.emptySlots };
+    return { assigned: assignments.size, waiting: result.bench.length, emptySlots: result.emptySlots };
   }
 
   /** Replaces all groups of an event. Every group is a list of registration ids. */
@@ -403,24 +408,42 @@ export class EventService implements IEventService {
 
     const taken = new Map<string, number>();
     for (const r of event.registrations.filter(playing)) taken.set(groupOf(r), (taken.get(groupOf(r)) ?? 0) + 1);
-    for (const r of paidOrder(event.registrations.filter((r) => r.status === "waiting"))) {
-      const count = taken.get(groupOf(r)) ?? 0;
-      if (count >= limit(r)) continue;
-      taken.set(groupOf(r), count + 1);
+    // After the split, whoever fits an empty place moves up before the others: a keeper for a keeper
+    const positions = parseMatchPositions(event.matchPositions);
+    const inTeams = event.matchMode ? event.registrations.filter((r) => r.teamNumber !== null && r.status !== "cancelled") : [];
+    const placeFor = (r: EventRegistration) =>
+      inTeams.length > 0 ? placeLatecomer(inTeams, positions, event.teamCount, parsePrefs(r.positionPrefs), r.groupNumber) : null;
+    const take = (r: EventRegistration, place: { positionId: string; teamNumber: number }) =>
+      inTeams.push({ ...r, assignedPosition: place.positionId, teamNumber: place.teamNumber });
+
+    // Places kept for the unpaid who moved up, so the next one does not count on them again
+    const held: EventRegistration[] = [];
+    let queue = paidOrder(event.registrations.filter((r) => r.status === "waiting"));
+    while (queue.length > 0) {
+      const open = queue.filter((r) => (taken.get(groupOf(r)) ?? 0) < limit(r));
+      const r = open.find((x) => placeFor(x)) ?? open[0];
+      if (!r) break;
+      queue = queue.filter((x) => x !== r);
+      taken.set(groupOf(r), (taken.get(groupOf(r)) ?? 0) + 1);
       r.status = "registered";
       await this.registrationRepo.update(r.id, { status: r.status });
+      const place = placeFor(r);
+      if (!place) continue;
+      take(r, place);
+      // Only the paid get a team
+      if (r.paymentStatus === "paid") await this.registrationRepo.update(r.id, { assignedPosition: place.positionId, teamNumber: place.teamNumber });
+      else held.push(inTeams[inTeams.length - 1]);
     }
 
-    if (!event.matchMode) return;
-    const inTeams = event.registrations.filter((r) => r.teamNumber !== null && r.status !== "cancelled");
     if (inTeams.length === 0) return; // not split yet
-    const positions = parseMatchPositions(event.matchPositions);
-    const paid = event.registrations.filter((r) => r.teamNumber === null && r.paymentStatus === "paid" && playing(r));
+    for (const r of held) inTeams.splice(inTeams.indexOf(r), 1);
+    const placed = new Set(inTeams.map((r) => r.id));
+    const paid = event.registrations.filter((r) => !placed.has(r.id) && r.teamNumber === null && r.paymentStatus === "paid" && playing(r));
     for (const r of paidOrder(paid)) {
-      const place = placeLatecomer(inTeams, positions, event.teamCount, parsePrefs(r.positionPrefs), r.groupNumber);
+      const place = placeFor(r);
       if (!place) continue;
       await this.registrationRepo.update(r.id, { assignedPosition: place.positionId, teamNumber: place.teamNumber });
-      inTeams.push({ ...r, assignedPosition: place.positionId, teamNumber: place.teamNumber });
+      take(r, place);
     }
   }
 

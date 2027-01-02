@@ -253,6 +253,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
         <input value={form.locationUrl} onChange={(e) => setForm((f) => ({ ...f, locationUrl: e.target.value }))}
           placeholder={t("locationLinkPlaceholder")} className={ic} />
       </div>
+      <fieldset className="rounded-xl border border-gray-600 border-l-4 border-l-yellow-500 bg-gray-900/30 p-4">
+        <legend className="px-2 text-sm font-semibold text-yellow-300">💳 {t("bankGroup")}</legend>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <div className="flex items-center gap-1.5 mb-1"><label className="text-gray-300 text-sm">{t("bankName")}</label><InfoTip field="bankName" label={t("bankName")} /></div>
@@ -270,6 +272,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
             placeholder="John" className={ic} required />
         </div>
       </div>
+      </fieldset>
       <div>
         <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-type" className="text-gray-300 text-sm">{t("eventTypeLabel")}</label><InfoTip field="eventType" label={t("eventTypeLabel")} /></div>
         <select id="event-type" value={newType ? "+" : form.eventType} className={ic}
