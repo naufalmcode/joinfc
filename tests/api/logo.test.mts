@@ -45,3 +45,15 @@ test("sponsors are kept apart from Join FC logos", async () => {
   assert.deepEqual(list.map((l: { name: string; kind: string }) => [l.name, l.kind]),
     [["Aneh", "joinfc"], ["Logo utama", "joinfc"], ["Toko Bola", "sponsor"]]);
 });
+
+test("an admin renames a saved logo; its picture stays", async () => {
+  await db.logo.deleteMany();
+  const boss = await admin();
+  const { id } = (await boss.post("/api/logos", { name: "Utama", image })).data;
+  assert.equal((await visitor().send("PATCH", `/api/logos/${id}`, { name: "X" })).status, 401);
+  assert.equal((await boss.send("PATCH", `/api/logos/${id}`, { name: "  " })).error, "logoName");
+  assert.equal((await boss.send("PATCH", "/api/logos/x", { name: "X" })).status, 404);
+  assert.equal((await boss.send("PATCH", `/api/logos/${id}`, { name: " Biru Putih " })).status, 200);
+  const saved = await db.logo.findUnique({ where: { id } });
+  assert.deepEqual([saved?.name, saved?.image, saved?.kind], ["Biru Putih", image, "joinfc"]);
+});

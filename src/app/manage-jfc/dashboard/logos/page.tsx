@@ -29,6 +29,8 @@ export default function LogosPage() {
   const [error, setError] = useState("");
   // A saved logo opened to look at
   const [shown, setShown] = useState<Logo | null>(null);
+  const [newName, setNewName] = useState("");
+  const [renameError, setRenameError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = () => fetch("/api/logos").then((r) => r.json()).then((d) => d.success && setLogos(d.data)).catch(() => {});
@@ -51,6 +53,23 @@ export default function LogosPage() {
       if (fileInput.current) fileInput.current.value = "";
       await load();
     } else setError(apiErrorText(t, data?.error, "saveFailed"));
+    setBusy(false);
+  }
+
+  async function rename(e: React.FormEvent) {
+    e.preventDefault();
+    if (!shown) return;
+    setBusy(true);
+    setRenameError("");
+    const data = await fetch(`/api/logos/${shown.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newName }),
+    }).then((r) => r.json()).catch(() => null);
+    if (data?.success) {
+      await load();
+      setShown(null);
+    } else setRenameError(apiErrorText(t, data?.error, "saveFailed"));
     setBusy(false);
   }
 
@@ -114,7 +133,7 @@ export default function LogosPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
             {logos.filter((logo) => logo.kind === value).map((logo) => (
               <div key={logo.id} className="bg-gray-800 rounded-xl p-3 flex flex-col items-center gap-2">
-                <button type="button" onClick={() => setShown(logo)} aria-label={`${t("logoPreview")}: ${logo.name}`} className="w-full rounded-lg p-1 hover:bg-gray-700">
+                <button type="button" onClick={() => { setShown(logo); setNewName(logo.name); setRenameError(""); }} aria-label={`${t("logoPreview")}: ${logo.name}`} className="w-full rounded-lg p-1 hover:bg-gray-700">
                   {/* eslint-disable-next-line @next/next/no-img-element -- a data URL */}
                   <img src={logo.image} alt={logo.name} className="h-24 w-full object-contain" />
                   <span className="block text-blue-400 text-xs mt-1">🔍 {t("logoPreview")}</span>
@@ -128,14 +147,20 @@ export default function LogosPage() {
       ))}
       {shown && (
         <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={shown.name} onClick={() => setShown(null)}>
-          <div className="w-full max-w-md rounded-2xl bg-gray-800 p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <p className="text-white font-bold text-center break-words">{shown.name}</p>
+          <form onSubmit={rename} className="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-gray-800 p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-center rounded-lg p-3 bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]">
               {/* eslint-disable-next-line @next/next/no-img-element -- a data URL */}
-              <img src={shown.image} alt={shown.name} className="w-full max-h-[60vh] object-contain" />
+              <img src={shown.image} alt={shown.name} className="w-full max-h-[50vh] object-contain" />
             </div>
-            <button type="button" onClick={() => setShown(null)} className="w-full px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("closeView")}</button>
-          </div>
+            <label className="block text-white text-sm">{t(shown.kind === "sponsor" ? "sponsorName" : "logoNameLabel")}
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={LOGO_NAME_MAX} required className={`${ic} mt-1`} />
+            </label>
+            {renameError && <p role="alert" className="text-red-400 text-sm">{renameError}</p>}
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => setShown(null)} className="px-4 py-2 rounded-lg bg-gray-700 text-white text-sm">{t("closeView")}</button>
+              <button type="submit" disabled={busy || !newName.trim() || newName.trim() === shown.name} className="px-4 py-2 rounded-lg admin-btn-primary text-sm font-medium disabled:opacity-50">{t(busy ? "saving" : "save")}</button>
+            </div>
+          </form>
         </div>
       )}
     </div>
