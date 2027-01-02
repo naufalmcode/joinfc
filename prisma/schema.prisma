@@ -66,6 +66,8 @@ model Event {
   bankAccount    String
   fee            Int? // entry fee (HTM) in rupiah; null when none is set
   opponent       String?
+  /// "sparring", "internal" or a name the admin gave
+  eventType      String?
   result         String? // JSON: { home, away, scorers: [{ name, goals }] }
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)

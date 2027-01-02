@@ -1,3 +1,4 @@
+import { cleanEventType, SPARRING } from "@/lib/event-type";
 import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText, serializeResult } from "@/lib/match-result";
 import { NextRequest } from "next/server";
@@ -33,6 +34,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
     if (body.fee === undefined) return errorResponse("Invalid entry fee");
   }
   if (body.opponent !== undefined) body.opponent = cleanShortText(body.opponent);
+  if (body.eventType !== undefined) {
+    body.eventType = cleanEventType(body.eventType);
+    if (body.eventType !== SPARRING) body.opponent = null;
+  }
   if (body.result !== undefined) body.result = serializeResult(body.result);
   if (body.locationUrl !== undefined) body.locationUrl = cleanLocationUrl(body.locationUrl);
   if (body.eventDate) body.eventDate = new Date(body.eventDate);

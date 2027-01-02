@@ -1,0 +1,28 @@
+// What kind of event it is: a sparring, an internal game, or one the admin
+// names. Pure functions only, no "@/" imports, so the tests can load this file.
+
+export const SPARRING = "sparring";
+export const INTERNAL = "internal";
+export const EVENT_TYPE_MAX = 30;
+
+export function cleanEventType(value: unknown): string | null {
+  const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, EVENT_TYPE_MAX) : "";
+  if (/^spar(r)?ing$/i.test(text)) return SPARRING;
+  if (/^internal$/i.test(text)) return INTERNAL;
+  return text || null;
+}
+
+/** Events made before types existed count as sparring when they name an opponent. */
+export const eventTypeOf = (type: string | null | undefined, opponent: string | null | undefined): string =>
+  type || (opponent ? SPARRING : INTERNAL);
+
+export const eventTypeName = (type: string): string => (type === SPARRING ? "Sparing" : type === INTERNAL ? "Internal" : type);
+
+/** The names the admin gave earlier events, to offer them again. */
+export function customEventTypes(events: { eventType?: string | null }[]): string[] {
+  const names = new Map<string, string>();
+  for (const { eventType } of events) {
+    if (eventType && eventType !== SPARRING && eventType !== INTERNAL && !names.has(eventType.toLowerCase())) names.set(eventType.toLowerCase(), eventType);
+  }
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
+}

@@ -18,6 +18,7 @@ import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
 import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
+import { eventTypeName, eventTypeOf } from "@/lib/event-type";
 import { phoneInput } from "@/lib/player-rules";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { isGameType } from "@/lib/formations";
@@ -39,6 +40,7 @@ interface EventDetail {
   bankAccount: string;
   fee: number | null;
   opponent: string | null;
+  eventType: string | null;
   result: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
@@ -180,6 +182,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
           <h1 className="text-3xl font-bold">{event.title}</h1>
+          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-700 text-white text-xs font-semibold">{eventTypeName(eventTypeOf(event.eventType, event.opponent))}</span>
           {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
           <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">

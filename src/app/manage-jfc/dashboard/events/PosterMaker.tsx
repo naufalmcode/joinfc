@@ -8,6 +8,7 @@ import { toWib } from "@/lib/event-time";
 import { parseResult, sideNames } from "@/lib/match-result";
 import { parseTeamInfo } from "@/lib/team-info";
 import { loadLogo } from "@/lib/team-canvas";
+import { eventTypeName, eventTypeOf, INTERNAL, SPARRING } from "@/lib/event-type";
 import { drawPoster, type PosterPhoto } from "@/lib/poster-canvas";
 import { POSTER_SIZES, type PosterLayout, type PosterSizeId } from "@/lib/poster-layout";
 import PosterPhotos from "./PosterPhotos";
@@ -32,7 +33,8 @@ const SIZE_KEYS = { feed: "sizeFeed", square: "sizeSquare", story: "sizeStory", 
 export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
   const { t } = useI18n();
   const saved = parseResult(ev.result);
-  const [kind, setKind] = useState<"sparring" | "internal">(ev.opponent ? "sparring" : "internal");
+  const eventType = eventTypeOf(ev.eventType, ev.opponent);
+  const [kind, setKind] = useState(eventType);
   const [opponent, setOpponent] = useState(ev.opponent ?? "");
   const [home, setHome] = useState(String(saved?.home ?? ""));
   const [away, setAway] = useState(String(saved?.away ?? ""));
@@ -91,7 +93,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
     const canvas = document.createElement("canvas");
     const boxes = drawPoster(canvas, {
       width, height, photos, layout, sponsors, sponsorLabel: t("posterSponsors"),
-      title: `${sparring ? "Sparing" : "Internal"} Match`.toUpperCase(),
+      title: `${eventTypeName(kind)} Match`.toUpperCase(),
       subtitle: `${format(toWib(ev.eventDate), "dd MMMM yyyy", { locale: idLocale })} · ${ev.location}`,
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
@@ -99,7 +101,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo?.image ?? null : null, sparring, color, accent, outlines, layers,
     });
     return { canvas, boxes };
-  }, [ev, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, outlines, layers, t]);
+  }, [ev, kind, sparring, opponent, home, away, photos, layout, sizeId, sponsors, ownLogo, defaultLogo, opponentLogo, color, accent, outlines, layers, t]);
 
   useEffect(() => {
     const shown = preview.current!;
@@ -142,9 +144,8 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
           </div>
         </div>
         <label className="block text-gray-300 text-sm">{t("posterKind")}
-          <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={`${ic} mt-1`}>
-            <option value="sparring">Sparing</option>
-            <option value="internal">Internal</option>
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className={`${ic} mt-1`}>
+            {[...new Set([SPARRING, INTERNAL, eventType])].map((type) => <option key={type} value={type}>{eventTypeName(type)}</option>)}
           </select>
         </label>
         <label className="block text-gray-300 text-sm">{t("posterSize")}

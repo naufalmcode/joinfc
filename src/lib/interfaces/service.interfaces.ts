@@ -55,6 +55,7 @@ export interface IEventService {
     bankAccount: string;
     fee?: number | null;
     opponent?: string | null;
+    eventType?: string | null;
     maxPlayers: number;
     maxGoalkeepers: number;
     matchMode?: boolean;

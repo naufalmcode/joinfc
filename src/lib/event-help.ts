@@ -3,7 +3,7 @@
 
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl"
-  | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
+  | "bankName" | "accountNumber" | "accountName" | "opponent" | "eventType" | "fee" | "maxPlayers" | "maxGoalkeepers"
   | "matchMode" | "gameType" | "formation" | "court" | "teamCount" | "choiceMode" | "positions";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
@@ -18,6 +18,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     bankName: ["Bank atau e-wallet tujuan pembayaran.", "Misalnya BCA, Mandiri, atau GoPay."],
     accountNumber: ["Nomor yang ditransfer pemain. Pemain bisa menyalinnya.", "Hanya angka, tanpa spasi atau titik."],
     accountName: ["Nama pemilik rekening, supaya pemain yakin transfernya benar.", "Tulis sesuai nama di rekening."],
+    eventType: ["Jenis acaranya: Sparing, Internal, atau buatan sendiri.", "Pilih Sparing untuk mengisi nama lawan. Pilih Tambah jenis baru untuk menulis sendiri, misalnya Turnamen."],
     opponent: ["Nama tim lawan kalau sparing. Dipakai di skor dan poster.", "Kosongkan kalau main internal antar teman sendiri."],
     fee: ["Biaya daftar per orang (HTM).", "Ketik angkanya saja, titik ribuan muncul sendiri. Boleh kosong."],
     maxPlayers: ["Batas jumlah pemain.", "Kalau sudah penuh, pendaftar berikutnya masuk waiting list."],
@@ -41,6 +42,7 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     bankName: ["The bank or e-wallet that receives payments.", "For example BCA, Mandiri or GoPay."],
     accountNumber: ["The number players transfer to. They can copy it.", "Digits only, without spaces or dots."],
     accountName: ["The account holder, so players know they are paying the right person.", "Write it as it appears on the account."],
+    eventType: ["What kind of event: Sparing, Internal, or your own.", "Choose Sparing to enter the opponent. Choose Add a new type to write your own, such as Tournament."],
     opponent: ["The other team for a sparring match. Used for the score and posters.", "Leave it empty for an internal game."],
     fee: ["The registration fee per person.", "Type the digits only, separators appear by themselves. Optional."],
     maxPlayers: ["The most players who can play.", "Once full, later registrations go to the waiting list."],

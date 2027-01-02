@@ -10,6 +10,7 @@ import { goalkeeperPosition, parseMatchPositions, parsePrefs, totalSlots, type M
 import { positionsFromSlots, sameFormation } from "@/lib/custom-formation";
 import type { SavedFormation } from "../formations/FormationEditor";
 import { buildPositions, FORMATIONS, FUTSAL_ON_FIELD, GAME_TYPES, isGameType, matchFormation, newPositionId, positionIdFor, LEGACY_ROLES, ROLES, type GameType } from "@/lib/formations";
+import { customEventTypes, eventTypeName, eventTypeOf, EVENT_TYPE_MAX, INTERNAL, SPARRING } from "@/lib/event-type";
 import { EMPTY_BANK_ACCOUNT, parseBankAccount, serializeBankAccount, type BankAccount } from "@/lib/bank-account";
 import { fromTimeInputs, toTimeInputs } from "@/lib/event-time";
 
@@ -24,6 +25,7 @@ export interface EditableEvent {
   bankAccount: string;
   fee: number | null;
   opponent: string | null;
+  eventType: string | null;
   maxPlayers: number;
   maxGoalkeepers: number;
   gameType: string | null;
@@ -37,7 +39,7 @@ export interface EditableEvent {
 const EMPTY_FORM = {
   title: "", description: "", location: "", locationUrl: "", date: "", startTime: "", endTime: "",
   bank: EMPTY_BANK_ACCOUNT, fee: null as number | null,
-  opponent: "",
+  opponent: "", eventType: INTERNAL as string,
   maxPlayers: 22, maxGoalkeepers: 3,
   gameType: null as GameType | null, matchMode: false, teamCount: 2, choiceMode: "rankAll" as ChoiceMode,
   matchPositions: [] as MatchPosition[],
@@ -62,6 +64,7 @@ function toForm(ev: EditableEvent): typeof EMPTY_FORM {
     bank: parseBankAccount(ev.bankAccount) ?? { ...EMPTY_BANK_ACCOUNT, bankName: ev.bankAccount },
     fee: ev.fee,
     opponent: ev.opponent || "",
+    eventType: eventTypeOf(ev.eventType, ev.opponent),
     maxPlayers: ev.maxPlayers,
     maxGoalkeepers: ev.maxGoalkeepers,
     gameType: isGameType(ev.gameType) ? ev.gameType : null,
@@ -83,6 +86,13 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [drawn, setDrawn] = useState<SavedFormation[]>([]);
+  const [earlierTypes, setEarlierTypes] = useState<string[]>([]);
+  // True while the admin types the name of a new type
+  const [newType, setNewType] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/events").then((res) => res.json()).then((data) => data.success && setEarlierTypes(customEventTypes(data.data))).catch(() => {});
+  }, []);
 
   useEffect(() => {
     // Without them the built-in formations still work
@@ -97,6 +107,7 @@ export default function EventForm({ event, onSaved, onCancel }: {
     const { bank, date, startTime, endTime, ...rest } = form;
     const payload = {
       ...rest,
+      opponent: form.eventType === SPARRING ? form.opponent : "",
       gameType: form.matchMode ? form.gameType : null,
       ...fromTimeInputs(date, startTime, endTime),
       bankAccount: serializeBankAccount(bank),
@@ -117,6 +128,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
       if (!event) setForm(EMPTY_FORM);
+      setEarlierTypes((list) => customEventTypes([...list.map((eventType) => ({ eventType })), { eventType: payload.eventType }]));
+      setNewType(false);
       onSaved();
     } catch (err) {
       // Keep what was typed so the admin can try again
@@ -198,6 +211,8 @@ export default function EventForm({ event, onSaved, onCancel }: {
   const goalkeeperId = goalkeeperPosition(form.matchPositions)?.id;
   const outfieldCount = form.matchPositions.filter((p) => p.id !== goalkeeperId).length;
   const ic = "w-full px-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
+  const ownType = form.eventType !== SPARRING && form.eventType !== INTERNAL && !earlierTypes.includes(form.eventType) ? form.eventType : "";
+  const typeOptions = [SPARRING, INTERNAL, ...earlierTypes, ...(!newType && ownType ? [ownType] : [])];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -256,9 +271,27 @@ export default function EventForm({ event, onSaved, onCancel }: {
         </div>
       </div>
       <div>
+        <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-type" className="text-gray-300 text-sm">{t("eventTypeLabel")}</label><InfoTip field="eventType" label={t("eventTypeLabel")} /></div>
+        <select id="event-type" value={newType ? "+" : form.eventType} className={ic}
+          onChange={(e) => {
+            const add = e.target.value === "+";
+            setNewType(add);
+            setForm((f) => ({ ...f, eventType: add ? "" : e.target.value }));
+          }}>
+          {typeOptions.map((type) => <option key={type} value={type}>{eventTypeName(type)}</option>)}
+          <option value="+">+ {t("eventTypeAdd")}</option>
+        </select>
+        {newType && (
+          <input value={form.eventType} onChange={(e) => setForm((f) => ({ ...f, eventType: e.target.value }))} maxLength={EVENT_TYPE_MAX}
+            placeholder={t("eventTypePlaceholder")} aria-label={t("eventTypeAdd")} className={`${ic} mt-2`} required autoFocus />
+        )}
+      </div>
+      {form.eventType === SPARRING && !newType && (
+      <div>
         <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-opponent" className="text-gray-300 text-sm">{t("opponentLabel")}</label><InfoTip field="opponent" label={t("opponentLabel")} /></div>
         <input id="event-opponent" value={form.opponent} onChange={(e) => setForm((f) => ({ ...f, opponent: e.target.value }))} maxLength={60} className={ic} />
       </div>
+      )}
       <div>
         <div className="flex items-center gap-1.5 mb-1"><label htmlFor="event-fee" className="text-gray-300 text-sm">{t("feeLabel")}</label><InfoTip field="fee" label={t("feeLabel")} /></div>
         <div className="flex items-center gap-2 sm:w-64">

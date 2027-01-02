@@ -74,6 +74,7 @@ export class EventService implements IEventService {
     bankAccount: string;
     fee?: number | null;
     opponent?: string | null;
+    eventType?: string | null;
     maxPlayers: number;
     maxGoalkeepers: number;
     matchMode?: boolean;
@@ -101,6 +102,7 @@ export class EventService implements IEventService {
       bankAccount: data.bankAccount,
       fee: data.fee ?? null,
       opponent: data.opponent ?? null,
+      eventType: data.eventType ?? null,
       result: null,
       maxPlayers: match.maxPlayers!,
       maxGoalkeepers: match.maxGoalkeepers!,
