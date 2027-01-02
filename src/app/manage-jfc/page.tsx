@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
       <div className="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-white">{t("adminTitle")}</h1>
-          <p className="text-gray-400 mt-2">{t("loginPrompt")}</p>
+          <p className="text-white mt-2">{t("loginPrompt")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

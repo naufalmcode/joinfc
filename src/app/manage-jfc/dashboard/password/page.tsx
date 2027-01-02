@@ -49,7 +49,7 @@ export default function PasswordPage() {
   return (
     <div>
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/manage-jfc/dashboard/settings" className="text-gray-400 hover:text-white transition">
+        <Link href="/manage-jfc/dashboard/settings" className="text-white hover:text-white transition">
           ← {t("back")}
         </Link>
         <h1 className="text-3xl font-bold text-white">{t("changeAdminPassword")}</h1>
@@ -58,19 +58,19 @@ export default function PasswordPage() {
       <form onSubmit={handleSubmit} className="max-w-md space-y-6">
         <div className="bg-gray-800 rounded-xl p-6 space-y-4">
           <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("currentPassword")}</label>
+            <label className="block text-white text-sm mb-1">{t("currentPassword")}</label>
             <input type="password" value={form.current}
               onChange={(e) => setForm((f) => ({ ...f, current: e.target.value }))}
               className={ic} required />
           </div>
           <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("newPassword")}</label>
+            <label className="block text-white text-sm mb-1">{t("newPassword")}</label>
             <input type="password" value={form.newPassword}
               onChange={(e) => setForm((f) => ({ ...f, newPassword: e.target.value }))}
               className={ic} required />
           </div>
           <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("confirmPassword")}</label>
+            <label className="block text-white text-sm mb-1">{t("confirmPassword")}</label>
             <input type="password" value={form.confirm}
               onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
               className={ic} required />

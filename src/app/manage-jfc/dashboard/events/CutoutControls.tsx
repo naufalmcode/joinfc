@@ -43,7 +43,7 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
   );
 
   return (
-    <details className="text-gray-300 text-xs">
+    <details className="text-white text-xs">
       <summary className="cursor-pointer text-blue-400">{t("cutoutTitle")}</summary>
       <div className="space-y-2 mt-2">
         <div className="rounded-lg bg-gray-700 p-2 space-y-2">
@@ -52,13 +52,13 @@ export default function CutoutControls({ cut, onChange }: { cut: Cutout; onChang
             {busy ? t("aiWorking") : `${t("aiPeople")} (±${CUTOUT_SIZE})`}
           </button>
           {failed && <p role="alert" className="text-red-400">{t("aiCutoutFailed")}</p>}
-          <p className="text-gray-400">{t("aiCutoutHint")}</p>
+          <p className="text-white">{t("aiCutoutHint")}</p>
         </div>
         {check(t("cutoutAuto"), "auto")}
         {check(t("cutoutEverywhere"), "everywhere")}
         {slider(t("cutoutTolerance"), "tolerance", 8, 160)}
         {slider(t("cutoutTrim"), "trim", 0, 6)}
-        <p className="text-gray-400">{t("cutoutTapHint")}</p>
+        <p className="text-white">{t("cutoutTapHint")}</p>
         <button type="button" className="block mx-auto cursor-crosshair rounded bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]"
           onClick={(e) => {
             const box = e.currentTarget.getBoundingClientRect();

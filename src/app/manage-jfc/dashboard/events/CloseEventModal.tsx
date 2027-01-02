@@ -45,21 +45,21 @@ export default function CloseEventModal({ ev, onClose, onSaved }: { ev: EventIte
       <form onSubmit={save} className="max-w-md mx-auto mt-10 bg-gray-800 rounded-xl p-5 space-y-4">
         <div>
           <h2 className="text-white font-bold text-lg">{t("closeTitle")}</h2>
-          <p className="text-gray-400 text-sm">{ev.title}</p>
-          <p className="text-gray-400 text-xs mt-1"><span className="text-red-400 font-bold">*</span> {t("requiredMark")}</p>
+          <p className="text-white text-sm">{ev.title}</p>
+          <p className="text-white text-xs mt-1"><span className="text-red-400 font-bold">*</span> {t("requiredMark")}</p>
         </div>
         <div className="flex items-end gap-3">
-          <label className="text-gray-300 text-sm">{left} <span className="text-red-400">*</span>
+          <label className="text-white text-sm">{left} <span className="text-red-400">*</span>
             <input value={home} onChange={(e) => setHome(digits(e.target.value))} inputMode="numeric" required className={`${ic} block w-20 mt-1`} />
           </label>
-          <span className="text-gray-400 pb-2">:</span>
-          <label className="text-gray-300 text-sm">{right} <span className="text-red-400">*</span>
+          <span className="text-white pb-2">:</span>
+          <label className="text-white text-sm">{right} <span className="text-red-400">*</span>
             <input value={away} onChange={(e) => setAway(digits(e.target.value))} inputMode="numeric" required className={`${ic} block w-20 mt-1`} />
           </label>
         </div>
         <div className="space-y-2">
-          <p className="text-gray-400 text-xs">{t("scorerOptional")}</p>
-          <div className="flex gap-2 text-gray-300 text-sm">
+          <p className="text-white text-xs">{t("scorerOptional")}</p>
+          <div className="flex gap-2 text-white text-sm">
             <span className="flex-1">{t("scorerName")}</span>
             <span className="w-20">{t("scorerGoals")}</span>
           </div>

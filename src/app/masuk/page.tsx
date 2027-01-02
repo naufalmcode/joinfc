@@ -72,12 +72,12 @@ export default function LoginPage() {
       {registered && <SaveUsernameModal username={registered} onDone={openNextPage} />}
       <div className="bg-gray-800 p-6 md:p-8 rounded-xl w-full max-w-md">
         <h1 className="text-2xl font-bold">{t(view === "login" ? "playerLogin" : "playerRegister")}</h1>
-        <p className="text-gray-400 text-sm mt-1 mb-6">{t(view === "login" ? "playerLoginHint" : "playerRegisterHint")}</p>
+        <p className="text-white text-sm mt-1 mb-6">{t(view === "login" ? "playerLoginHint" : "playerRegisterHint")}</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {view === "login" ? (
             <label className="block">
-              <span className="block text-gray-300 text-sm mb-1">{t("username")}</span>
+              <span className="block text-white text-sm mb-1">{t("username")}</span>
               <input name="username" value={username} onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username" autoCapitalize="none" spellCheck={false} required className={inputClass} />
             </label>
@@ -85,11 +85,11 @@ export default function LoginPage() {
             <>
               <div>
                 <NameField kind="username" value={username} onChange={setUsername} />
-                <p className="text-xs text-gray-400 mt-1">{t("usernameHint")}</p>
+                <p className="text-xs text-white mt-1">{t("usernameHint")}</p>
               </div>
               <NameField kind="nickname" value={nickname} onChange={setNickname} />
               <fieldset>
-                <legend className="text-gray-300 text-sm mb-1">{t("birth")}</legend>
+                <legend className="text-white text-sm mb-1">{t("birth")}</legend>
                 <div className="grid grid-cols-2 gap-3">
                   <select name="birthMonth" aria-label={t("birthMonth")} value={birthMonth} onChange={(e) => setBirthMonth(e.target.value)} required className={inputClass}>
                     <option value="">{t("birthMonth")}</option>
@@ -104,7 +104,7 @@ export default function LoginPage() {
                     ))}
                   </select>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">{t("birthPrivate")}</p>
+                <p className="text-xs text-white mt-1">{t("birthPrivate")}</p>
               </fieldset>
             </>
           )}

@@ -47,7 +47,7 @@ export default function ConfirmModal({
     >
       <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 p-6 max-w-md w-full mx-4 animate-in fade-in zoom-in duration-200">
         {title && <h3 className="text-lg font-bold text-white mb-2">{title}</h3>}
-        <p className="text-gray-300 mb-6">{message}</p>
+        <p className="text-white mb-6">{message}</p>
         <div className="flex justify-end gap-3">
           {type === "confirm" && onCancel && (
             <button

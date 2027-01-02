@@ -78,13 +78,13 @@ export default function PlayersPage() {
       {deleteError && <p role="alert" className="text-red-400 text-sm mb-4">{apiErrorText(t, deleteError, "somethingWrong")}</p>}
 
       {!players ? (
-        <p className={loadFailed ? "text-red-400" : "text-gray-400"}>{t(loadFailed ? "somethingWrong" : "loading")}</p>
+        <p className={loadFailed ? "text-red-400" : "text-white"}>{t(loadFailed ? "somethingWrong" : "loading")}</p>
       ) : shown.length === 0 ? (
-        <p className="text-gray-400">{t("noPlayers")}</p>
+        <p className="text-white">{t("noPlayers")}</p>
       ) : (
         <div className="bg-gray-800 rounded-xl overflow-x-auto">
-          <table className="w-full text-sm text-left text-gray-300 whitespace-nowrap">
-            <thead className="text-gray-400 border-b border-gray-700">
+          <table className="w-full text-sm text-left text-white whitespace-nowrap">
+            <thead className="text-white border-b border-gray-700">
               <tr>
                 {[t("nickname"), t("username"), t("birth"), t("age"), t("dateCol"), ""].map((label, i) => (
                   <th key={i} className="px-4 py-3 font-medium">{label}</th>

@@ -44,7 +44,7 @@ export default function FormationsPage() {
     <div key={f.id} className="bg-gray-800 rounded-xl p-3 flex flex-col gap-2">
       <div>
         <p className="text-white font-semibold break-words">{f.name}</p>
-        <p className="text-gray-400 text-xs">{t(f.gameType)} · {f.slots.length}</p>
+        <p className="text-white text-xs">{t(f.gameType)} · {f.slots.length}</p>
       </div>
       <FormationPitch slots={f.slots} />
       <div className="mt-auto flex flex-wrap gap-2">
@@ -74,7 +74,7 @@ export default function FormationsPage() {
         <>
           <section>
             <h2 className="text-white font-semibold mb-3">{t("formationsOwn")}</h2>
-            {own.length === 0 ? <p className="text-gray-500 text-sm">{t("formationsNone")}</p> : <div className={grid}>{own.map((f) => card(f, true))}</div>}
+            {own.length === 0 ? <p className="text-white text-sm">{t("formationsNone")}</p> : <div className={grid}>{own.map((f) => card(f, true))}</div>}
           </section>
           <section>
             <h2 className="text-white font-semibold mb-3">{t("formationsBuiltIn")}</h2>

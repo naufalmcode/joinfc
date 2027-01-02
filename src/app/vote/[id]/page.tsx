@@ -143,7 +143,7 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
                         style={{ width: `${percent}%`, backgroundColor: primary }}
                       />
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-white mt-1">
                       {opt._count.responses} {t("voteCount")} ({percent}%)
                     </p>
                   </div>
@@ -157,7 +157,7 @@ export default function VotePage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {(hasVoted || isClosed) && (
-          <p className="text-sm text-gray-500 mt-4">{t("totalVotes")}: {totalVotes}</p>
+          <p className="text-sm text-white mt-4">{t("totalVotes")}: {totalVotes}</p>
         )}
       </div>
 

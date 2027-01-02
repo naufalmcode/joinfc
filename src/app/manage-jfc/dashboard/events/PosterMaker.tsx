@@ -131,7 +131,7 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       <div className="max-w-md mx-auto mt-6 bg-gray-800 rounded-xl p-5 space-y-3">
         <h2 className="text-white font-bold text-lg">{t("posterTitle")}</h2>
         <div>
-          <p className="text-gray-300 text-sm mb-1">{t("posterOwnLogo")}</p>
+          <p className="text-white text-sm mb-1">{t("posterOwnLogo")}</p>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
             {[{ id: "", name: t("posterDefaultLogo"), image: "/logo-joinfc.png" }, ...library].map((l) => (
               <button key={l.id} type="button" onClick={() => chooseLogo(l.id)} aria-pressed={logoId === l.id}
@@ -143,22 +143,22 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
             ))}
           </div>
         </div>
-        <label className="block text-gray-300 text-sm">{t("posterKind")}
+        <label className="block text-white text-sm">{t("posterKind")}
           <select value={kind} onChange={(e) => setKind(e.target.value)} className={`${ic} mt-1`}>
             {[...new Set([SPARRING, INTERNAL, eventType])].map((type) => <option key={type} value={type}>{eventTypeName(type)}</option>)}
           </select>
         </label>
-        <label className="block text-gray-300 text-sm">{t("posterSize")}
+        <label className="block text-white text-sm">{t("posterSize")}
           <select value={sizeId} onChange={(e) => setSizeId(e.target.value as PosterSizeId)} className={`${ic} mt-1`}>
             {POSTER_SIZES.map((x) => <option key={x.id} value={x.id}>{t(SIZE_KEYS[x.id])} ({x.width}×{x.height})</option>)}
           </select>
         </label>
         {sparring && (
           <>
-            <label className="block text-gray-300 text-sm">{t("opponentLabel")}
+            <label className="block text-white text-sm">{t("opponentLabel")}
               <input value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={60} className={`${ic} mt-1`} />
             </label>
-            <label className="block text-gray-300 text-sm">{t("posterOpponentLogo")}
+            <label className="block text-white text-sm">{t("posterOpponentLogo")}
               <input type="file" accept="image/*" className={`${ic} mt-1`}
                 onChange={async (e) => setOpponentLogo(await readCutout(e.target.files?.[0]))} />
             </label>
@@ -166,20 +166,20 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
           </>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-gray-300 text-sm">{t("posterScoreLeft")}
+          <label className="block text-white text-sm">{t("posterScoreLeft")}
             <input value={home} onChange={(e) => setHome(digits(e.target.value))} inputMode="numeric" className={`${ic} mt-1`} />
           </label>
-          <label className="block text-gray-300 text-sm">{t("posterScoreRight")}
+          <label className="block text-white text-sm">{t("posterScoreRight")}
             <input value={away} onChange={(e) => setAway(digits(e.target.value))} inputMode="numeric" className={`${ic} mt-1`} />
           </label>
         </div>
         <PosterPhotos photos={photos} onChange={setPhotos} layout={layout} onLayout={setLayout} />
         <PosterSponsors sponsors={sponsors} onChange={setSponsors} />
         <div className="flex flex-wrap items-end gap-4">
-          <label className="text-gray-300 text-sm">{t("posterTextColor")}
+          <label className="text-white text-sm">{t("posterTextColor")}
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
           </label>
-          <label className="text-gray-300 text-sm">{t("posterHashtagColor")}
+          <label className="text-white text-sm">{t("posterHashtagColor")}
             <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
           </label>
           {(color !== TEXT_COLOR || accent !== HASHTAG_COLOR) && (
@@ -187,13 +187,13 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
           )}
         </div>
         <fieldset className="min-w-0 space-y-2">
-          <legend className="text-gray-300 text-sm mb-1">{t("outline")}</legend>
+          <legend className="text-white text-sm mb-1">{t("outline")}</legend>
           {([["logo", "outlineLogo"], ["text", "outlineText"], ["score", "outlineScore"]] as const).map(([key, label]) => (
             <OutlineControls key={key} label={t(label)} value={outlines[key]} onChange={(outline) => setOutlines((o) => ({ ...o, [key]: outline }))} />
           ))}
         </fieldset>
         <PosterLayers layers={layers} onChange={setLayers} selected={selected} onSelect={setSelected} />
-        <p className="text-gray-400 text-xs">{t("posterHint")}</p>
+        <p className="text-white text-xs">{t("posterHint")}</p>
         <div className="relative">
           <canvas ref={preview} role="img" aria-label={t("posterTitle")} className="block w-full rounded-lg" />
           {/* Only these take the finger, so the rest of the poster still scrolls the page */}

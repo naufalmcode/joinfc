@@ -31,7 +31,7 @@ export default function BankAccountInfo({ value }: { value: string }) {
           {copied ? `✓ ${t("copied")}` : `📋 ${t("copy")}`}
         </button>
       </div>
-      {bank.accountName && <p className="text-gray-300 text-sm">a/n {bank.accountName}</p>}
+      {bank.accountName && <p className="text-white text-sm">a/n {bank.accountName}</p>}
     </div>
   );
 }

@@ -217,15 +217,15 @@ export default function HighlightsPage() {
           required
         />
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("descriptionOptional")}</label>
+          <label className="block text-white text-sm mb-1">{t("descriptionOptional")}</label>
           <RichTextEditor
             value={form.description}
             onChange={(val) => setForm((f) => ({ ...f, description: val }))}
           />
         </div>
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("photoMultiple")}</label>
-          <p className="text-gray-500 text-xs mb-2">{t("recommendPhotoSize")}</p>
+          <label className="block text-white text-sm mb-1">{t("photoMultiple")}</label>
+          <p className="text-white text-xs mb-2">{t("recommendPhotoSize")}</p>
           <div className="flex items-center gap-3 flex-wrap">
             <label className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg cursor-pointer transition">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -233,7 +233,7 @@ export default function HighlightsPage() {
               <input type="file" accept="image/*" multiple onChange={handleFileSelect} className="hidden" />
             </label>
             <div className="flex items-center gap-2">
-              <label className="text-gray-400 text-xs">{t("imageQuality")}:</label>
+              <label className="text-white text-xs">{t("imageQuality")}:</label>
               <select
                 value={imageQuality}
                 onChange={(e) => setImageQuality(e.target.value as ImageQuality)}
@@ -315,7 +315,7 @@ export default function HighlightsPage() {
                   )}
                 </div>
               ) : (
-                <div className="w-full h-40 bg-gray-700 flex items-center justify-center text-gray-500">{t("noImage")}</div>
+                <div className="w-full h-40 bg-gray-700 flex items-center justify-center text-white">{t("noImage")}</div>
               )}
               <div className="p-3">
                 <p className="text-white text-sm font-medium truncate">{h.title}</p>
@@ -328,7 +328,7 @@ export default function HighlightsPage() {
           );
         })}
       </div>
-      {highlights.length === 0 && <p className="text-gray-500">{t("noHighlightsYet")}</p>}
+      {highlights.length === 0 && <p className="text-white">{t("noHighlightsYet")}</p>}
 
       {/* Preview Modal */}
       {previewHighlight && (() => {

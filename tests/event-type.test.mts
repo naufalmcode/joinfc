@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanEventType, eventTypeName, eventTypeOf, customEventTypes } from "../src/lib/event-type.ts";
+import { cleanEventType, eventTypeName, eventTypeOf, customEventTypes, matchup } from "../src/lib/event-type.ts";
 
 test("Sparing and Internal are recognised however they are typed", () => {
   assert.deepEqual(["Sparing", " INTERNAL ", "sparring", "Fun  Game", "", 5, null].map(cleanEventType),
@@ -11,6 +11,12 @@ test("Sparing and Internal are recognised however they are typed", () => {
 test("an older event without a type is a sparring when it has an opponent", () => {
   assert.deepEqual([eventTypeOf(null, "Garuda"), eventTypeOf(null, null), eventTypeOf("Turnamen", null)], ["sparring", "internal", "Turnamen"]);
   assert.deepEqual(["sparring", "internal", "Turnamen"].map(eventTypeName), ["Sparing", "Internal", "Turnamen"]);
+});
+
+test("the club always plays, against the opponent when there is one", () => {
+  assert.deepEqual([null, "", "  ", "Garuda"].map((o) => matchup(o)), ["Join FC", "Join FC", "Join FC", "Join FC 🆚 Garuda"]);
+  // Older titles already say it
+  assert.equal(matchup(null, "Sparing: JOIN FC vs Golba"), null);
 });
 
 test("types the admin added before are offered once each", () => {

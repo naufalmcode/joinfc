@@ -37,9 +37,9 @@ export default function PosterAi({ onImage }: { onImage: (image: HTMLImageElemen
   }
 
   return (
-    <details className="text-gray-300 text-sm">
+    <details className="text-white text-sm">
       <summary className="cursor-pointer text-blue-400">✨ {t("aiBackground")}</summary>
-      {ready === false && <p className="mt-2 text-gray-400 text-xs">{t("aiSetUpHint")}</p>}
+      {ready === false && <p className="mt-2 text-white text-xs">{t("aiSetUpHint")}</p>}
       {ready && (
         <div className="mt-2 space-y-2">
           <select value={prompt} onChange={(e) => setPrompt(e.target.value)} className={ic} aria-label={t("aiIdea")}>
@@ -51,7 +51,7 @@ export default function PosterAi({ onImage }: { onImage: (image: HTMLImageElemen
             {t(busy ? "aiWorking" : "aiGenerate")}
           </button>
           {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
-          <p className="text-gray-400 text-xs">{t("aiBackgroundHint")}</p>
+          <p className="text-white text-xs">{t("aiBackgroundHint")}</p>
         </div>
       )}
     </details>

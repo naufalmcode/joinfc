@@ -30,16 +30,16 @@ export default function BanksPage() {
   return (
     <div className="max-w-2xl space-y-4">
       <h1 className="text-2xl font-bold text-white">{t("bankList")}</h1>
-      <p className="text-sm text-gray-400">{t("bankListHint")}</p>
+      <p className="text-sm text-white">{t("bankListHint")}</p>
       {failed && <p role="alert" className="text-sm text-red-400">{t("saveFailed")}</p>}
-      {accounts?.length === 0 && <p className="text-sm text-gray-400">{t("bankListEmpty")}</p>}
+      {accounts?.length === 0 && <p className="text-sm text-white">{t("bankListEmpty")}</p>}
       <ul className="space-y-3">
         {accounts?.map((a) => (
           <li key={a.key} className={`flex flex-wrap items-center gap-4 rounded-xl border border-gray-700 border-l-4 bg-gray-800 p-4 ${a.active ? "border-l-green-500" : "border-l-gray-500 opacity-70"}`}>
             <div className="flex-1 min-w-[180px]">
               <p className="text-white font-semibold">{a.bankName || "-"}</p>
               <p className="text-lg font-bold tracking-wide text-white break-all">{a.accountNumber}</p>
-              <p className="text-sm text-gray-300">a/n {a.accountName || "-"}</p>
+              <p className="text-sm text-white">a/n {a.accountName || "-"}</p>
             </div>
             <select value={a.active ? "1" : "0"} onChange={(e) => change(a.key, e.target.value === "1")} aria-label={`${t("bankStatus")} ${a.accountNumber}`}
               className="px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">

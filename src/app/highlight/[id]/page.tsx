@@ -141,7 +141,7 @@ export default function HighlightPage({ params }: { params: Promise<{ id: string
             <h1 className="text-2xl md:text-3xl font-bold">{highlight.title}</h1>
             {highlight.description && (
               <div
-                className="text-gray-300 mt-4 text-sm md:text-base leading-relaxed rich-text"
+                className="text-white mt-4 text-sm md:text-base leading-relaxed rich-text"
                 dangerouslySetInnerHTML={{ __html: highlight.description }}
               />
             )}

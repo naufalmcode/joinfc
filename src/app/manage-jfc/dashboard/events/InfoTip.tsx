@@ -23,10 +23,10 @@ export default function InfoTip({ field, label }: { field: EventHelpKey; label: 
           onClick={(e) => e.target === e.currentTarget && setOpen(false)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
           <div className="w-full max-w-sm bg-gray-800 border border-gray-700 rounded-xl p-5 space-y-3 text-left">
             <h3 className="text-white font-bold">{label}</h3>
-            <p className="text-gray-300 text-sm">{purpose}</p>
+            <p className="text-white text-sm">{purpose}</p>
             <div>
               <p className="text-blue-300 text-xs font-semibold mb-1">{t("fieldHelpHow")}</p>
-              <p className="text-gray-300 text-sm">{how}</p>
+              <p className="text-white text-sm">{how}</p>
             </div>
             <div className="text-right">
               <button type="button" autoFocus onClick={() => setOpen(false)} className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm">{t("close")}</button>

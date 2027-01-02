@@ -22,16 +22,18 @@ interface Member {
   number?: number;
 }
 
-/** Lines from the own goal forward; only their order matters. */
+/** Lines from the own goal forward. */
 export const LINES: Record<string, number> = {
   kiper: 0, bek: 1, bekTengah: 1, bekSayap: 1, gelandangBertahan: 2,
   tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
-  cb: 1, rb: 1, lb: 1, rwb: 2, lwb: 2, cdm: 2, cm: 3, rm: 3, lm: 3, cam: 4, rw: 4, lw: 4, cf: 4.5, st: 5,
+  cb: 1, rb: 1, lb: 1, rwb: 2, lwb: 2, cdm: 2, cm: 3, rm: 3.5, lm: 3.5, cam: 4, rw: 4.5, lw: 4.5, cf: 4.6, st: 5,
 };
 /** Positions with a side of their own, and those shared between both sides. */
 const LEFT = ["lb", "lwb", "lm", "lw"];
 const RIGHT = ["rb", "rwb", "rm", "rw"];
 const WIDE = ["bekSayap", "sayap", ...LEFT, ...RIGHT];
+/** LM and RM stand between CM and CAM, LW and RW between CAM and ST, whichever of those there are. */
+const BETWEEN = [LINES.rm, LINES.rw];
 /** The mini soccer midfielder stands back, in the lower half of the centre circle. */
 const MIDFIELD_Y = 0.43;
 
@@ -82,7 +84,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       if (perTeam("gelandangSerang") > 0) return LINES.gelandangSerang;
       return perTeam("striker") > 1 ? LINES.gelandangTengah : LINES.striker;
     }
-    return LINES[role ?? ""] ?? 3.5;
+    return LINES[role ?? ""] ?? 3.4;
   }
 
   let turns: string[] = [];
@@ -104,13 +106,24 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
     }
   }
   // Positions that were removed after the teams were made
-  for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) add(3.5, false, "?", m);
+  for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) add(3.4, false, "?", m);
 
   const midfield = new Set(gameType === "football" ? [] : positions.filter((p) => ["tengah", "cm"].includes(roleOf(p) ?? "")).map((p) => p.name));
-  const outfield = [...lines.keys()].filter((l) => l > 0).sort((a, b) => a - b);
+  const outfield = [...lines.keys()].filter((l) => l > 0 && !BETWEEN.includes(l)).sort((a, b) => a - b);
+  // Evenly spread, except for the mini soccer midfield
+  const heights = outfield.map((line, i) => ({
+    line, y: lines.get(line)!.some((p) => midfield.has(p.label)) ? MIDFIELD_Y : outfield.length === 1 ? 0.5 : 0.28 + (i / (outfield.length - 1)) * 0.6,
+  }));
+  function heightOf(line: number): number {
+    if (line === 0) return 0.08;
+    const exact = heights.find((h) => h.line === line);
+    if (exact) return exact.y;
+    const below = heights.findLast((h) => h.line < line) ?? { line: 1, y: 0.28 };
+    const above = heights.find((h) => h.line > line) ?? { line: 5, y: 0.88 };
+    return below.y + ((line - below.line) / (above.line - below.line)) * (above.y - below.y);
+  }
   const spots = [...lines].flatMap(([line, players]) => {
-    const index = outfield.indexOf(line);
-    const y = line === 0 ? 0.08 : outfield.length === 1 ? 0.5 : 0.28 + (index / (outfield.length - 1)) * 0.6;
+    const y = heightOf(line);
     // Wide players on the outside, the others between them
     const wide = players.filter((p) => p.wide);
     const either = wide.filter((p) => !p.side);
@@ -120,9 +133,9 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       ...players.filter((p) => !p.wide),
       ...either.slice(half.length), ...wide.filter((p) => p.side === "right"),
     ];
-    const margin = row.length === 2 ? (wide.length === 2 ? 0.17 : 0.32) : row.length === 3 ? 0.2 : 0.13;
+    const margin = row.length === 2 ? (wide.length === 2 ? 0.12 : 0.32) : row.length === 3 ? 0.2 : 0.13;
     return row.map((p, i) => ({
-      x: row.length === 1 ? (p.side === "left" ? 0.17 : p.side === "right" ? 0.83 : 0.5) : margin + (i / (row.length - 1)) * (1 - 2 * margin),
+      x: row.length === 1 ? (p.side === "left" ? 0.12 : p.side === "right" ? 0.88 : 0.5) : margin + (i / (row.length - 1)) * (1 - 2 * margin),
       y: midfield.has(p.label) ? MIDFIELD_Y : y,
       label: p.label,
       name: p.member?.name ?? "",

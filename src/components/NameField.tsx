@@ -34,7 +34,7 @@ export default function NameField({ kind, value, onChange, current }: {
 
   return (
     <label className="block">
-      <span className="block text-gray-300 text-sm mb-1">{t(kind)}</span>
+      <span className="block text-white text-sm mb-1">{t(kind)}</span>
       <input
         name={kind}
         value={value}
@@ -45,7 +45,7 @@ export default function NameField({ kind, value, onChange, current }: {
         required
         className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-green-500 focus:outline-none"
       />
-      <span className={`block text-xs mt-1 ${free === null ? "text-gray-400" : free ? "text-green-400" : "text-red-400"}`}>
+      <span className={`block text-xs mt-1 ${free === null ? "text-white" : free ? "text-green-400" : "text-red-400"}`}>
         {free === null
           ? t(kind === "username" ? "usernameInvalid" : "nicknameInvalid")
           : free ? `✓ ${t("nameFree")}` : `✗ ${t(isExample ? "usernameExample" : kind === "username" ? "usernameTaken" : "nicknameTaken")}`}

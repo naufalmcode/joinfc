@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admin, player, visitor } from "./setup.mts";
+import { admin, db, player, visitor } from "./setup.mts";
 
 const account = (accountNumber: string, bankName = "BCA", accountName = "Eko") => JSON.stringify({ bankName, accountNumber, accountName });
 const body = (bankAccount: string) => ({ title: "Rek", location: "L", eventDate: "2030-01-01T12:00:00Z", bankAccount, maxPlayers: 10, maxGoalkeepers: 2 });
 
 test("accounts of events are listed, can be switched off, and stay after the event is gone", async () => {
+  // An earlier run leaves it behind, switched off
+  await db.savedBankAccount.deleteMany({ where: { accountNumber: "700001" } });
   const boss = await admin();
   const made = (await boss.post("/api/events", body(account("700001", "Bank Jago")))).data;
   const mine = async () => (await boss.get("/api/bank-accounts")).data.find((a: { accountNumber: string }) => a.accountNumber === "700001");

@@ -56,6 +56,7 @@ Semua halaman publik baru terbuka setelah masuk.
 - Saat mendaftar, tekan **Lihat panduan** di bawah tiap posisi untuk melihat animasi per bab: **Area kamu**, **Saat diserang**, **Saat menyerang**, **Boleh keluar posisi?**, dan **Kalau lupa balik**. Ketuk nama bab untuk langsung ke sana; tiap gerakan punya satu kalimat penjelasan
 - Setelah admin membagi tim, halaman event menampilkan **Posisi kamu**, tim kamu, panduannya, **Strategi simpel** (animasi: lihat teman, cari ruang, mau balik, umpan pendek, tembak jauh, bola 50:50, dan offside khusus Sepak Bola), dan daftar semua tim
 - Setelah mendaftar, halaman bergeser perlahan ke **Cara kerja pembagian tim**. Sentuh layar untuk menghentikannya. Kotak kuning di sana dan di pop up mengingatkan bahwa posisi yang didapat bisa bukan pilihan utama
+- Sebelum tim dibagi, **Strategi simpel** sudah bisa dilihat di bawah gambar formasi
 - Tombol **Jeda**, **Putar**, **Ulang**, **Kembali**, dan **Lanjut** mengatur animasinya. Kalau HP disetel mengurangi gerakan, animasi baru jalan setelah **Putar** ditekan
 6. Admin bisa mengubah status ke Confirmed/Registered/Waiting dari dashboard
 7. Satu akun hanya bisa mendaftar satu kali per event

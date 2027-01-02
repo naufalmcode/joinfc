@@ -47,7 +47,7 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
       <div className="w-full max-w-md max-h-[92vh] flex flex-col bg-gray-800 rounded-t-2xl sm:rounded-2xl text-left">
         <div className="p-4 pb-2">
           <h2 className="text-white font-bold text-lg">{title}</h2>
-          <p className="text-gray-400 text-sm">{t(mode === "single" ? "rankHelpSingle" : mode === "rankAll" ? "rankHelpAll" : "rankHelpSome")}</p>
+          <p className="text-white text-sm">{t(mode === "single" ? "rankHelpSingle" : mode === "rankAll" ? "rankHelpAll" : "rankHelpSome")}</p>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 space-y-3">
@@ -58,9 +58,9 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
                   <span className="w-7 h-7 shrink-0 flex items-center justify-center rounded-full bg-green-600 text-white text-sm font-bold">{i + 1}</span>
                   <span className="flex-1 min-w-0 text-white">
                     <span className="font-semibold">{position(id).name}</span>
-                    <span className="text-gray-300 text-xs ml-2">{longName(position(id))}</span>
+                    <span className="text-white text-xs ml-2">{longName(position(id))}</span>
                   </span>
-                  <button type="button" onClick={() => pick(id)} aria-label={`${t("delete")} ${position(id).name}`} className="w-8 h-8 shrink-0 rounded-full bg-gray-700 text-gray-200">✕</button>
+                  <button type="button" onClick={() => pick(id)} aria-label={`${t("delete")} ${position(id).name}`} className="w-8 h-8 shrink-0 rounded-full bg-gray-700 text-white">✕</button>
                 </li>
               ))}
             </ol>
@@ -68,12 +68,12 @@ export default function PriorityPopup({ title, positions, goalkeeperId, mode, va
 
           {left.length > 0 && !(keeperChosen && mode !== "single") && (
             <div className="space-y-1.5 pb-2">
-              {list.length > 0 && <p className="text-gray-400 text-xs">{t(mode === "single" ? "rankOrReplace" : "rankNext")}</p>}
+              {list.length > 0 && <p className="text-white text-xs">{t(mode === "single" ? "rankOrReplace" : "rankNext")}</p>}
               {left.map((p) => (
                 <div key={p.id} className="flex gap-2">
                   <button type="button" onClick={() => pick(p.id)} className="flex-1 min-w-0 flex items-center gap-3 rounded-lg border-2 border-gray-600 bg-gray-700 hover:border-gray-400 px-3 py-2.5 text-left">
                     <span className="w-12 shrink-0 font-semibold text-white">{p.name}</span>
-                    <span className="text-gray-300 text-sm">{longName(p)}</span>
+                    <span className="text-white text-sm">{longName(p)}</span>
                   </button>
                   {guide(p.id)}
                 </div>

@@ -31,14 +31,14 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
 
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="text-gray-300 text-sm mb-1">{t("posterPhoto")}</legend>
+      <legend className="text-white text-sm mb-1">{t("posterPhoto")}</legend>
       {photos.length < MAX_PHOTOS && (
         <input type="file" accept="image/*" multiple aria-label={t("posterPhoto")} onChange={(e) => add(e.target)}
           className="w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" />
       )}
       {photos.length < MAX_PHOTOS && <PosterAi onImage={(image) => onChange((list) => [...list, { image, zoom: 1, x: 50, y: 50 }].slice(0, MAX_PHOTOS))} />}
       {photos.length > 1 && (
-        <label className="block text-gray-300 text-sm">{t("posterLayout")}
+        <label className="block text-white text-sm">{t("posterLayout")}
           <select value={layout} onChange={(e) => onLayout(e.target.value as PosterLayout)}
             className="w-full mt-1 px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
             {POSTER_LAYOUTS.map((l) => <option key={l} value={l}>{t(LAYOUT_KEYS[l])}</option>)}
@@ -54,7 +54,7 @@ export default function PosterPhotos({ photos, onChange, layout, onLayout }: {
             <button type="button" onClick={() => onChange((list) => list.filter((_, n) => n !== i))} className="text-red-400 text-xs underline">{t("delete")}</button>
           </div>
           {SLIDERS.map((s) => (
-            <label key={s.key} className="flex items-center gap-2 text-gray-300 text-xs mt-1">
+            <label key={s.key} className="flex items-center gap-2 text-white text-xs mt-1">
               <span className="w-24">{t(s.label)}</span>
               <input type="range" min={s.min} max={s.max} step={s.step} value={photo[s.key]} className="flex-1"
                 onChange={(e) => { const value = Number(e.target.value); onChange((list) => list.map((p, n) => (n === i ? { ...p, [s.key]: value } : p))); }} />

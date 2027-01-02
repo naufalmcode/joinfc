@@ -29,6 +29,23 @@ test("every formation has the right size and left and right on their own side", 
   }
 });
 
+test("wide midfielders stand between CM and CAM, wingers between CAM and ST", () => {
+  const ys = (codes: string, type = "football") => {
+    const positions = ["GK", "CB", ...codes.split(",")].map((name) => ({ id: name.toLowerCase(), role: name === "GK" ? "kiper" : name.toLowerCase(), name, perTeam: 1 }));
+    return Object.fromEntries(layoutTeam(positions, [], type).spots.map((s) => [s.label, s.y]));
+  };
+  for (const type of ["football", "miniSoccer"]) {
+    const all = ys("CM,CAM,RM,LM,RW,LW,ST", type);
+    assert.ok(all.CM < all.LM && all.LM < all.CAM && all.CAM < all.LW && all.LW < all.ST, JSON.stringify(all));
+    assert.ok(all.LM === all.RM && all.LW === all.RW);
+    // Without a CAM the wingers still stand closer to the striker than to the midfield
+    const without = ys("CDM,CM,RW,LW,ST", type);
+    assert.ok(without.ST - without.RW < without.RW - without.CM && without.RW < without.ST, JSON.stringify(without));
+    const wide = ys("CM,RM,LM,ST", type);
+    assert.ok(wide.RM > wide.CM && wide.RM - wide.CM < wide.ST - wide.RM, JSON.stringify(wide));
+  }
+});
+
 test("every code has a position guide of its own kind", () => {
   for (const { role, name } of ROLES.football) {
     const positions = [{ id: "kiper", role: "kiper", name: "GK", perTeam: 1 }, ...(role === "kiper" ? [] : [{ id: role, role, name, perTeam: 1 }])];

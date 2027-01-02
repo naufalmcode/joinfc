@@ -17,7 +17,7 @@ export default function PosterSponsors({ sponsors, onChange }: { sponsors: Spons
 
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="text-gray-300 text-sm mb-1">{t("posterSponsors")}</legend>
+      <legend className="text-white text-sm mb-1">{t("posterSponsors")}</legend>
       {sponsors.map((s) => (
         <div key={s.id} className="bg-gray-700/50 rounded-lg p-2 space-y-1">
           <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { matchup } from "@/lib/event-type";
 import { useRefreshOnReturn } from "@/lib/use-refresh-on-return";
 import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
@@ -158,13 +159,14 @@ export default function EventsPage() {
               <div className="flex items-start flex-col sm:flex-row sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3">
-                    <h3 className="text-white font-bold text-lg">{ev.title}{ev.opponent && ` 🆚 ${ev.opponent}`}</h3>
+                    <h3 className="text-white font-bold text-lg">{ev.title}</h3>
                     {ev.status === "open" ? (
                       <span className="px-2 py-0.5 rounded text-xs font-medium text-white" style={{ backgroundColor: primary }}>{t("statusOpen")}</span>
                     ) : (
                       <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-600 text-white">{t("statusClosed")}</span>
                     )}
                   </div>
+                  <p className="text-white font-semibold">{matchup(ev.opponent, ev.title)}</p>
                   <p className="text-white text-sm mt-1">
                     {formatEventTime(ev.eventDate, ev.endDate, "yyyy/MM/dd", idLocale)}
                   </p>
@@ -229,12 +231,12 @@ export default function EventsPage() {
                   <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
                   <div className="mb-3"><AddPlayer ev={ev} onAdded={loadData} /></div>
                   {ev.registrations.length === 0 ? (
-                    <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+                    <p className="text-white text-sm">{t("noRegistrations")}</p>
                   ) : (
                     <div className="overflow-x-auto -mx-6 px-6">
                     <table className="w-full text-sm min-w-[600px] [&_th]:px-2 [&_td]:px-2 [&_th]:whitespace-nowrap">
                       <thead>
-                        <tr className="text-gray-400 text-left">
+                        <tr className="text-white text-left">
                           <th className="py-1">#</th>
                           <th className="py-1">{t("name")}</th>
                           <th className="py-1">{t("phoneCol")}</th>
@@ -244,12 +246,12 @@ export default function EventsPage() {
                       </thead>
                       <tbody>
                         {ev.registrations.map((r, i) => (
-                          <tr key={r.id} className="text-gray-300 border-t border-gray-700">
+                          <tr key={r.id} className="text-white border-t border-gray-700">
                             <td className="py-1.5">{i + 1}</td>
-                            <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-gray-400">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
+                            <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-white">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
                             <td className="py-1.5">{r.phone || "-"}</td>
                             <td className="py-1.5">
-                              <span className={`px-2 py-0.5 rounded text-xs ${r.position === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-gray-300"}`}>
+                              <span className={`px-2 py-0.5 rounded text-xs ${r.position === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-white"}`}>
                                 {r.position === "goalkeeper" ? `🧤 ${t("goalkeeper")}` : `⚽ ${t("player")}`}
                               </span>
                             </td>
@@ -285,7 +287,7 @@ export default function EventsPage() {
             </div>
           );
         })}
-        {events.length === 0 && <p className="text-gray-500">{t("noEventsYet")}</p>}
+        {events.length === 0 && <p className="text-white">{t("noEventsYet")}</p>}
       </div>
 
       <ConfirmModal
@@ -338,7 +340,7 @@ function EditEventModal({ title, closeLabel, onClose, children }: {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700">
           <h2 className="text-lg font-semibold text-white">{title}</h2>
           <button type="button" onClick={onClose} aria-label={closeLabel}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white text-lg">✕</button>
+            className="w-8 h-8 flex items-center justify-center text-white hover:text-white text-lg">✕</button>
         </div>
         <div className="p-6 overflow-y-auto">{children}</div>
       </div>

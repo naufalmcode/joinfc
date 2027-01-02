@@ -7,7 +7,7 @@ import { MAX_OUTLINE, type Outline } from "@/lib/poster-layers";
 export default function OutlineControls({ label, value, onChange }: { label: string; value: Outline; onChange: (outline: Outline) => void }) {
   const { t } = useI18n();
   return (
-    <div className="flex items-center gap-2 text-gray-300 text-xs">
+    <div className="flex items-center gap-2 text-white text-xs">
       <span className="w-28 shrink-0">{label}</span>
       <input type="range" min={0} max={MAX_OUTLINE} value={value.width} aria-label={`${label}: ${t("outlineWidth")}`} className="flex-1 min-w-0"
         onChange={(e) => onChange({ ...value, width: Number(e.target.value) })} />

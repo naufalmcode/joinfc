@@ -33,7 +33,7 @@ export default function RulesPopup({ eventId }: { eventId: string }) {
         <div className="overflow-y-auto">
           <PriorityNotice />
           <MatchRules />
-          <p className="text-xs text-gray-400 mt-3">{t("rulesAgainHint")}</p>
+          <p className="text-xs text-white mt-3">{t("rulesAgainHint")}</p>
         </div>
         <button type="button" autoFocus onClick={close} className="mt-4 w-full py-2.5 rounded-lg bg-green-600 hover:bg-green-700 font-semibold">
           {t("rulesUnderstood")}

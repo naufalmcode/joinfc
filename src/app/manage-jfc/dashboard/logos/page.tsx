@@ -60,17 +60,17 @@ export default function LogosPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-white mb-2">{t("logos")}</h1>
-      <p className="text-gray-400 text-sm mb-6">{t("logosHint")}</p>
+      <p className="text-white text-sm mb-6">{t("logosHint")}</p>
       <form onSubmit={add} className="bg-gray-800 rounded-xl p-5 space-y-3 max-w-md">
-        <label className="block text-gray-300 text-sm">{t("logoKindLabel")}
+        <label className="block text-white text-sm">{t("logoKindLabel")}
           <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={`${ic} mt-1`}>
             {KINDS.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}
           </select>
         </label>
-        <label className="block text-gray-300 text-sm">{t(kind === "sponsor" ? "sponsorName" : "logoNameLabel")}
+        <label className="block text-white text-sm">{t(kind === "sponsor" ? "sponsorName" : "logoNameLabel")}
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LOGO_NAME_MAX} required className={`${ic} mt-1`} />
         </label>
-        <label className="block text-gray-300 text-sm">{t("logoFile")}
+        <label className="block text-white text-sm">{t("logoFile")}
           <input ref={fileInput} type="file" accept="image/*" required className={`${ic} mt-1`}
             onChange={async (e) => {
               setCut(await readCutout(e.target.files?.[0]));
@@ -79,7 +79,7 @@ export default function LogosPage() {
         </label>
         {cut && (
           <div className="rounded-xl border border-gray-600 p-3 space-y-3">
-            <p className="text-gray-300 text-sm">{t("logoPreview")}</p>
+            <p className="text-white text-sm">{t("logoPreview")}</p>
             {/* The squares show which parts are see-through */}
             <div className="flex justify-center rounded-lg p-2 bg-[repeating-conic-gradient(#6b7280_0_25%,#9ca3af_0_50%)] bg-[length:16px_16px]">
               {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}

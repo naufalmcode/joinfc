@@ -49,11 +49,11 @@ export default function MatchGuide({ defaultOpen = false, tryIt = true }: {
 
       <div className="mt-3">{!tryIt && <PriorityNotice />}<MatchRules /></div>
 
-      <p className="text-sm text-gray-400 mt-4 mb-2">{t("guideExample")}</p>
+      <p className="text-sm text-white mt-4 mb-2">{t("guideExample")}</p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs sm:text-sm min-w-[520px]">
           <thead>
-            <tr className="text-gray-400 text-left">
+            <tr className="text-white text-left">
               <th className="py-1 pr-2">{t("paidOrder")}</th>
               <th className="py-1 pr-2">{t("name")}</th>
               <th className="py-1 pr-2">{t("prioritiesCol")}</th>
@@ -68,18 +68,18 @@ export default function MatchGuide({ defaultOpen = false, tryIt = true }: {
               const highlight = p.id === "Caca" || p.id === "Eko";
               return (
                 <tr key={p.id} className={`border-t border-gray-700 ${highlight ? "bg-yellow-900/20" : ""}`}>
-                  <td className="py-1.5 pr-2 text-gray-400">
+                  <td className="py-1.5 pr-2 text-white">
                     {p.paid ? `#${i + 1}` : <span className="text-yellow-400">{t("unpaid")}</span>}
                   </td>
                   <td className="py-1.5 pr-2 text-white">{p.id}</td>
-                  <td className="py-1.5 pr-2 text-gray-300">
+                  <td className="py-1.5 pr-2 text-white">
                     {p.prefs.map((id, n) => `${n + 1}. ${posName(id)}`).join("  ")}
                   </td>
                   <td className="py-1.5 pr-2">
                     {a ? (
                       <span className="text-green-400">
                         {posName(a.positionId)}{" "}
-                        <span className="text-gray-400">
+                        <span className="text-white">
                           ({rank >= 0 ? `${t("choiceNth")}${rank + 1}` : t("outsideChoices")})
                         </span>
                       </span>

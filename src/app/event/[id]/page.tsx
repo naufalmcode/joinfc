@@ -24,7 +24,7 @@ import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
 import { cleanSurface } from "@/lib/surface";
 import PriorityPopup from "@/components/PriorityPopup";
-import { eventTypeName, eventTypeOf } from "@/lib/event-type";
+import { eventTypeName, eventTypeOf, matchup } from "@/lib/event-type";
 import { phoneInput } from "@/lib/player-rules";
 import BankAccountInfo from "@/components/BankAccountInfo";
 import { isGameType } from "@/lib/formations";
@@ -200,14 +200,14 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           {eventTypeName(eventTypeOf(event.eventType, event.opponent)) !== event.title && (
             <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-700 text-white text-xs font-semibold">{eventTypeName(eventTypeOf(event.eventType, event.opponent))}</span>
           )}
-          {event.opponent && <p className="text-lg text-white font-semibold">🆚 {event.opponent}</p>}
+          <p className="text-lg text-white font-semibold">{matchup(event.opponent, event.title)}</p>
           <ResultCard result={event.result} opponent={event.opponent} teamInfo={event.teamInfo} />
           <div className="mt-4 space-y-2">
             <p className="whitespace-pre-line" style={{ color: readableOnDark(accent) }}>
               {eventTimeLines(event.eventDate, event.endDate, dateLocale)}
             </p>
-            {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
-            {cleanSurface(event.surface) && <p className="text-gray-300">🌱 {t("surfaceLabel")}: <span className="font-semibold text-white">{t(`surface_${cleanSurface(event.surface)!}`)}</span></p>}
+            {isGameType(event.gameType) && <p className="text-white">⚽ {t(event.gameType)}</p>}
+            {cleanSurface(event.surface) && <p className="text-white">🌱 {t("surfaceLabel")}: <span className="font-semibold text-white">{t(`surface_${cleanSurface(event.surface)!}`)}</span></p>}
             <p className="text-white">
               📍 {event.location}
               {cleanLocationUrl(event.locationUrl) && (
@@ -220,7 +220,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {event.description && <p className="text-white">{event.description}</p>}
             <div className="p-3 bg-gray-700 rounded-lg mt-4">
               {event.fee && <p className="text-white text-lg font-bold mb-2">HTM {formatRupiah(event.fee)}</p>}
-              <p className="text-sm text-gray-400">{t("transferTo")}</p>
+              <p className="text-sm text-white">{t("transferTo")}</p>
               <BankAccountInfo value={event.bankAccount} />
             </div>
           </div>
@@ -229,13 +229,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="bg-gray-700 rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-green-400">{activeRegs.length}/{event.maxPlayers}</p>
-              <p className="text-xs text-gray-400">{t("registeredCount")}</p>
+              <p className="text-xs text-white">{t("registeredCount")}</p>
             </div>
             <div className="bg-gray-700 rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-blue-400">{event.teamCount}</p>
-              <p className="text-xs text-gray-400">{t("teamCount")}</p>
+              <p className="text-xs text-white">{t("teamCount")}</p>
             </div>
-            <div className="col-span-2 bg-gray-700/60 rounded-lg p-3 text-sm text-gray-300">
+            <div className="col-span-2 bg-gray-700/60 rounded-lg p-3 text-sm text-white">
               {t("positionsPerTeam")}: {positions.map((p) => `${p.name} ×${p.perTeam}`).join(" · ")}
             </div>
           </div>
@@ -243,32 +243,32 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-gray-700 rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-green-400">{confirmedPlayers.length}/{event.maxPlayers}</p>
-              <p className="text-xs text-gray-400">{t("registeredPlayers")}</p>
+              <p className="text-xs text-white">{t("registeredPlayers")}</p>
             </div>
             <div className="bg-gray-700 rounded-lg p-3 text-center">
               <p className="text-2xl font-bold text-blue-400">{confirmedGK.length}/{event.maxGoalkeepers}</p>
-              <p className="text-xs text-gray-400">{t("registeredGoalkeepers")}</p>
+              <p className="text-xs text-white">{t("registeredGoalkeepers")}</p>
             </div>
             {playerSpotsLeft > 0 ? (
               <div className="bg-green-900/30 rounded-lg p-3 text-center">
                 <p className="text-2xl font-bold text-green-400">{playerSpotsLeft}</p>
-                <p className="text-xs text-gray-400">{t("slotsLeft")} ({t("player")})</p>
+                <p className="text-xs text-white">{t("slotsLeft")} ({t("player")})</p>
               </div>
             ) : (
               <div className="bg-yellow-900/30 rounded-lg p-3 text-center">
                 <p className="text-2xl font-bold text-yellow-400">{waitingPlayers.length}</p>
-                <p className="text-xs text-gray-400">{t("waitingList")}</p>
+                <p className="text-xs text-white">{t("waitingList")}</p>
               </div>
             )}
             {gkSpotsLeft > 0 ? (
               <div className="bg-blue-900/30 rounded-lg p-3 text-center">
                 <p className="text-2xl font-bold text-blue-400">{gkSpotsLeft}</p>
-                <p className="text-xs text-gray-400">{t("slotsLeft")} ({t("goalkeeper")})</p>
+                <p className="text-xs text-white">{t("slotsLeft")} ({t("goalkeeper")})</p>
               </div>
             ) : (
               <div className="bg-yellow-900/30 rounded-lg p-3 text-center">
                 <p className="text-2xl font-bold text-yellow-400">{waitingGK.length}</p>
-                <p className="text-xs text-gray-400">{t("waitingList")} ({t("goalkeeper")})</p>
+                <p className="text-xs text-white">{t("waitingList")} ({t("goalkeeper")})</p>
               </div>
             )}
           </div>
@@ -279,15 +279,15 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         {mine?.status === "cancelled" ? (
           <div className="rounded-xl p-6 mt-6 text-center font-semibold bg-red-900/40 text-red-300">
             {t("youCancelled")}
-            <p className="text-sm font-normal text-gray-300 mt-1">{t("youCancelledHint")}</p>
+            <p className="text-sm font-normal text-white mt-1">{t("youCancelledHint")}</p>
           </div>
         ) : mine ? (
           <div ref={status} className={`rounded-xl p-6 mt-6 text-center font-semibold ${mine.status === "waiting" ? "bg-yellow-900/40 text-yellow-300" : "bg-green-900/50 text-green-300"}`}>
             {mine.status === "waiting" ? `⏳ ${t("youAreWaiting")}` : `✓ ${t("registeredSuccess")}`}
-            <p className="text-sm font-normal text-gray-300 mt-1">{mine.name}</p>
+            <p className="text-sm font-normal text-white mt-1">{mine.name}</p>
             {event.matchMode && (myTeam ? (
               <div className="mt-4 bg-gray-800 rounded-xl p-4 text-white">
-                <p className="text-sm font-normal text-gray-400">{t("yourPosition")}</p>
+                <p className="text-sm font-normal text-white">{t("yourPosition")}</p>
                 <p className="text-2xl font-bold break-words">{myPosition?.name ?? "-"}</p>
                 <p className="mt-1 flex items-center justify-center gap-2">
                   <span className="w-4 h-4 rounded-full border border-white/70 shrink-0" style={{ backgroundColor: myTeam.color }} />
@@ -295,7 +295,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 </p>
                 {myTeam.captain === mine.id && <p className="mt-1 text-yellow-300">Ⓒ {t("youAreCaptain")}</p>}
                 {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
-                  <p className="mt-1 text-sm text-gray-300">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
+                  <p className="mt-1 text-sm text-white">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
                 )}
                 <p className="mt-3 rounded-lg bg-blue-900/40 text-blue-200 text-sm font-normal p-3">🔁 {t("swapHint")}</p>
                 {myPosition && (
@@ -303,12 +303,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 )}
                 <div className="mt-8 border-t border-gray-600 pt-6 font-normal">
                   <h3 className="text-lg font-bold">{t("strategyTitle")}</h3>
-                  <p className="mt-1 mb-4 text-sm text-gray-300">{t("strategyHint")}</p>
+                  <p className="mt-1 mb-4 text-sm text-white">{t("strategyHint")}</p>
                   <StrategyGuide gameType={event.gameType} />
                 </div>
               </div>
             ) : (
-              <div className="mt-4 text-sm font-normal text-gray-200">
+              <div className="mt-4 text-sm font-normal text-white">
                 {mine.status !== "waiting" && <p>{t("positionLater")}</p>}
               </div>
             ))}
@@ -318,28 +318,28 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <h2 className="text-xl font-bold mb-4">{t("registerPlay")}</h2>
             {error && <div className="p-4 rounded-lg mb-4 bg-red-900/50 text-red-300">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-gray-300">{t("registerAs")} <Link href="/profil" className="font-semibold text-white underline">{nickname}</Link></p>
+              <p className="text-white">{t("registerAs")} <Link href="/profil" className="font-semibold text-white underline">{nickname}</Link></p>
               <div>
-                <label htmlFor="whatsapp" className="block text-gray-300 text-sm mb-1">{t("whatsappNumber")} <span className="text-red-400">*</span></label>
+                <label htmlFor="whatsapp" className="block text-white text-sm mb-1">{t("whatsappNumber")} <span className="text-red-400">*</span></label>
                 <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" required pattern="\+?[0-9]{8,15}" title={t("phoneInvalid")}
                   value={phone} onChange={(e) => setPhone(phoneInput(e.target.value))} placeholder="+6281234567890"
                   className="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white" />
-                <p className="text-xs text-gray-400 mt-1">{t("whatsappHint")}</p>
+                <p className="text-xs text-white mt-1">{t("whatsappHint")}</p>
               </div>
               <div>
-                <label htmlFor="invited-by" className="block text-gray-300 text-sm mb-1">{t("invitedByLabel")}</label>
+                <label htmlFor="invited-by" className="block text-white text-sm mb-1">{t("invitedByLabel")}</label>
                 <input id="invited-by" value={invitedBy} onChange={(e) => setInvitedBy(e.target.value)} list="invited-names" maxLength={60}
                   className="w-full px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white" />
                 <datalist id="invited-names">
                   {event.registrations.map((r) => <option key={r.id} value={r.name} />)}
                 </datalist>
-                <p className="text-xs text-gray-400 mt-1">{t("invitedByHint")}</p>
+                <p className="text-xs text-white mt-1">{t("invitedByHint")}</p>
               </div>
               {event.matchMode ? (
               <>
               {goalkeeper && (
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("registerAs")} <span className="text-red-400">*</span></label>
+                <label className="block text-white text-sm mb-1">{t("registerAs")} <span className="text-red-400">*</span></label>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                   <button type="button" onClick={() => chooseRole("player")} aria-pressed={role === "player"}
@@ -366,7 +366,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               )}
               {showRanking && (
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("positionPriority")} <span className="text-red-400">*</span></label>
+                <label className="block text-white text-sm mb-1">{t("positionPriority")} <span className="text-red-400">*</span></label>
                 {prefs.length > 0 && (
                   <ol className="mb-2 flex flex-wrap gap-2">
                     {prefs.map((id, n) => (
@@ -391,7 +391,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               </>
               ) : (
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("position")} <span className="text-red-400">*</span></label>
+                <label className="block text-white text-sm mb-1">{t("position")} <span className="text-red-400">*</span></label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg cursor-pointer border-2 transition select-none ${
                     form.position === "player" ? "border-green-500 bg-green-900/30" : "border-gray-600 bg-gray-700"
@@ -400,7 +400,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                       onChange={() => setForm((f) => ({ ...f, position: "player" }))} className="hidden" />
                     <span className="text-lg">⚽</span>
                     <span className="text-white font-medium">{t("player")}</span>
-                    <span className="text-xs text-gray-400">({confirmedPlayers.length}/{event.maxPlayers})</span>
+                    <span className="text-xs text-white">({confirmedPlayers.length}/{event.maxPlayers})</span>
                   </label>
                   <label className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg cursor-pointer border-2 transition select-none ${
                     form.position === "goalkeeper" ? "border-blue-500 bg-blue-900/30" : "border-gray-600 bg-gray-700"
@@ -409,7 +409,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                       onChange={() => setForm((f) => ({ ...f, position: "goalkeeper" }))} className="hidden" />
                     <span className="text-lg">🧤</span>
                     <span className="text-white font-medium">{t("goalkeeper")}</span>
-                    <span className="text-xs text-gray-400">({confirmedGK.length}/{event.maxGoalkeepers})</span>
+                    <span className="text-xs text-white">({confirmedGK.length}/{event.maxGoalkeepers})</span>
                   </label>
                 </div>
               </div>
@@ -448,8 +448,16 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {!hasTeams && formation.length > 0 && (
               <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
                 <h2 className="text-xl font-bold mb-1">{t("formationPreview")}</h2>
-                <p className="text-sm text-gray-400 mb-4">{t("formationPreviewHint")}</p>
+                <p className="text-sm text-white mb-4">{t("formationPreviewHint")}</p>
                 <div className="max-w-xs mx-auto"><FormationPitch slots={formation} color={teams[0]?.color} marks={formation.map((s) => s.name)} /></div>
+              </div>
+            )}
+            {/* Players with a team have it under their position guide */}
+            {!myTeam && (
+              <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6 text-center">
+                <h2 className="text-xl font-bold">{t("strategyTitle")}</h2>
+                <p className="mt-1 mb-4 text-sm">{t("strategyHint")}</p>
+                <StrategyGuide gameType={event.gameType} />
               </div>
             )}
             <div ref={rules} className="mt-6"><MatchGuide tryIt={false} defaultOpen={justRegistered} /></div>
@@ -461,12 +469,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   {activeRegs.map((r, i) => (
                     <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                       <span className="w-6 h-6 flex items-center justify-center bg-green-600 text-white rounded-full text-xs">{i + 1}</span>
-                      <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                      <span className="text-sm text-white truncate">{r.name}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+                <p className="text-white text-sm">{t("noRegistrations")}</p>
               )}
               {waitingRegs.length > 0 && (
                 <>
@@ -475,7 +483,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     {waitingRegs.map((r, i) => (
                       <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                         <span className="w-6 h-6 flex items-center justify-center bg-yellow-600 text-white rounded-full text-xs">{i + 1}</span>
-                        <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                        <span className="text-sm text-white truncate">{r.name}</span>
                       </div>
                     ))}
                   </div>
@@ -494,12 +502,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               {confirmedGK.map((r, i) => (
                 <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                   <span className="w-6 h-6 flex items-center justify-center bg-blue-600 text-white rounded-full text-xs">{i + 1}</span>
-                  <span className="text-sm text-gray-300 truncate">🧤 {r.name}</span>
+                  <span className="text-sm text-white truncate">🧤 {r.name}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+            <p className="text-white text-sm">{t("noRegistrations")}</p>
           )}
 
           {waitingGK.length > 0 && (
@@ -509,7 +517,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {waitingGK.map((r, i) => (
                   <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                     <span className="w-6 h-6 flex items-center justify-center bg-yellow-600 text-white rounded-full text-xs">{i + 1}</span>
-                    <span className="text-sm text-gray-300 truncate">🧤 {r.name}</span>
+                    <span className="text-sm text-white truncate">🧤 {r.name}</span>
                   </div>
                 ))}
               </div>
@@ -525,12 +533,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               {confirmedPlayers.map((r, i) => (
                 <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                   <span className="w-6 h-6 flex items-center justify-center bg-green-600 text-white rounded-full text-xs">{i + 1}</span>
-                  <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                  <span className="text-sm text-white truncate">{r.name}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+            <p className="text-white text-sm">{t("noRegistrations")}</p>
           )}
 
           {waitingPlayers.length > 0 && (
@@ -540,7 +548,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 {waitingPlayers.map((r, i) => (
                   <div key={r.id} className="flex items-center gap-2 p-2 bg-gray-700 rounded">
                     <span className="w-6 h-6 flex items-center justify-center bg-yellow-600 text-white rounded-full text-xs">{i + 1}</span>
-                    <span className="text-sm text-gray-300 truncate">{r.name}</span>
+                    <span className="text-sm text-white truncate">{r.name}</span>
                   </div>
                 ))}
               </div>

@@ -68,7 +68,7 @@ export function LanguageToggle() {
       <button
         onClick={() => setLocale("id")}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${
-          locale === "id" ? "bg-green-600 text-white" : "text-gray-400 hover:text-white"
+          locale === "id" ? "bg-green-600 text-white" : "text-white hover:text-white"
         }`}
       >
         <svg className="w-4 h-3 rounded-sm overflow-hidden flex-shrink-0" viewBox="0 0 20 14">
@@ -80,7 +80,7 @@ export function LanguageToggle() {
       <button
         onClick={() => setLocale("en")}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${
-          locale === "en" ? "bg-green-600 text-white" : "text-gray-400 hover:text-white"
+          locale === "en" ? "bg-green-600 text-white" : "text-white hover:text-white"
         }`}
       >
         <svg className="w-4 h-3 rounded-sm overflow-hidden flex-shrink-0" viewBox="0 0 60 30">

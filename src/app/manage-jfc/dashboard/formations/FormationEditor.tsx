@@ -101,22 +101,22 @@ export default function FormationEditor({ start, editing, onSaved, onCancel }: {
     <form onSubmit={save} className="bg-gray-800 rounded-xl p-4 sm:p-6 grid gap-6 lg:grid-cols-2">
       <div className="space-y-4">
         <h2 className="text-lg font-bold text-white">{editing ? t("formationEdit") : t("formationNew")}</h2>
-        <label className="block text-gray-300 text-sm">{t("formationName")}
+        <label className="block text-white text-sm">{t("formationName")}
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={FORMATION_NAME_MAX} required className={`${ic} mt-1`} />
         </label>
-        <label className="block text-gray-300 text-sm">{t("gameTypeLabel")}
+        <label className="block text-white text-sm">{t("gameTypeLabel")}
           <select value={gameType} onChange={(e) => copy(builtInFormations().find((f) => f.gameType === e.target.value)!)} className={`${ic} mt-1`}>
             {GAME_TYPES.map((type) => <option key={type} value={type}>{t(type)}</option>)}
           </select>
         </label>
         {min < max && (
-          <label className="block text-gray-300 text-sm">{t("teamSizeLabel")}
+          <label className="block text-white text-sm">{t("teamSizeLabel")}
             <select value={slots.length} onChange={(e) => resize(Number(e.target.value))} className={`${ic} mt-1`}>
               {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         )}
-        <label className="block text-gray-300 text-sm">{t("formationStartFrom")}
+        <label className="block text-white text-sm">{t("formationStartFrom")}
           <select value="" onChange={(e) => { const from = builtInFormations().find((f) => f.id === e.target.value); if (from) copy(from); }} className={`${ic} mt-1`}>
             <option value="">—</option>
             {builtInFormations().filter((f) => f.gameType === gameType).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
@@ -136,17 +136,17 @@ export default function FormationEditor({ start, editing, onSaved, onCancel }: {
 
       <div className="max-w-sm w-full mx-auto">
         <FormationPitch slots={slots} selected={selected} onSelect={setSelected} onMove={change} />
-        <p className="text-gray-400 text-xs mt-2">{t("formationMoveHint")}</p>
+        <p className="text-white text-xs mt-2">{t("formationMoveHint")}</p>
         <div className="bg-gray-700/60 rounded-lg p-3 mt-2 min-h-28">
           {!current || selected === null ? (
-            <p className="text-gray-400 text-sm">{t("formationPickHint")}</p>
+            <p className="text-white text-sm">{t("formationPickHint")}</p>
           ) : current.role === "kiper" ? (
-            <p className="text-gray-300 text-sm">{t("formationKeeperHint")}</p>
+            <p className="text-white text-sm">{t("formationKeeperHint")}</p>
           ) : gameType === "futsal" ? (
-            <p className="text-gray-300 text-sm">{t("formationFutsalHint")}</p>
+            <p className="text-white text-sm">{t("formationFutsalHint")}</p>
           ) : (
             <div className="space-y-2">
-              <label className="block text-gray-300 text-sm">{t("position")}
+              <label className="block text-white text-sm">{t("position")}
                 <select value={current.role ?? ""} onChange={(e) => chooseRole(e.target.value)} className={`${ic} mt-1`}>
                   {ROLES[gameType].slice(1).map((r) => <option key={r.role} value={r.role}>{r.name}</option>)}
                   <option value="">{t("positionOther")}</option>

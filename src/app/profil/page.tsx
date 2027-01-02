@@ -59,11 +59,11 @@ export default function ProfilePage() {
         <Link href="/" className="inline-block px-4 py-2 mb-6 rounded-lg text-sm font-medium bg-green-600 hover:bg-green-700 transition">{t("backToHome")}</Link>
         <div className="bg-gray-800 rounded-xl p-6 md:p-8">
           <h1 className="text-2xl font-bold mb-6">{t("profile")}</h1>
-          {!me ? <p className="text-gray-400">{t("loading")}</p> : (
+          {!me ? <p className="text-white">{t("loading")}</p> : (
             <>
-              <p className="text-gray-300 text-sm">{t("username")}</p>
+              <p className="text-white text-sm">{t("username")}</p>
               <p className="text-lg font-semibold break-all">{me.username}</p>
-              <p className="text-xs text-gray-400 mt-1 mb-6">{t("usernameSecret")}</p>
+              <p className="text-xs text-white mt-1 mb-6">{t("usernameSecret")}</p>
               <form onSubmit={handleSave} className="space-y-4">
                 <NameField kind="nickname" value={nickname} onChange={setNickname} current={me.nickname} />
                 {message && <p role="alert" className={`text-sm ${message.ok ? "text-green-400" : "text-red-400"}`}>{apiErrorText(t, message.text, "somethingWrong")}</p>}

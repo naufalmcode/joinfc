@@ -111,7 +111,7 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
       </div>
       {images.length > 0 && (
         <>
-          <p className="text-gray-400 text-xs mt-2">{t("imagesHint")}</p>
+          <p className="text-white text-xs mt-2">{t("imagesHint")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
             {images.map((image) => (
               <div key={image.file} className="bg-gray-700/60 rounded-lg p-2 flex flex-col gap-2">

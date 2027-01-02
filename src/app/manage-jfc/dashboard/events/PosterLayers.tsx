@@ -35,7 +35,7 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
   }
 
   const slider = (label: string, value: number, min: number, max: number, step: number, set: (n: number) => void, shown: string) => (
-    <label className="flex items-center gap-2 text-gray-300 text-xs">
+    <label className="flex items-center gap-2 text-white text-xs">
       <span className="w-28 shrink-0">{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} className="flex-1 min-w-0" onChange={(e) => set(Number(e.target.value))} />
       <span className="w-9 text-right">{shown}</span>
@@ -44,7 +44,7 @@ export default function PosterLayers({ layers, onChange, selected, onSelect }: {
 
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="text-gray-300 text-sm mb-1">{t("layersTitle")}</legend>
+      <legend className="text-white text-sm mb-1">{t("layersTitle")}</legend>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={addText} className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm">+ {t("layerAddText")}</button>
         <label className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm cursor-pointer">

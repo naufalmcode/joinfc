@@ -54,7 +54,7 @@ function getPublicStatusColor(status: string): string {
     case "paid": return "bg-green-800 text-green-300";
     case "production": return "bg-blue-800 text-blue-300";
     case "done": return "bg-emerald-800 text-emerald-300";
-    default: return "bg-gray-600 text-gray-300";
+    default: return "bg-gray-600 text-white";
   }
 }
 
@@ -339,7 +339,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
           )}
           <div className="p-6 md:p-8">
             <h1 className="text-3xl font-bold">{jersey.title}</h1>
-            <p className="text-gray-400 mt-2">{activeRegistrations.length} {t("peopleRegistered")}</p>
+            <p className="text-white mt-2">{activeRegistrations.length} {t("peopleRegistered")}</p>
             {hasPrice && (
               <p className="text-green-400 font-semibold text-lg mt-1">{formatRupiah(jersey.basePrice)}</p>
             )}
@@ -366,7 +366,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                     className={`w-full aspect-square rounded text-xs sm:text-sm font-mono font-bold transition
                       ${taken ? "bg-red-900/50 text-red-500 cursor-pointer" : ""}
                       ${selected ? "bg-green-600 text-white ring-2 ring-green-400" : ""}
-                      ${!taken && !selected ? "bg-gray-700 text-gray-300 hover:bg-green-700 hover:text-white" : ""}
+                      ${!taken && !selected ? "bg-gray-700 text-white hover:bg-green-700 hover:text-white" : ""}
                     `}
                   >
                     {num}
@@ -395,7 +395,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
             {error && <div className="p-4 rounded-lg mb-4 bg-red-900/50 text-red-300">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("registrantName")}</label>
+                <label className="block text-white text-sm mb-1">{t("registrantName")}</label>
                 <input
                   value={form.registrantName}
                   onChange={(e) => setForm((f) => ({ ...f, registrantName: e.target.value }))}
@@ -405,7 +405,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                 />
               </div>
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("nameForJersey")}</label>
+                <label className="block text-white text-sm mb-1">{t("nameForJersey")}</label>
                 <input
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value.toUpperCase() }))}
@@ -415,7 +415,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                 />
               </div>
               <div>
-                <label className="block text-gray-300 text-sm mb-1">{t("phone")}</label>
+                <label className="block text-white text-sm mb-1">{t("phone")}</label>
                 <input
                   type="tel"
                   inputMode="tel"
@@ -434,14 +434,14 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                 />
               </div>
               <div>
-                <label className="block text-gray-300 text-sm mb-2">{t("jerseyTypeLabel")}</label>
+                <label className="block text-white text-sm mb-2">{t("jerseyTypeLabel")}</label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, jerseyType: "player" }))}
                     className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 font-semibold transition ${form.jerseyType === "player"
                       ? "bg-green-600/20 border-green-500 text-green-400"
-                      : "bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500"
+                      : "bg-gray-700 border-gray-600 text-white hover:border-gray-500"
                       }`}
                   >
                     ⚽ {t("jerseyPlayer")}
@@ -451,7 +451,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                     onClick={() => setForm((f) => ({ ...f, jerseyType: "goalkeeper" }))}
                     className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 font-semibold transition ${form.jerseyType === "goalkeeper"
                       ? "bg-blue-600/20 border-blue-500 text-blue-400"
-                      : "bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500"
+                      : "bg-gray-700 border-gray-600 text-white hover:border-gray-500"
                       }`}
                   >
                     🧤 {t("jerseyGoalkeeper")}
@@ -461,7 +461,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
               {/* Item Type Selector */}
               {hasPrice && availableItemTypes.length > 1 && (
                 <div>
-                  <label className="block text-gray-300 text-sm mb-2">{t("itemTypeLabel")}</label>
+                  <label className="block text-white text-sm mb-2">{t("itemTypeLabel")}</label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {availableItemTypes.includes("set") && (
                       <button
@@ -469,7 +469,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                         onClick={() => setForm((f) => ({ ...f, itemType: "set" }))}
                         className={`px-4 py-3 rounded-lg border-2 font-semibold transition text-sm ${form.itemType === "set"
                           ? "bg-green-600/20 border-green-500 text-green-400"
-                          : "bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500"
+                          : "bg-gray-700 border-gray-600 text-white hover:border-gray-500"
                           }`}
                       >
                         👕👟 {t("itemTypeSet")}
@@ -481,7 +481,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                         onClick={() => setForm((f) => ({ ...f, itemType: "shirt", shirtSize: "" }))}
                         className={`px-4 py-3 rounded-lg border-2 font-semibold transition text-sm ${form.itemType === "shirt"
                           ? "bg-green-600/20 border-green-500 text-green-400"
-                          : "bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500"
+                          : "bg-gray-700 border-gray-600 text-white hover:border-gray-500"
                           }`}
                       >
                         👕 {t("itemTypeShirt")}
@@ -493,7 +493,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                         onClick={() => setForm((f) => ({ ...f, itemType: "shorts", shirtSize: "" }))}
                         className={`px-4 py-3 rounded-lg border-2 font-semibold transition text-sm ${form.itemType === "shorts"
                           ? "bg-green-600/20 border-green-500 text-green-400"
-                          : "bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500"
+                          : "bg-gray-700 border-gray-600 text-white hover:border-gray-500"
                           }`}
                       >
                         👟 {t("itemTypeShorts")}
@@ -504,7 +504,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
               )}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-300 text-sm mb-1">{t("jerseyNumber")}</label>
+                  <label className="block text-white text-sm mb-1">{t("jerseyNumber")}</label>
                   <input
                     type="number"
                     min={0}
@@ -517,7 +517,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-300 text-sm mb-1">{t("size")}</label>
+                  <label className="block text-white text-sm mb-1">{t("size")}</label>
                   <select
                     value={form.size}
                     onChange={(e) => {
@@ -539,7 +539,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
               </div>
               {hasPrice && form.itemType === "set" && availableCustomShirtSizes.filter((s) => SIZES.indexOf(s) > SIZES.indexOf(form.size)).length > 0 && (
                 <div>
-                  <label className="block text-gray-300 text-sm mb-1">{t("customShirtSizeLabel")}</label>
+                  <label className="block text-white text-sm mb-1">{t("customShirtSizeLabel")}</label>
                   <select
                     value={form.shirtSize}
                     onChange={(e) => setForm((f) => ({ ...f, shirtSize: e.target.value }))}
@@ -552,14 +552,14 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                         <option key={size} value={size}>{size}</option>
                       ))}
                   </select>
-                  <p className="text-gray-500 text-xs mt-1">{t("customShirtSizeHint")}</p>
+                  <p className="text-white text-xs mt-1">{t("customShirtSizeHint")}</p>
                 </div>
               )}
               {/* Price Summary */}
               {hasPrice && (
                 <div className="p-4 bg-gray-700/50 rounded-lg border border-gray-600">
                   {form.itemType === "set" && form.shirtSize && form.shirtSize !== form.size && (
-                    <div className="flex justify-between text-sm text-gray-300 mb-2">
+                    <div className="flex justify-between text-sm text-white mb-2">
                       <span>{t("customShirtSizeLabel")}</span>
                       <span>{form.shirtSize}</span>
                     </div>
@@ -590,7 +590,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
           <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 className="text-xl font-bold">{t("registered")} ({activeRegistrations.length})</h2>
-              <div className="flex items-center gap-2 text-sm text-gray-300">
+              <div className="flex items-center gap-2 text-sm text-white">
                 <span>{t("sortBy")}:</span>
                 {([
                   ["status", t("sortStatus")],
@@ -606,7 +606,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                       className={`px-3 py-1.5 rounded-lg border transition ${
                         active
                           ? "bg-green-600 border-green-500 text-white"
-                          : "bg-gray-700 border-gray-600 text-gray-300 hover:text-white"
+                          : "bg-gray-700 border-gray-600 text-white hover:text-white"
                       }`}
                     >
                       {label}
@@ -623,12 +623,12 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                     <span className="w-10 h-10 flex items-center justify-center bg-green-600 text-white rounded font-mono font-bold flex-shrink-0">{r.number}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-white text-sm font-medium">{r.name}</p>
-                      <p className="text-gray-300 text-xs">
+                      <p className="text-white text-xs">
                         {t("size")}: {r.size}
                         {r.shirtSize ? ` · ${t("customShirtSizeLabel")}: ${r.shirtSize}` : ""}
                         {r.itemType && r.itemType !== "set" ? ` · ${r.itemType === "shirt" ? t("itemTypeShirt") : t("itemTypeShorts")}` : ""}
                       </p>
-                      <p className="text-gray-300 text-[10px] mt-0.5">{formatStoredWib(r.createdAt, "dd MMMM yyyy HH:mm", locale === "id" ? idLocale : enUS)}</p>
+                      <p className="text-white text-[10px] mt-0.5">{formatStoredWib(r.createdAt, "dd MMMM yyyy HH:mm", locale === "id" ? idLocale : enUS)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ml-13 sm:ml-0">
@@ -638,7 +638,7 @@ export default function JerseyPage({ params }: { params: Promise<{ slug: string 
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${getPublicStatusColor(r.paymentStatus)}`}>
                       {r.paymentStatus === "paid" ? "Lunas" : r.paymentStatus === "dp" ? "DP" : r.paymentStatus === "production" ? "Produksi" : r.paymentStatus === "done" ? "Selesai" : "Terdaftar"}
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${r.jerseyType === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-gray-300"
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${r.jerseyType === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-white"
                       }`}>
                       {r.jerseyType === "goalkeeper" ? "🧤 " + t("jerseyGoalkeeper") : "⚽ " + t("jerseyPlayer")}
                     </span>

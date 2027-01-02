@@ -18,7 +18,7 @@ export default function UploadProgressBar({ progress }: Props) {
 
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
+      <div className="flex items-center justify-between text-xs text-white mb-1">
         <span>{label}</span>
         <span>{progress.percent}%</span>
       </div>

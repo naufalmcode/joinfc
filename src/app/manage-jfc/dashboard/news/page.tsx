@@ -155,8 +155,8 @@ export default function NewsPage() {
           required
         />
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("imageMultipleOptional")}</label>
-          <p className="text-gray-500 text-xs mb-2">{t("recommendNewsImageSize")}</p>
+          <label className="block text-white text-sm mb-1">{t("imageMultipleOptional")}</label>
+          <p className="text-white text-xs mb-2">{t("recommendNewsImageSize")}</p>
           <label className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg cursor-pointer transition">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             {t("chooseFile")}
@@ -217,14 +217,14 @@ export default function NewsPage() {
                   <img key={idx} src={url} alt="" className="w-full sm:w-24 h-40 sm:h-16 object-cover rounded" />
                 ))}
                 {n.imageUrls.length > 2 && (
-                  <div className="w-16 h-16 rounded bg-gray-700 flex items-center justify-center text-gray-400 text-xs">+{n.imageUrls.length - 2}</div>
+                  <div className="w-16 h-16 rounded bg-gray-700 flex items-center justify-center text-white text-xs">+{n.imageUrls.length - 2}</div>
                 )}
               </div>
             )}
             <div className="flex-1 min-w-0">
               <h3 className="text-white font-semibold">{n.title}</h3>
-              <p className="text-gray-400 text-sm mt-1 line-clamp-2">{n.content}</p>
-              <p className="text-gray-500 text-xs mt-1">{formatStoredWib(n.createdAt, "yyyy/MM/dd")}</p>
+              <p className="text-white text-sm mt-1 line-clamp-2">{n.content}</p>
+              <p className="text-white text-xs mt-1">{formatStoredWib(n.createdAt, "yyyy/MM/dd")}</p>
             </div>
             <div className="flex gap-2 flex-shrink-0">
               <button onClick={() => handleEdit(n)} className="px-3 py-1 bg-blue-600 text-white rounded text-sm">{t("edit")}</button>
@@ -232,7 +232,7 @@ export default function NewsPage() {
             </div>
           </div>
         ))}
-        {newsList.length === 0 && <p className="text-gray-500">{t("noNewsYet")}</p>}
+        {newsList.length === 0 && <p className="text-white">{t("noNewsYet")}</p>}
       </div>
 
       <ConfirmModal

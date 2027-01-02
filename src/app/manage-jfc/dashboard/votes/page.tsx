@@ -156,7 +156,7 @@ export default function VotesPage() {
           {editing ? t("editVote") : t("createVote")}
         </h2>
         <div>
-          <label className="block text-sm text-gray-300 mb-1">{t("voteTitle")}</label>
+          <label className="block text-sm text-white mb-1">{t("voteTitle")}</label>
           <input
             type="text"
             value={title}
@@ -169,7 +169,7 @@ export default function VotesPage() {
         </div>
 
         <div>
-          <label className="block text-sm text-gray-300 mb-2">{t("voteOptions")}</label>
+          <label className="block text-sm text-white mb-2">{t("voteOptions")}</label>
           <div className="space-y-3">
             {options.map((opt, i) => (
               <div key={i} className="flex gap-3 items-start bg-gray-700 rounded-lg p-3">
@@ -204,7 +204,7 @@ export default function VotesPage() {
                           className="hidden"
                         />
                       </label>
-                      <p className="text-xs text-gray-500 mt-1">{t("recommendVoteImageSize")}</p>
+                      <p className="text-xs text-white mt-1">{t("recommendVoteImageSize")}</p>
                     </div>
                   )}
                 </div>
@@ -223,7 +223,7 @@ export default function VotesPage() {
           <button
             type="button"
             onClick={addOption}
-            className="mt-3 px-4 py-2 text-sm rounded-lg border border-dashed border-gray-500 text-gray-300 hover:border-gray-400 hover:text-white transition"
+            className="mt-3 px-4 py-2 text-sm rounded-lg border border-dashed border-gray-500 text-white hover:border-gray-400 hover:text-white transition"
           >
             + {t("addOption")}
           </button>
@@ -269,7 +269,7 @@ export default function VotesPage() {
                   <span className={`text-xs px-2 py-1 rounded ${vote.status === "open" ? "bg-green-600" : "bg-red-600"} text-white`}>
                     {vote.status === "open" ? t("statusOpen") : t("statusClosed")}
                   </span>
-                  <span className="text-xs text-gray-400 ml-2">{t("totalVotes")}: {totalVotes}</span>
+                  <span className="text-xs text-white ml-2">{t("totalVotes")}: {totalVotes}</span>
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   <button
@@ -308,7 +308,7 @@ export default function VotesPage() {
                           style={{ width: `${percent}%`, backgroundColor: primary }}
                         />
                       </div>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-white mt-1">
                         {opt._count.responses} {t("voteCount")} ({percent}%)
                       </p>
                     </div>
@@ -319,7 +319,7 @@ export default function VotesPage() {
           );
         })}
         {votes.length === 0 && (
-          <p className="text-gray-500 text-center py-8">{t("noVotesYet")}</p>
+          <p className="text-white text-center py-8">{t("noVotesYet")}</p>
         )}
       </div>
 

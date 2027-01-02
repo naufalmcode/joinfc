@@ -292,14 +292,14 @@ export default function JerseysPage() {
 
   function getStatusColor(status: string): string {
     switch (status) {
-      case "registered": return "bg-gray-600 text-gray-300";
+      case "registered": return "bg-gray-600 text-white";
       case "dp": return "bg-yellow-700 text-yellow-200";
       case "paid": return "bg-green-700 text-green-200";
       case "cancel": return "bg-red-700 text-red-200";
       case "dropped": return "bg-red-900 text-red-300";
       case "production": return "bg-blue-700 text-blue-200";
       case "done": return "bg-emerald-700 text-emerald-200";
-      default: return "bg-gray-600 text-gray-300";
+      default: return "bg-gray-600 text-white";
     }
   }
 
@@ -394,8 +394,8 @@ export default function JerseysPage() {
         <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
           placeholder={t("jerseyName")} className="w-full px-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" required />
         <div>
-          <label className="block text-gray-300 text-sm mb-1">{t("uploadDesign")}</label>
-          <p className="text-gray-500 text-xs mb-2">{t("recommendDesignSize")}</p>
+          <label className="block text-white text-sm mb-1">{t("uploadDesign")}</label>
+          <p className="text-white text-xs mb-2">{t("recommendDesignSize")}</p>
           <label className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg cursor-pointer transition">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             {t("chooseFile")}
@@ -424,22 +424,22 @@ export default function JerseysPage() {
         <div className="border-t border-gray-700 pt-4 mt-4">
           <h3 className="text-white font-semibold mb-3">{t("jerseyPricing")}</h3>
           <div>
-            <label className="block text-gray-300 text-sm mb-1">{t("normalPrice")}</label>
+            <label className="block text-white text-sm mb-1">{t("normalPrice")}</label>
             <div className="relative w-full sm:w-64">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">Rp</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white text-sm">Rp</span>
               <input type="text" inputMode="numeric" value={formatNumber(form.basePrice)} onChange={(e) => setForm((f) => ({ ...f, basePrice: parseNumber(e.target.value) }))}
                 placeholder="200.000" className="w-full pl-10 pr-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input" />
             </div>
-            <p className="text-gray-500 text-xs mt-1">{t("normalPriceHint")}</p>
+            <p className="text-white text-xs mt-1">{t("normalPriceHint")}</p>
           </div>
           <div className="mt-4">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-gray-300 text-sm font-medium">{t("sizeSurchargeLabel")}</label>
+              <label className="text-white text-sm font-medium">{t("sizeSurchargeLabel")}</label>
               <button type="button" onClick={() => setForm((f) => ({ ...f, surchargeList: [...f.surchargeList, { size: "XXL", itemType: "set", surcharge: 0 }] }))}
                 className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm transition">{t("addMore")}</button>
             </div>
             {form.surchargeList.length === 0 ? (
-              <p className="text-gray-500 text-sm">{t("noSurchargesYet")}</p>
+              <p className="text-white text-sm">{t("noSurchargesYet")}</p>
             ) : (
               <div className="space-y-2">
                 {form.surchargeList.map((item, idx) => (
@@ -449,10 +449,10 @@ export default function JerseysPage() {
                     }} className="px-3 py-2 bg-gray-700 text-white rounded border border-gray-600 text-sm admin-input">
                       {SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
-                    {/* <span className="px-3 py-2 text-gray-400 text-xs whitespace-nowrap">harga 1 stel</span> */}
+                    {/* <span className="px-3 py-2 text-white text-xs whitespace-nowrap">harga 1 stel</span> */}
                     <div className="flex-1">
                       <div className="relative w-full">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">Rp</span>
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white text-xs">Rp</span>
                         <input type="text" inputMode="numeric" value={formatNumber(item.surcharge)} onChange={(e) => {
                           setForm((f) => { const list = [...f.surchargeList]; list[idx] = { ...list[idx], surcharge: parseNumber(e.target.value) }; return { ...f, surchargeList: list }; });
                         }} placeholder="50.000" className="w-full pl-8 pr-3 py-2 bg-gray-700 text-white rounded border border-gray-600 text-sm admin-input" />
@@ -467,12 +467,12 @@ export default function JerseysPage() {
           </div>
           <div className="mt-4 border-t border-gray-700 pt-4">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-gray-300 text-sm font-medium">{t("shirtSizeSurchargeLabel")}</label>
+              <label className="text-white text-sm font-medium">{t("shirtSizeSurchargeLabel")}</label>
               <button type="button" onClick={() => setForm((f) => ({ ...f, shirtSizeSurchargeList: [...f.shirtSizeSurchargeList, { shirtSize: "XXL", surcharge: 0 }] }))}
                 className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm transition">{t("addMore")}</button>
             </div>
             {form.shirtSizeSurchargeList.length === 0 ? (
-              <p className="text-gray-500 text-sm">{t("noShirtSurchargesYet")}</p>
+              <p className="text-white text-sm">{t("noShirtSurchargesYet")}</p>
             ) : (
               <div className="space-y-2">
                 {form.shirtSizeSurchargeList.map((item, idx) => (
@@ -484,7 +484,7 @@ export default function JerseysPage() {
                     </select>
                     <div className="flex-1">
                       <div className="relative w-full">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">Rp</span>
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-white text-xs">Rp</span>
                         <input type="text" inputMode="numeric" value={formatNumber(item.surcharge)} onChange={(e) => {
                           setForm((f) => { const list = [...f.shirtSizeSurchargeList]; list[idx] = { ...list[idx], surcharge: parseNumber(e.target.value) }; return { ...f, shirtSizeSurchargeList: list }; });
                         }} placeholder="25.000" className="w-full pl-8 pr-3 py-2 bg-gray-700 text-white rounded border border-gray-600 text-sm admin-input" />
@@ -536,7 +536,7 @@ export default function JerseysPage() {
                       <img key={idx} src={url} alt="" className="w-24 h-24 object-cover rounded" />
                     ))}
                     {j.designUrls.length > 3 && (
-                      <div className="w-24 h-24 rounded bg-gray-700 flex items-center justify-center text-gray-400 text-sm">+{j.designUrls.length - 3}</div>
+                      <div className="w-24 h-24 rounded bg-gray-700 flex items-center justify-center text-white text-sm">+{j.designUrls.length - 3}</div>
                     )}
                   </div>
                 )}
@@ -558,7 +558,7 @@ export default function JerseysPage() {
                       <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-600/70 text-white">🙈 {t("hidePublic")}</span>
                     )}
                   </div>
-                  <p className="text-gray-400 text-sm mt-1">{t("registrantsCount")}: {j._count?.registrations ?? j.registrations?.length ?? 0}</p>
+                  <p className="text-white text-sm mt-1">{t("registrantsCount")}: {j._count?.registrations ?? j.registrations?.length ?? 0}</p>
                   {j.basePrice > 0 && <p className="text-green-400 text-sm mt-1">{t("priceLabel")}: {formatRupiah(j.basePrice)}</p>}
                   <p className="text-blue-400 text-sm mt-1">
                     Link: <code className="bg-gray-700 px-2 py-0.5 rounded">/jersey/{j.slug}</code>
@@ -615,18 +615,18 @@ export default function JerseysPage() {
                   </button>
                 </div>
                 {!viewRegistrations[j.id] ? (
-                  <p className="text-gray-400 text-sm">{t("loading")}</p>
+                  <p className="text-white text-sm">{t("loading")}</p>
                 ) : viewRegistrations[j.id].length === 0 ? (
-                  <p className="text-gray-500 text-sm">{t("noRegistrantsYet")}</p>
+                  <p className="text-white text-sm">{t("noRegistrantsYet")}</p>
                 ) : (
                   <div className="overflow-x-auto -mx-6 px-6">
                     <table className="w-full text-sm min-w-[800px]">
-                      <thead><tr className="text-gray-400 text-left">
+                      <thead><tr className="text-white text-left">
                         <th className="py-1">#</th><th>{t("registrantCol")}</th><th>{t("jerseyName2")}</th><th>{t("phoneCol")}</th><th>{t("numberCol")}</th><th>{t("sizeCol")}</th><th>{t("shirtSizeCol")}</th><th>{t("typeCol")}</th><th>{t("itemCol")}</th><th>{t("priceCol")}</th><th>{t("statusCol")}</th><th>{t("actions")}</th>
                       </tr></thead>
                       <tbody>
                         {viewRegistrations[j.id].map((r, i) => (
-                          <tr key={r.id} className="text-gray-300 border-t border-gray-700">
+                          <tr key={r.id} className="text-white border-t border-gray-700">
                             <td className="py-1">{i + 1}</td>
                             {editingReg === r.id ? (
                               <>
@@ -664,7 +664,7 @@ export default function JerseysPage() {
                                         <option value="">-</option>
                                         {validShirtSizes.map((s) => <option key={s} value={s}>{s}</option>)}
                                       </select>
-                                    ) : <span className="text-gray-500 text-xs">-</span>;
+                                    ) : <span className="text-white text-xs">-</span>;
                                   })()}
                                 </td>
                                 <td>
@@ -675,12 +675,12 @@ export default function JerseysPage() {
                                   </select>
                                 </td>
                                 <td>
-                                  <span className="text-xs text-gray-400">
+                                  <span className="text-xs text-white">
                                     {(editRegForm.itemType || r.itemType) === "shirt" ? `👕 ${t("itemTypeShirt")}` : (editRegForm.itemType || r.itemType) === "shorts" ? `👟 ${t("itemTypeShorts")}` : `👕👟 ${t("setLabel")}`}
                                   </span>
                                 </td>
                                 <td>
-                                  {(editRegForm.totalPrice ?? 0) > 0 ? <span className="text-green-400 font-medium">{formatRupiah(editRegForm.totalPrice ?? 0)}</span> : <span className="text-gray-500">-</span>}
+                                  {(editRegForm.totalPrice ?? 0) > 0 ? <span className="text-green-400 font-medium">{formatRupiah(editRegForm.totalPrice ?? 0)}</span> : <span className="text-white">-</span>}
                                 </td>
                                 <td>
                                   <select value={editRegForm.paymentStatus ?? "registered"} onChange={(e) => setEditRegForm((f) => ({ ...f, paymentStatus: e.target.value }))} className={`px-1 py-0.5 rounded text-xs ${getStatusColor(editRegForm.paymentStatus ?? "registered")}`}>
@@ -701,17 +701,17 @@ export default function JerseysPage() {
                                 <td>{r.size}</td>
                                 <td>{r.shirtSize || "-"}</td>
                                 <td>
-                                  <span className={`px-2 py-0.5 rounded text-xs ${r.jerseyType === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-gray-300"}`}>
+                                  <span className={`px-2 py-0.5 rounded text-xs ${r.jerseyType === "goalkeeper" ? "bg-blue-800 text-blue-300" : "bg-gray-600 text-white"}`}>
                                     {r.jerseyType === "goalkeeper" ? `🧤 ${t("goalkeeper")}` : `⚽ ${t("player")}`}
                                   </span>
                                 </td>
                                 <td>
-                                  <span className="text-xs text-gray-400">
+                                  <span className="text-xs text-white">
                                     {r.itemType === "shirt" ? `👕 ${t("itemTypeShirt")}` : r.itemType === "shorts" ? `👟 ${t("itemTypeShorts")}` : `👕👟 ${t("setLabel")}`}
                                   </span>
                                 </td>
                                 <td>
-                                  {r.totalPrice > 0 ? <span className="text-green-400 font-medium">{formatRupiah(r.totalPrice)}</span> : <span className="text-gray-500">-</span>}
+                                  {r.totalPrice > 0 ? <span className="text-green-400 font-medium">{formatRupiah(r.totalPrice)}</span> : <span className="text-white">-</span>}
                                 </td>
                                 <td>
                                   <select value={r.paymentStatus || "registered"} onChange={(e) => updatePaymentStatus(r.id, j.id, e.target.value)}
@@ -735,7 +735,7 @@ export default function JerseysPage() {
             )}
           </div>
         ))}
-        {jerseys.length === 0 && <p className="text-gray-500">{t("noJerseysYet")}</p>}
+        {jerseys.length === 0 && <p className="text-white">{t("noJerseysYet")}</p>}
       </div>
 
       <ConfirmModal
@@ -754,13 +754,13 @@ export default function JerseysPage() {
           <div className="bg-gray-800 rounded-xl p-6 w-full max-w-sm mx-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white text-lg font-semibold">{t("selectColumns")}</h3>
-              <button onClick={() => setShowReportConfig(null)} className="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+              <button onClick={() => setShowReportConfig(null)} className="text-white hover:text-white text-xl leading-none">&times;</button>
             </div>
             <div className="space-y-2">
               {REPORT_COLUMNS.map((col) => {
                 const selected = reportColumns[showReportConfig] || DEFAULT_REPORT_COLS;
                 return (
-                  <label key={col.key} className="flex items-center gap-3 text-gray-300 text-sm cursor-pointer hover:text-white py-1">
+                  <label key={col.key} className="flex items-center gap-3 text-white text-sm cursor-pointer hover:text-white py-1">
                     <input type="checkbox" checked={selected.includes(col.key)}
                       onChange={() => toggleReportColumn(showReportConfig, col.key)}
                       className="rounded w-4 h-4" />

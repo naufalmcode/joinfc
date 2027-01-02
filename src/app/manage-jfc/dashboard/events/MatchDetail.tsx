@@ -169,7 +169,7 @@ export default function MatchDetail({
 
   const member = (r: EventReg, numbers: Map<string, number>) => (
     <span key={r.id}>
-      <span className="text-gray-400">#{numbers.get(r.id)}</span> {r.name}
+      <span className="text-white">#{numbers.get(r.id)}</span> {r.name}
       {grouped.has(r.id) && <GroupBadge group={r.groupNumber!} label={t("groupLabel")} />}
     </span>
   );
@@ -182,13 +182,13 @@ export default function MatchDetail({
         <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
         <div className="mb-3"><AddPlayer ev={ev} onAdded={onChanged} /></div>
         {ev.registrations.length === 0 ? (
-          <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
+          <p className="text-white text-sm">{t("noRegistrations")}</p>
         ) : (
           <div className="overflow-x-auto -mx-6 px-6">
             {moveError && <p role="alert" className="text-red-400 text-sm mb-2">{moveError}</p>}
             <table className="w-full text-sm min-w-[800px] [&_th]:px-2 [&_td]:px-2 [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="text-gray-400 text-left">
+                <tr className="text-white text-left">
                   <th className="py-1">{t("groupLabel")}</th>
                   <th className="py-1">#</th>
                   <th className="py-1">{t("name")}</th>
@@ -205,7 +205,7 @@ export default function MatchDetail({
                   const prefs = parsePrefs(r.positionPrefs);
                   const rank = r.assignedPosition ? prefs.indexOf(r.assignedPosition) : -1;
                   return (
-                    <tr key={r.id} className={`border-t border-gray-700 align-top ${gone ? "text-gray-500" : "text-gray-300"}`}>
+                    <tr key={r.id} className={`border-t border-gray-700 align-top ${gone ? "text-gray-500" : "text-white"}`}>
                       <td className="py-1.5">
                         {gone ? null : grouped.has(r.id) ? <GroupBadge group={r.groupNumber!} label={t("groupLabel")} /> : (
                           <input type="checkbox" checked={selected.includes(r.id)} aria-label={`${t("groupPick")} ${r.name}`}
@@ -214,7 +214,7 @@ export default function MatchDetail({
                         )}
                       </td>
                       <td className="py-1.5">{i + 1}</td>
-                      <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-gray-400">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
+                      <td className="py-1.5">{r.name}{r.invitedBy && <span className="block text-[11px] text-white">{t("invitedByShort")}: {r.invitedBy}</span>}</td>
                       <td className="py-1.5">{r.phone || "-"}</td>
                       <td className="py-1.5 text-xs">
                         {gone ? prefs.map(posName).join(", ") || "-" : (
@@ -225,7 +225,7 @@ export default function MatchDetail({
                       </td>
                       <td className="py-1.5">
                         <PaymentSelect status={r.status} paymentStatus={r.paymentStatus} onChange={(choice) => onPayment(r.id, choice)} />
-                        {r.paidAt && <div className="text-[10px] text-gray-400 mt-0.5">{formatStoredWib(r.paidAt, "yyyy/MM/dd HH:mm")}</div>}
+                        {r.paidAt && <div className="text-[10px] text-white mt-0.5">{formatStoredWib(r.paidAt, "yyyy/MM/dd HH:mm")}</div>}
                       </td>
                       <td className="py-1.5 text-xs">
                         {r.teamNumber !== null ? (
@@ -257,7 +257,7 @@ export default function MatchDetail({
       {regs.length > 1 && (
         <div>
           <h4 className="text-white font-semibold">{t("groupsTitle")}</h4>
-          <p className="text-gray-400 text-sm mb-3">{t("groupsHint")}</p>
+          <p className="text-white text-sm mb-3">{t("groupsHint")}</p>
           {picked.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <button type="button" disabled={saving || picked.length < 2} onClick={() => saveGroups([...memberIds, picked])}
@@ -278,15 +278,15 @@ export default function MatchDetail({
               <li key={g.number} className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-white font-medium">{t("groupLabel")} {groupLetter(g.number)} ({g.members.length}):</span>
                 {g.members.map((r) => (
-                  <span key={r.id} className="inline-flex items-center gap-1 bg-gray-700 text-gray-200 rounded px-2 py-0.5">
+                  <span key={r.id} className="inline-flex items-center gap-1 bg-gray-700 text-white rounded px-2 py-0.5">
                     {r.name}
                     <button type="button" disabled={saving} aria-label={`${t("groupRemove")} ${r.name}`} title={t("groupRemove")}
                       onClick={() => saveGroups(memberIds.map((ids) => ids.filter((id) => id !== r.id)))}
-                      className="text-gray-400 hover:text-white px-1">✕</button>
+                      className="text-white hover:text-white px-1">✕</button>
                   </span>
                 ))}
                 <button type="button" disabled={saving} onClick={() => saveGroups(memberIds.filter((_, j) => j !== i))}
-                  className="text-gray-400 hover:text-white underline text-xs">{t("groupDisband")}</button>
+                  className="text-white hover:text-white underline text-xs">{t("groupDisband")}</button>
               </li>
             ))}
           </ul>
@@ -309,7 +309,7 @@ export default function MatchDetail({
         )}
         <div className="flex flex-wrap items-center gap-3 mb-3">
           {ev.teamCount > 1 && (
-            <label className="flex items-center gap-2 text-sm text-gray-300">
+            <label className="flex items-center gap-2 text-sm text-white">
               {t("fillOrderLabel")}
               <select value={order} onChange={(e) => setOrder(e.target.value === "random" ? "random" : "ordered")}
                 className="px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
@@ -326,9 +326,9 @@ export default function MatchDetail({
           </select>
           {captains === "pick" && (
             <div className="w-full space-y-2">
-              <p className="text-xs text-gray-400">{t("captainPickHint")}</p>
+              <p className="text-xs text-white">{t("captainPickHint")}</p>
               {teams.map((team, i) => (
-                <label key={i} className="flex items-center gap-2 text-sm text-gray-300">
+                <label key={i} className="flex items-center gap-2 text-sm text-white">
                   <span className="w-4 h-4 shrink-0 rounded-full border border-gray-500" style={{ backgroundColor: team.color }} />
                   <span className="w-20 shrink-0 truncate">{team.name || `${t("teamLabel")} ${i + 1}`}</span>
                   <select value={captainPicks[i] ?? ""} onChange={(e) => setCaptainPicks(Array.from({ length: ev.teamCount }, (_, n) => (n === i ? e.target.value : captainPicks[n] ?? "")))}
@@ -360,11 +360,11 @@ export default function MatchDetail({
         {ev.teamCount > 1 && (
           <div className="mb-4">
             <h4 className="text-white font-semibold">{t("teamInfoTitle")}</h4>
-            <p className="text-gray-400 text-sm mb-2">{t("teamInfoHint")}</p>
+            <p className="text-white text-sm mb-2">{t("teamInfoHint")}</p>
             <div className="space-y-2 max-w-md">
               {teams.map((team, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <span className="w-5 shrink-0 text-right text-sm text-gray-400">{i + 1}.</span>
+                  <span className="w-5 shrink-0 text-right text-sm text-white">{i + 1}.</span>
                   <label className="relative w-9 h-9 shrink-0 rounded-full border-2 border-white/80 cursor-pointer" style={{ backgroundColor: team.color }}
                     title={t("teamColor")}>
                     <input type="color" value={team.color} onChange={(e) => editTeam(i, { color: e.target.value })}
@@ -387,7 +387,7 @@ export default function MatchDetail({
         {teamsError && <p role="alert" className="text-red-400 text-sm mb-3">{teamsError}</p>}
 
         {!hasTeams ? (
-          <p className="text-gray-500 text-sm">{t("notSplitYet")}</p>
+          <p className="text-white text-sm">{t("notSplitYet")}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {Array.from({ length: ev.teamCount }, (_, i) => i + 1).map((team) => {
@@ -422,8 +422,8 @@ export default function MatchDetail({
                   </label>
                   {rows.map(([label, members], i) => (
                     <div key={i} className="text-sm mb-1">
-                      <span className="text-gray-400">{label}:</span>{" "}
-                      <span className="text-gray-200">{list(members, numbers)}</span>
+                      <span className="text-white">{label}:</span>{" "}
+                      <span className="text-white">{list(members, numbers)}</span>
                     </div>
                   ))}
                   <TeamNumbers members={inTeam} numbers={numbers} custom={teams[team - 1].numbers ?? {}} disabled={savingTeams}

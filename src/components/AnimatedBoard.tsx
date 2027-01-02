@@ -88,7 +88,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
       <div className="flex flex-wrap justify-center gap-2 mb-3">
         {chapters.map((c, i) => (
           <button key={c.key} type="button" aria-pressed={i === chapter} onClick={() => { setPlace([i, 0]); setPlaying(true); }}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium ${i === chapter ? "bg-yellow-400 text-gray-900" : "bg-gray-700 text-gray-200 hover:bg-gray-600"}`}>
+            className={`px-3 py-1.5 rounded-full text-xs font-medium ${i === chapter ? "bg-yellow-400 text-gray-900" : "bg-gray-700 text-white hover:bg-gray-600"}`}>
             {i + 1}. {c.title}
           </button>
         ))}
@@ -142,7 +142,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
 
       {/* Room for the longest sentence, so that the buttons stay where they are */}
       <div aria-live="polite" className={`mt-3 rounded-lg p-3 min-h-[104px] ${tone}`}>
-        <div className="flex items-center justify-between gap-2 text-xs text-gray-300">
+        <div className="flex items-center justify-between gap-2 text-xs text-white">
           <span className="font-semibold">{title}</span>
           <span className="flex gap-1" aria-hidden="true">
             {steps.map((_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i <= index ? "bg-yellow-400" : "bg-gray-500"}`} />)}
@@ -161,7 +161,7 @@ export default function AnimatedBoard({ chapters, zones = [], labels = [] }: { c
         <button type="button" onClick={() => go(1)} disabled={atEnd} className="py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-sm disabled:opacity-40">{t("guideNext")} →</button>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs text-gray-300" aria-hidden="true">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs text-white" aria-hidden="true">
         <span><span className="text-yellow-400">●</span> {t("guideYou")}</span>
         <span><span className="text-blue-500">●</span> {t("guideMate")}</span>
         <span><span className="text-red-500">▲</span> {t("guideFoe")}</span>

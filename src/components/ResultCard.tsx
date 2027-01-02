@@ -12,8 +12,8 @@ export default function ResultCard({ result, opponent, teamInfo }: { result: str
   const [left, right] = sideNames(opponent, parseTeamInfo(teamInfo, 2), t("teamLabel"));
 
   return (
-    <div className="bg-gray-700 rounded-lg p-3 mt-3 text-sm text-gray-200">
-      <p className="text-gray-400">{t("resultTitle")}</p>
+    <div className="bg-gray-700 rounded-lg p-3 mt-3 text-sm text-white">
+      <p className="text-white">{t("resultTitle")}</p>
       {(parsed.home !== null || parsed.away !== null) && (
         <p className="text-white text-lg font-bold">{left} {parsed.home ?? "-"} : {parsed.away ?? "-"} {right}</p>
       )}

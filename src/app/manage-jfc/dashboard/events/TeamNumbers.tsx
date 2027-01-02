@@ -41,7 +41,7 @@ export default function TeamNumbers({ members, numbers, custom, disabled, onSave
   return (
     <details className="mt-2 text-sm">
       <summary className="cursor-pointer text-blue-300">👕 {t("shirtNumbersEdit")}</summary>
-      <p className="text-xs text-gray-400 my-1">{t("shirtNumbersHint")}</p>
+      <p className="text-xs text-white my-1">{t("shirtNumbersHint")}</p>
       <ul className="space-y-1">
         {sorted.map((m) => (
           <li key={m.id} className="flex items-center gap-2">
@@ -50,7 +50,7 @@ export default function TeamNumbers({ members, numbers, custom, disabled, onSave
               defaultValue={numbers.get(m.id)} aria-label={`${t("shirtNumber")} ${m.name}`}
               onBlur={(e) => change(m.id, e.target)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
               className="w-16 px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 admin-input" />
-            <span className="min-w-0 break-words text-gray-200">{m.name}</span>
+            <span className="min-w-0 break-words text-white">{m.name}</span>
           </li>
         ))}
       </ul>

@@ -62,7 +62,7 @@ export default function AddPlayer({ ev, onAdded }: { ev: EventItem; onAdded: () 
       onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
     <form onSubmit={submit} className="max-w-md mx-auto mt-10 bg-gray-800 rounded-xl p-5 space-y-3">
       <h2 className="text-white font-bold text-lg">{t("guestTitle")}</h2>
-      <p className="text-gray-400 text-xs">{t("guestHint")}</p>
+      <p className="text-white text-xs">{t("guestHint")}</p>
       <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} maxLength={30} required autoFocus
         placeholder={t("name")} aria-label={t("name")} className={`${ic} w-full`} />
       <select value={form.position} onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))} aria-label={t("position")} className={`${ic} w-full`}>
@@ -78,7 +78,7 @@ export default function AddPlayer({ ev, onAdded }: { ev: EventItem; onAdded: () 
             </>
           )}
       </select>
-      <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
         <input type="checkbox" checked={form.paid} onChange={(e) => setForm((f) => ({ ...f, paid: e.target.checked }))} className="w-4 h-4" />
         {t("paid")}
       </label>

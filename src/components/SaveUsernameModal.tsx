@@ -14,10 +14,10 @@ export default function SaveUsernameModal({ username, onDone }: { username: stri
       <div role="dialog" aria-modal="true" aria-labelledby="save-username-title"
         className="bg-gray-800 border border-gray-700 rounded-xl shadow-2xl p-6 max-w-md w-full text-white">
         <h2 id="save-username-title" className="text-xl font-bold">✅ {t("accountCreated")}</h2>
-        <p className="text-gray-300 text-sm mt-1">{t("rememberUsername")}</p>
+        <p className="text-white text-sm mt-1">{t("rememberUsername")}</p>
 
         <div className="mt-4 bg-gray-900 border border-gray-600 rounded-lg p-4 text-center">
-          <p className="text-gray-400 text-xs">{t("username")}</p>
+          <p className="text-white text-xs">{t("username")}</p>
           <p className="text-2xl font-bold font-mono break-all select-all mt-1">{username}</p>
         </div>
         <button type="button" autoFocus onClick={async () => setCopied(await copyText(username))}

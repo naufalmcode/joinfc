@@ -8,7 +8,7 @@ const STEPS = ["guideStep1", "guideStep2", "guideStep3", "guideStep4", "guideSte
 export default function MatchRules() {
   const { t } = useI18n();
   return (
-    <ol className="list-decimal list-outside pl-5 space-y-1 text-sm text-gray-300">
+    <ol className="list-decimal list-outside pl-5 space-y-1 text-sm text-white">
       {STEPS.map((step) => <li key={step}>{t(step)}</li>)}
     </ol>
   );

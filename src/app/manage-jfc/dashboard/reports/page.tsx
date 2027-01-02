@@ -54,7 +54,7 @@ export default function ReportsPage() {
           <div className="space-y-2">
             {events.map((ev) => (
               <div key={ev.id} className="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-                <span className="text-gray-300">{ev.title}</span>
+                <span className="text-white">{ev.title}</span>
                 <button
                   onClick={() => download(`/api/reports?type=event&id=${ev.id}`)}
                   className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition"
@@ -63,7 +63,7 @@ export default function ReportsPage() {
                 </button>
               </div>
             ))}
-            {events.length === 0 && <p className="text-gray-500 text-sm">{t("noEventsYet")}</p>}
+            {events.length === 0 && <p className="text-white text-sm">{t("noEventsYet")}</p>}
           </div>
         </div>
 
@@ -72,7 +72,7 @@ export default function ReportsPage() {
           <div className="space-y-2">
             {jerseys.map((j) => (
               <div key={j.id} className="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-                <span className="text-gray-300">{j.title}</span>
+                <span className="text-white">{j.title}</span>
                 <button
                   onClick={() => download(`/api/reports?type=jersey&id=${j.id}`)}
                   className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition"
@@ -81,7 +81,7 @@ export default function ReportsPage() {
                 </button>
               </div>
             ))}
-            {jerseys.length === 0 && <p className="text-gray-500 text-sm">{t("noJerseysYet")}</p>}
+            {jerseys.length === 0 && <p className="text-white text-sm">{t("noJerseysYet")}</p>}
           </div>
         </div>
       </div>

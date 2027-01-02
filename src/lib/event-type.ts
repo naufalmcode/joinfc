@@ -18,6 +18,12 @@ export const eventTypeOf = (type: string | null | undefined, opponent: string | 
 
 export const eventTypeName = (type: string): string => (type === SPARRING ? "Sparing" : type === INTERNAL ? "Internal" : type);
 
+/** Who plays: just us, or us against the opponent. Null when the title already says it. */
+export function matchup(opponent: string | null | undefined, title = ""): string | null {
+  if (opponent?.trim()) return `Join FC 🆚 ${opponent.trim()}`;
+  return /join fc/i.test(title) ? null : "Join FC";
+}
+
 /** The names the admin gave earlier events, to offer them again. */
 export function customEventTypes(events: { eventType?: string | null }[]): string[] {
   const names = new Map<string, string>();

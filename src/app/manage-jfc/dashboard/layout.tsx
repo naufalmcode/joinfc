@@ -137,7 +137,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition ${
                 pathname === item.href
                   ? "text-white"
-                  : "text-gray-300 hover:bg-gray-700 hover:text-white"
+                  : "text-white hover:bg-gray-700 hover:text-white"
               }`}
               style={pathname === item.href ? { backgroundColor: primary } : undefined}
             >
@@ -147,7 +147,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           ))}
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition text-gray-300 hover:bg-gray-700 hover:text-white"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition text-white hover:bg-gray-700 hover:text-white"
           >
             <span>🚪</span>
             <span>{t("logout")}</span>

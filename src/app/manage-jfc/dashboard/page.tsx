@@ -64,7 +64,7 @@ function QuickLink({ href, label, desc }: { href: string; label: string; desc: s
       className="block p-4 bg-gray-700 rounded-lg hover:bg-gray-600 transition"
     >
       <p className="text-white font-medium">{label}</p>
-      <p className="text-gray-400 text-sm mt-1">{desc}</p>
+      <p className="text-white text-sm mt-1">{desc}</p>
     </a>
   );
 }
