@@ -63,11 +63,11 @@ export default function FormationPitch({ slots, labels, selected, onSelect, onMo
                 strokeWidth={crowded || selected === i ? 6 : 3} strokeLinejoin="round" />
               <text x={40} y={44} textAnchor="middle" fontSize={26} fontWeight={700} fill="#ffffff">{numbers.get(s)}</text>
             </svg>
-            {(onMove || labels) && <span className="block whitespace-nowrap rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
+            {(onMove || labels) && <span className="min-w-full whitespace-nowrap text-center rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
           </>
         );
         const position = { left: `${s.x * 100}%`, top: `${(1 - s.y) * 100}%` };
-        if (!onMove) return <div key={i} className="absolute w-[14%] -translate-x-1/2 -translate-y-1/2" style={position}>{shirt}</div>;
+        if (!onMove) return <div key={i} className="absolute w-[14%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center" style={position}>{shirt}</div>;
         return (
           <button key={i} type="button" style={position} aria-pressed={selected === i} aria-label={`${s.name} ${numbers.get(s)}. ${t("formationMoveHint")}`}
             className={`absolute w-[13%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing ${selected === i ? "z-10" : ""}`}
