@@ -59,7 +59,7 @@ export interface IEventRegistrationRepository {
   findByEventId(eventId: string): Promise<EventRegistration[]>;
   create(data: Omit<EventRegistration, "id" | "createdAt">): Promise<EventRegistration>;
   update(id: string, data: Partial<EventRegistration>): Promise<EventRegistration>;
-  delete(id: string): Promise<void>;
+  delete(id: string): Promise<EventRegistration>;
   countByEventIdAndPosition(eventId: string, position: string): Promise<number>;
   saveTeamAssignments(
     eventId: string,

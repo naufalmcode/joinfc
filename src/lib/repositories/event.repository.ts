@@ -66,8 +66,8 @@ export class EventRegistrationRepository implements IEventRegistrationRepository
     return prisma.eventRegistration.update({ where: { id }, data });
   }
 
-  async delete(id: string): Promise<void> {
-    await prisma.eventRegistration.delete({ where: { id } });
+  async delete(id: string): Promise<EventRegistration> {
+    return prisma.eventRegistration.delete({ where: { id } });
   }
 
   async countByEventIdAndPosition(eventId: string, position: string): Promise<number> {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
 import FormationEditor, { builtInFormations, type SavedFormation } from "./FormationEditor";
-import FormationPitch from "./FormationPitch";
+import FormationPitch from "@/components/FormationPitch";
 
 const btn = "px-3 py-1.5 rounded text-xs font-medium text-white transition";
 

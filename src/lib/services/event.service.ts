@@ -286,6 +286,81 @@ export class EventService implements IEventService {
   }
 
   async removeRegistration(id: string): Promise<void> {
-    return this.registrationRepo.delete(id);
+    const removed = await this.registrationRepo.delete(id);
+    await this.fillFreedPlaces(removed.eventId);
+  }
+
+  /** The waiting list moves up, paid first, and after the split takes the empty places in the teams. */
+  private async fillFreedPlaces(eventId: string): Promise<void> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event) return;
+    const playing = (r: EventRegistration) => r.status === "registered" || r.status === "confirmed";
+    const groupOf = (r: EventRegistration) => (event.matchMode ? "all" : r.position);
+    const limit = (r: EventRegistration) =>
+      !event.matchMode && r.position === "goalkeeper" ? event.maxGoalkeepers : event.maxPlayers;
+
+    const taken = new Map<string, number>();
+    for (const r of event.registrations.filter(playing)) taken.set(groupOf(r), (taken.get(groupOf(r)) ?? 0) + 1);
+    for (const r of paidOrder(event.registrations.filter((r) => r.status === "waiting"))) {
+      const count = taken.get(groupOf(r)) ?? 0;
+      if (count >= limit(r)) continue;
+      taken.set(groupOf(r), count + 1);
+      r.status = "registered";
+      await this.registrationRepo.update(r.id, { status: r.status });
+    }
+
+    if (!event.matchMode) return;
+    const inTeams = event.registrations.filter((r) => r.teamNumber !== null && r.status !== "cancelled");
+    if (inTeams.length === 0) return; // not split yet
+    const positions = parseMatchPositions(event.matchPositions);
+    const paid = event.registrations.filter((r) => r.teamNumber === null && r.paymentStatus === "paid" && playing(r));
+    for (const r of paidOrder(paid)) {
+      const place = placeLatecomer(inTeams, positions, event.teamCount, parsePrefs(r.positionPrefs), r.groupNumber);
+      if (!place) continue;
+      await this.registrationRepo.update(r.id, { assignedPosition: place.positionId, teamNumber: place.teamNumber });
+      inTeams.push({ ...r, assignedPosition: place.positionId, teamNumber: place.teamNumber });
+    }
+  }
+
+  /** Someone without an account, added by the admin. */
+  async addGuest(eventId: string, data: { name: string; position: string; paid: boolean }): Promise<EventRegistration> {
+    const event = await this.eventRepo.findById(eventId);
+    if (!event) throw new PlayerError("Event not found", 404);
+    const name = data.name.trim();
+    if (!name || name.length > 30) throw new PlayerError("guestName", 400);
+
+    let prefs: string[] = [];
+    let position = data.position === "goalkeeper" ? "goalkeeper" : "player";
+    if (event.matchMode) {
+      const positions = parseMatchPositions(event.matchPositions);
+      const goalkeeper = goalkeeperPosition(positions);
+      if (data.position && !positions.some((p) => p.id === data.position)) throw new PlayerError("guestPosition", 400);
+      const outfield = positions.filter((p) => p.id !== goalkeeper?.id).map((p) => p.id);
+      // The chosen position first, then the others, so there is always a place to go
+      prefs = data.position && data.position === goalkeeper?.id
+        ? [data.position]
+        : [...new Set([...(data.position ? [data.position] : []), ...outfield])];
+      position = prefs[0] === goalkeeper?.id ? "goalkeeper" : "player";
+    }
+
+    const active = event.registrations.filter(
+      (r) => (r.status === "registered" || r.status === "confirmed") && (event.matchMode || r.position === position)
+    ).length;
+    const limit = !event.matchMode && position === "goalkeeper" ? event.maxGoalkeepers : event.maxPlayers;
+    const registration = await this.createRegistration({
+      eventId,
+      name,
+      phone: "",
+      position,
+      status: active >= limit ? "waiting" : "registered",
+      paymentStatus: "unpaid",
+      paidAt: null,
+      positionPrefs: JSON.stringify(prefs),
+      assignedPosition: null,
+      teamNumber: null,
+      groupNumber: null,
+      playerId: null,
+    });
+    return data.paid ? this.updateRegistration(registration.id, { paymentStatus: "paid" }) : registration;
   }
 }

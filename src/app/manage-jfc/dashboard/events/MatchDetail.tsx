@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
+import AddPlayer from "./AddPlayer";
 import TeamImages from "./TeamImages";
 import TeamNumbers from "./TeamNumbers";
 import { shirtNumbers } from "@/lib/shirt-numbers";
@@ -147,6 +148,7 @@ export default function MatchDetail({
     <div className="mt-4 border-t border-gray-700 pt-4 space-y-6">
       <div>
         <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
+        <div className="mb-3"><AddPlayer ev={ev} onAdded={onChanged} /></div>
         {regs.length === 0 ? (
           <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
         ) : (

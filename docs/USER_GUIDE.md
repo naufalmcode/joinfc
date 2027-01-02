@@ -61,6 +61,8 @@ Semua halaman publik baru terbuka setelah masuk.
 
 Di event mode match, **Cara kerja pembagian tim** muncul sebagai pop up saat event itu pertama kali dibuka (sekali per event di tiap HP/browser), dan tetap bisa dibaca di bagian bawah halaman.
 
+Halaman event mode match juga menampilkan **Formasi yang dipakai**, jadi pemain tahu susunan timnya sebelum dibagi.
+
 ### Pesan Jersey
 1. Di halaman utama, klik **"Pesan Jersey"** pada jersey yang diinginkan
 2. Pilih nomor jersey (0-99) dari grid angka
@@ -171,6 +173,10 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - **Hapus** - Akun dihapus permanen, tapi riwayat pendaftaran event-nya tetap tersimpan
 
 **Bayar setelah tim dibagi:** saat kamu tandai **Lunas**, pemain yang belum punya tim otomatis mengisi tempat kosong di posisi pilihannya. Pemain lain tidak dipindah. Kalau tidak ada tempat yang cocok, dia tetap tanpa tim.
+
+**Pemain tanpa akun:** di detail event ada **Tambah pemain tanpa akun** untuk teman yang diajak (pilih posisi, dan centang Lunas kalau sudah bayar).
+
+**Kalau ada yang batal:** tekan **Hapus**. Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain.
 
 #### Formasi (menu "Formasi")
 Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.

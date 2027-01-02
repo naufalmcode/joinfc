@@ -7,6 +7,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import EventForm from "./EventForm";
 import MatchDetail from "./MatchDetail";
+import AddPlayer from "./AddPlayer";
 import type { EventItem } from "./types";
 import { isGameType } from "@/lib/formations";
 import { formatBankAccount } from "@/lib/bank-account";
@@ -199,6 +200,7 @@ export default function EventsPage() {
               {viewEvent?.id === ev.id && !ev.matchMode && (
                 <div className="mt-4 border-t border-gray-700 pt-4">
                   <h4 className="text-white font-semibold mb-2">{t("participants")}</h4>
+                  <div className="mb-3"><AddPlayer ev={ev} onAdded={loadData} /></div>
                   {ev.registrations.length === 0 ? (
                     <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
                   ) : (

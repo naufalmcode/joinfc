@@ -22,8 +22,10 @@ function numbersOf(slots: Slot[]): Map<Slot, number> {
 const SHIRT = "M30 6 L12 12 L0 32 L11 40 L18 33 L18 58 L62 58 L62 33 L69 40 L80 32 L68 12 L50 6 Q40 18 30 6 Z";
 
 /** The pitch with the own goal at the bottom. Without `onMove` it is a small preview. */
-export default function FormationPitch({ slots, selected, onSelect, onMove }: {
+export default function FormationPitch({ slots, labels, selected, onSelect, onMove }: {
   slots: Slot[];
+  /** Position names under the shirts of a preview. */
+  labels?: boolean;
   selected?: number | null;
   onSelect?: (index: number) => void;
   onMove?: (index: number, slot: Slot) => void;
@@ -61,7 +63,7 @@ export default function FormationPitch({ slots, selected, onSelect, onMove }: {
                 strokeWidth={crowded || selected === i ? 6 : 3} strokeLinejoin="round" />
               <text x={40} y={44} textAnchor="middle" fontSize={26} fontWeight={700} fill="#ffffff">{numbers.get(s)}</text>
             </svg>
-            {onMove && <span className="block whitespace-nowrap rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
+            {(onMove || labels) && <span className="block whitespace-nowrap rounded bg-gray-950/80 px-1 text-[10px] leading-4 text-white">{s.name || "?"}</span>}
           </>
         );
         const position = { left: `${s.x * 100}%`, top: `${(1 - s.y) * 100}%` };

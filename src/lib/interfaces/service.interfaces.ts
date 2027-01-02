@@ -67,6 +67,7 @@ export interface IEventService {
   removeRegistration(id: string): Promise<void>;
   splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }>;
   saveGroups(eventId: string, groups: string[][]): Promise<void>;
+  addGuest(eventId: string, data: { name: string; position: string; paid: boolean }): Promise<EventRegistration>;
 }
 
 export interface IJerseyService {

@@ -6,7 +6,7 @@ import { buildPositions, FORMATIONS, GAME_TYPES, ROLES, type GameType } from "@/
 import {
   checkFormation, FORMATION_NAME_MAX, PLAYER_RANGE, POSITION_NAME_MAX, slotsFromPositions, tooClose, type Slot,
 } from "@/lib/custom-formation";
-import FormationPitch, { place } from "./FormationPitch";
+import FormationPitch, { place } from "@/components/FormationPitch";
 
 export interface SavedFormation {
   id: string;
