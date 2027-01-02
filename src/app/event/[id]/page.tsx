@@ -16,6 +16,7 @@ import RulesPopup from "@/components/RulesPopup";
 import PositionGuide from "@/components/PositionGuide";
 import PositionGuideModal from "@/components/PositionGuideModal";
 import TeamCards, { type TeamMember } from "@/components/TeamCards";
+import TeamLineups from "@/components/TeamLineups";
 import { parseTeamInfo } from "@/lib/team-info";
 import { phoneInput } from "@/lib/player-rules";
 import BankAccountInfo from "@/components/BankAccountInfo";
@@ -283,12 +284,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             ) : (
               <div className="mt-4 text-sm font-normal text-gray-200">
                 {mine.status !== "waiting" && <p>{t("positionLater")}</p>}
-                <p className="mt-2">{t("guideMeanwhile")}</p>
-                <div className="mt-2 flex flex-wrap justify-center gap-2">
-                  {positions.map((p) => (
-                    <button key={p.id} type="button" onClick={() => setGuideFor(p.id)} className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white">👀 {p.name}</button>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
@@ -425,17 +420,19 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
                 <h2 className="text-xl font-bold mb-4">{t("teamsTitle")}</h2>
                 <p className="mb-4 rounded-lg bg-blue-900/40 text-blue-200 text-sm p-3">🔁 {t("swapHint")}</p>
+                <TeamLineups teams={teams} members={event.registrations} positions={positions} gameType={event.gameType} myTeam={mine?.teamNumber ?? null} />
                 <TeamCards teams={teams} members={event.registrations} positions={positions} />
               </div>
             )}
-            {formation.length > 0 && (
+            {/* With teams, the pitch above them shows who plays where */}
+            {!hasTeams && formation.length > 0 && (
               <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
                 <h2 className="text-xl font-bold mb-1">{t("formationPreview")}</h2>
                 <p className="text-sm text-gray-400 mb-4">{t("formationPreviewHint")}</p>
-                <div className="max-w-xs mx-auto"><FormationPitch slots={formation} labels /></div>
+                <div className="max-w-xs mx-auto"><FormationPitch slots={formation} marks={formation.map((s) => s.name)} /></div>
               </div>
             )}
-            <div className="mt-6"><MatchGuide /></div>
+            <div className="mt-6"><MatchGuide tryIt={false} /></div>
             <RulesPopup eventId={event.id} />
             <div className="bg-gray-800 rounded-xl p-6 md:p-8 mt-6">
               <h2 className="text-xl font-bold mb-4">{t("participants")} ({activeRegs.length})</h2>

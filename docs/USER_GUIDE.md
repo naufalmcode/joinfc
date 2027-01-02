@@ -186,9 +186,9 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 
 **Mengubah pilihan dan menukar posisi:** di kolom **Prioritas** klik **Ubah**, ketuk posisi sesuai urutan, lalu **Simpan** (tempat yang sudah dibagikan tidak ikut pindah). Setelah tim dibagi, di kolom **Hasil** ada **⇄ Tukar / pindah** untuk menukar dua pemain atau memindahkan ke tempat kosong. Kapten yang pindah tim digantikan pemain yang masuk. **Acak Ulang Tim** akan membatalkan tukaran.
 
-**Siapa yang melihat tim:** pemain baru melihat posisi, tim, dan panduan posisinya kalau sudah **Lunas** dan tim sudah dibagi.
+**Siapa yang melihat tim:** pemain baru melihat posisi, tim, dan panduan posisinya kalau sudah **Lunas** dan tim sudah dibagi. Setelah itu formasi tiap tim tampil dengan nama pemainnya. Nomor punggung tidak ditampilkan ke pemain.
 
-**Batal bagi tim:** tombol merah di sebelah Acak Ulang Tim. Tim dan posisi semua pemain dihapus; pendaftaran, pembayaran, nama dan warna tim tetap.
+**Batal bagi tim:** tombol merah di sebelah Acak Ulang Tim. Tim, posisi, kapten, dan nomor punggung yang diatur manual dihapus, dan yang masuk waiting list karena pembagian kembali terdaftar. Pendaftaran, pembayaran, nama dan warna tim tetap.
 
 **Status pembayaran:** di daftar peserta ada pilihan **Belum lunas**, **Lunas**, dan **Cancel**. Cancel mengosongkan tempatnya tapi catatannya tetap ada; pilih Lunas atau Belum lunas lagi untuk mengembalikan (masuk waiting list kalau sudah penuh). Waiting list naik otomatis (yang lunas didahulukan), dan kalau tim sudah dibagi, pemain lunas mengisi tempat kosong tanpa memindahkan yang lain. **Hapus** menghilangkan catatannya sama sekali.
 

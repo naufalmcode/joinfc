@@ -332,12 +332,15 @@ export class EventService implements IEventService {
   async resetTeams(eventId: string): Promise<void> {
     const event = await this.eventRepo.findById(eventId);
     if (!event) throw new Error("Event not found");
-    // Team names, colours and numbers stay for the next split
+    // Only the names and colours of the teams stay; captains and chosen numbers go with the split
+    const teamInfo = event.teamInfo && JSON.stringify(parseTeamInfo(event.teamInfo, event.teamCount).map(({ name, color }) => ({ name, color, captain: null })));
     await this.registrationRepo.saveTeamAssignments(
       eventId,
-      event.teamInfo,
+      teamInfo,
       event.registrations.map((r) => ({ id: r.id, assignedPosition: null, teamNumber: null, status: r.status }))
     );
+    // Whoever the split sent to the waiting list while there was still room is back in
+    await this.fillFreedPlaces(eventId);
   }
 
   async splitTeams(eventId: string): Promise<{ assigned: number; waiting: number; emptySlots: number }> {

@@ -33,7 +33,11 @@ function seeded(seed: number) {
 const posName = (id: string) => DEMO_POSITIONS.find((p) => p.id === id)?.name ?? id;
 
 /** Collapsible explainer with a live demo of the team split. */
-export default function MatchGuide({ defaultOpen = false }: { defaultOpen?: boolean }) {
+export default function MatchGuide({ defaultOpen = false, tryIt = true }: {
+  defaultOpen?: boolean;
+  /** The button that redoes the example; players only read it. */
+  tryIt?: boolean;
+}) {
   const { t } = useI18n();
   const run = (random: () => number) => splitTeams(DEMO_PLAYERS, DEMO_POSITIONS, 2, random);
   const [result, setResult] = useState(() => run(seeded(7)));
@@ -90,13 +94,13 @@ export default function MatchGuide({ defaultOpen = false }: { defaultOpen?: bool
         </table>
       </div>
       <p className="text-xs text-yellow-300/90 mt-3">{t("guideHighlight")}</p>
-      <button
+      {tryIt && <button
         type="button"
         onClick={() => setResult(run(Math.random))}
         className="mt-3 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition"
       >
         {t("guideTryShuffle")}
-      </button>
+      </button>}
     </details>
   );
 }

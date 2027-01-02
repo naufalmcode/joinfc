@@ -224,7 +224,7 @@ export default function EventsPage() {
                     <p className="text-gray-500 text-sm">{t("noRegistrations")}</p>
                   ) : (
                     <div className="overflow-x-auto -mx-6 px-6">
-                    <table className="w-full text-sm min-w-[600px]">
+                    <table className="w-full text-sm min-w-[600px] [&_th]:px-2 [&_td]:px-2 [&_th]:whitespace-nowrap">
                       <thead>
                         <tr className="text-gray-400 text-left">
                           <th className="py-1">#</th>

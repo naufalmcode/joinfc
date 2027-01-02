@@ -1,5 +1,6 @@
 "use client";
 
+import ConfirmModal from "@/components/ConfirmModal";
 import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import MatchGuide from "@/components/MatchGuide";
@@ -34,6 +35,7 @@ export default function MatchDetail({
   const { t } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [askCancel, setAskCancel] = useState(false);
   const [groupError, setGroupError] = useState("");
   // Names and colours being edited; null when they are as saved. Captains are saved at once.
   const [draft, setDraft] = useState<TeamInfo[] | null>(null);
@@ -73,7 +75,7 @@ export default function MatchDetail({
 
   /** Changes one registration and reloads; says what went wrong otherwise. */
   async function cancelSplit() {
-    if (!window.confirm(t("cancelSplitConfirm"))) return;
+    setAskCancel(false);
     setSaving(true);
     const res = await fetch(`/api/events/${ev.id}/split-teams`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) await onChanged();
@@ -180,7 +182,7 @@ export default function MatchDetail({
         ) : (
           <div className="overflow-x-auto -mx-6 px-6">
             {moveError && <p role="alert" className="text-red-400 text-sm mb-2">{moveError}</p>}
-            <table className="w-full text-sm min-w-[800px]">
+            <table className="w-full text-sm min-w-[800px] [&_th]:px-2 [&_td]:px-2 [&_th]:whitespace-nowrap">
               <thead>
                 <tr className="text-gray-400 text-left">
                   <th className="py-1">{t("groupLabel")}</th>
@@ -306,11 +308,13 @@ export default function MatchDetail({
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>
           {hasTeams && (
-            <button type="button" onClick={cancelSplit} disabled={splitting || saving}
+            <button type="button" onClick={() => setAskCancel(true)} disabled={splitting || saving}
               className="px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">
               {t("cancelSplit")}
             </button>
           )}
+          <ConfirmModal open={askCancel} title={t("cancelSplit")} message={t("cancelSplitConfirm")} confirmText={t("cancelSplit")} cancelText={t("keepTeams")}
+            onConfirm={cancelSplit} onCancel={() => setAskCancel(false)} />
           {splitMsg && (
             <span className={`text-sm ${splitMsg.error ? "text-red-400" : "text-yellow-300"}`}>{splitMsg.text}</span>
           )}

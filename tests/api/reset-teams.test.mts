@@ -12,16 +12,24 @@ test("an admin can undo the team split, and only an admin", async () => {
   const boss = await admin();
   const event = await newEvent({ matchMode: true, gameType: "miniSoccer", teamCount: 2, maxPlayers: 14, matchPositions: MINI });
   const teamInfo = JSON.stringify([{ name: "Merah", color: "#dc2626" }, { name: "Biru", color: "#2563eb" }]);
-  await db.event.update({ where: { id: event.id }, data: { teamInfo } });
+  await db.event.update({ where: { id: event.id }, data: { teamInfo: JSON.stringify([
+    { name: "Merah", color: "#dc2626", captain: "x", numbers: { x: 9 } }, { name: "Biru", color: "#2563eb", captain: "y" },
+  ]) } });
+  // Put on the waiting list by the split because no position fitted
+  await db.eventRegistration.create({ data: { eventId: event.id, name: "Z", phone: "", status: "waiting", positionPrefs: '["cm"]' } });
   await db.eventRegistration.create({ data: { eventId: event.id, name: "A", phone: "", status: "registered", positionPrefs: '["cm"]', teamNumber: 1, assignedPosition: "cm", paymentStatus: "paid" } });
 
   for (const v of [visitor(), await player("@Batal2027", "Si Batal")]) {
     assert.equal((await v.del(`/api/events/${event.id}/split-teams`)).status, 401);
   }
   assert.equal((await boss.del(`/api/events/${event.id}/split-teams`)).status, 200);
-  const [reg] = await db.eventRegistration.findMany({ where: { eventId: event.id } });
+  const regs = await db.eventRegistration.findMany({ where: { eventId: event.id } });
+  assert.deepEqual(regs.map((r) => r.status), ["registered", "registered"]);
+  const reg = regs.find((r) => r.name === "A")!;
   assert.deepEqual([reg.teamNumber, reg.assignedPosition, reg.status, reg.paymentStatus], [null, null, "registered", "paid"]);
-  assert.equal((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo, teamInfo);
+  // Names and colours stay; captains and chosen numbers belonged to the split
+  assert.deepEqual(JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!),
+    JSON.parse(teamInfo).map((t: object) => ({ ...t, captain: null })));
   assert.equal((await boss.del("/api/events/tidak-ada/split-teams")).status, 400);
 });
 
