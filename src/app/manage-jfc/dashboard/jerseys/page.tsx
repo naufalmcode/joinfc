@@ -125,7 +125,7 @@ export default function JerseysPage() {
     }
   }
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { Promise.resolve().then(loadData); }, []);
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;

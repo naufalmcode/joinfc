@@ -45,7 +45,7 @@ export default function VotesPage() {
     if (data.data) setVotes(data.data);
   }
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { Promise.resolve().then(loadData); }, []);
 
   function handleOptionFileSelect(index: number, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

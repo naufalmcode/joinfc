@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAdminTheme } from "@/lib/admin-theme";
 import ConfirmModal from "@/components/ConfirmModal";
 import UploadProgressBar from "@/components/UploadProgressBar";
@@ -27,23 +27,11 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
   const [pendingLogo, setPendingLogo] = useState<File | null>(null);
   const [pendingHero, setPendingHero] = useState<File | null>(null);
-  const logoBlobRef = useRef<string | null>(null);
-  const heroBlobRef = useRef<string | null>(null);
-
-  function getLogoPreview() {
-    if (!pendingLogo) { if (logoBlobRef.current) { URL.revokeObjectURL(logoBlobRef.current); logoBlobRef.current = null; } return null; }
-    if (!logoBlobRef.current) logoBlobRef.current = URL.createObjectURL(pendingLogo);
-    return logoBlobRef.current;
-  }
-  function getHeroPreview() {
-    if (!pendingHero) { if (heroBlobRef.current) { URL.revokeObjectURL(heroBlobRef.current); heroBlobRef.current = null; } return null; }
-    if (!heroBlobRef.current) heroBlobRef.current = URL.createObjectURL(pendingHero);
-    return heroBlobRef.current;
-  }
-  const logoPreview = getLogoPreview();
-  const heroPreview = getHeroPreview();
-
-  useEffect(() => { return () => { if (logoBlobRef.current) URL.revokeObjectURL(logoBlobRef.current); if (heroBlobRef.current) URL.revokeObjectURL(heroBlobRef.current); }; }, []);
+  // A chosen file is shown before it is uploaded
+  const logoPreview = useMemo(() => (pendingLogo ? URL.createObjectURL(pendingLogo) : null), [pendingLogo]);
+  const heroPreview = useMemo(() => (pendingHero ? URL.createObjectURL(pendingHero) : null), [pendingHero]);
+  useEffect(() => () => { if (logoPreview) URL.revokeObjectURL(logoPreview); }, [logoPreview]);
+  useEffect(() => () => { if (heroPreview) URL.revokeObjectURL(heroPreview); }, [heroPreview]);
   const [modal, setModal] = useState<{ open: boolean; message: string }>({ open: false, message: "" });
   const [uploadProgress, setUploadProgress] = useState<(UploadProgress & { current?: number; totalFiles?: number }) | null>(null);
 
@@ -118,10 +106,8 @@ export default function SettingsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (field === "logoUrl") {
-      if (logoBlobRef.current) { URL.revokeObjectURL(logoBlobRef.current); logoBlobRef.current = null; }
       setPendingLogo(file);
     } else {
-      if (heroBlobRef.current) { URL.revokeObjectURL(heroBlobRef.current); heroBlobRef.current = null; }
       setPendingHero(file);
     }
     e.target.value = "";
