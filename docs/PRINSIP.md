@@ -45,6 +45,6 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 ## Cara bekerja
 
 - Setelah tiap perubahan: tes, build, **commit dan push ke main** tanpa bertanya.
-- Perubahan database produksi diminta izinnya dulu, dan dijalankan sebelum kode yang memakainya di-push.
+- Perubahan database yang hanya **menambah** (tabel atau kolom baru) selalu diizinkan; dijalankan sebelum kode yang memakainya di-push, lalu dilaporkan. Yang **menghapus atau mengubah data** yang sudah ada tetap ditanyakan dulu.
 - Fitur besar: jelaskan kebutuhannya dulu (brainstorming) sebelum dikerjakan.
 - Laporan singkat, bahasa awam, pakai "saya". Sebut apa yang belum dicoba.

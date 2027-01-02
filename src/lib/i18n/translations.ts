@@ -351,7 +351,7 @@ export const translations = {
     bankStatus: "Status",
     bankActive: "Aktif",
     bankInactive: "Tidak aktif",
-    formationPreview: "📋 Formasi yang dipakai",
+    formationPreview: "📋 Formasi",
     formationPreviewHint: "Begini susunan satu tim di lapangan. Gawang timmu ada di bawah.",
     guideStep6: "Kalau semua tempat sudah penuh, kamu masuk waiting list. Mau satu tim dengan teman? Minta ke admin, tapi itu tidak membuat kalian didahulukan. Kalau ada yang batal, urutan pertama waiting list naik.",
     guideStep7: "Baru bayar setelah tim dibagi? Begitu admin menandai Lunas, kamu langsung mengisi tempat kosong di posisi pilihanmu, dan pemain lain tidak dipindah. Kalau tidak ada tempat yang cocok, kamu belum dapat tim.",
