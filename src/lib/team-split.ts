@@ -422,42 +422,36 @@ export function splitTeams(
   return { ...plain, assignments: best!.assignments };
 }
 
-/**
- * Puts the captain chosen for Tim 1 in Tim 1, and so on. Whole teams change
- * number first; two captains still sharing a team means one of them trades
- * places with someone who has the same position.
- */
+/** Keeps the chosen captains in different teams: one too many in a team trades places with the same position elsewhere. */
 export function placeCaptains(
   assignments: SplitResult["assignments"],
   captains: string[],
   groupOf: Map<string, number>,
   teamCount: number
 ): SplitResult["assignments"] {
-  const wanted = captains.slice(0, teamCount);
-  if (wanted.some((id) => id && !assignments.has(id))) throw new GroupError("captainNotPlaying");
-
-  const newNumber = new Map<number, number>();
-  wanted.forEach((id, i) => {
-    const team = id ? assignments.get(id)!.teamNumber : 0;
-    if (team && !newNumber.has(team)) newNumber.set(team, i + 1);
-  });
-  const spare = Array.from({ length: teamCount }, (_, i) => i + 1).filter((n) => ![...newNumber.values()].includes(n));
-  for (let team = 1; team <= teamCount; team++) if (!newNumber.has(team)) newNumber.set(team, spare.shift()!);
-  const result = new Map([...assignments].map(([id, a]) => [id, { ...a, teamNumber: newNumber.get(a.teamNumber)! }]));
-
-  wanted.forEach((id, i) => {
-    if (!id) return;
+  const chosen = [...new Set(captains)].filter(Boolean);
+  if (chosen.some((id) => !assignments.has(id))) throw new GroupError("captainNotPlaying");
+  const result = new Map(assignments);
+  const led = new Set<number>();
+  const extra: string[] = [];
+  // Someone in a group stays with it, so they come first
+  for (const id of [...chosen].sort((a, b) => Number(groupOf.has(b)) - Number(groupOf.has(a)))) {
+    const team = result.get(id)!.teamNumber;
+    if (!led.has(team)) led.add(team);
+    else if (groupOf.has(id)) throw new GroupError("captainsSameGroup");
+    else extra.push(id);
+  }
+  for (const id of extra) {
     const mine = result.get(id)!;
-    const team = i + 1;
-    if (mine.teamNumber === team) return;
-    // Someone in a group stays with it
-    if (groupOf.has(id)) throw new GroupError("captainsSameGroup");
-    const there = [...result].filter(([, a]) => a.teamNumber === team && a.positionId === mine.positionId);
-    const partner = there.find(([other]) => !wanted.includes(other) && !groupOf.has(other));
-    if (partner) result.set(partner[0], { ...partner[1], teamNumber: mine.teamNumber });
-    else if (there.length > 0) throw new GroupError("captainsSameGroup");
-    result.set(id, { ...mine, teamNumber: team });
-  });
+    const place = Array.from({ length: teamCount }, (_, i) => i + 1).filter((team) => !led.has(team)).map((team) => {
+      const there = [...result].filter(([, a]) => a.teamNumber === team && a.positionId === mine.positionId);
+      return { team, free: there.length === 0, partner: there.find(([other]) => !chosen.includes(other) && !groupOf.has(other)) };
+    }).find((t) => t.free || t.partner);
+    if (!place) throw new GroupError("captainsSameGroup");
+    if (place.partner) result.set(place.partner[0], { ...place.partner[1], teamNumber: mine.teamNumber });
+    result.set(id, { ...mine, teamNumber: place.team });
+    led.add(place.team);
+  }
   return result;
 }
 

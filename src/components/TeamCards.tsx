@@ -10,8 +10,6 @@ export interface TeamMember {
   isMe: boolean;
   teamNumber: number | null;
   assignedPosition: string | null;
-  /** Futsal: when they come on; null for those who start. */
-  turn: number | null;
 }
 
 /** All teams, as players see them. */
@@ -19,7 +17,7 @@ export default function TeamCards({ teams, members, positions }: { teams: TeamIn
   const { t } = useI18n();
   const order = (m: TeamMember) => {
     const i = positions.findIndex((p) => p.id === m.assignedPosition);
-    return (i < 0 ? positions.length : i) * 100 + (m.turn ?? 0);
+    return i < 0 ? positions.length : i;
   };
 
   return (
@@ -41,7 +39,7 @@ export default function TeamCards({ teams, members, positions }: { teams: TeamIn
                     {m.id === team.captain && <span title={t("captain")} className="ml-1 px-1.5 rounded-full bg-yellow-400 text-gray-900 text-xs font-bold">C</span>}
                   </span>
                   <span className="shrink-0 text-white">
-                    {m.turn ? `${t("turnLabel")} ${m.turn}` : positions.find((p) => p.id === m.assignedPosition)?.name ?? "-"}
+                    {positions.find((p) => p.id === m.assignedPosition)?.name ?? "-"}
                   </span>
                 </li>
               ))}

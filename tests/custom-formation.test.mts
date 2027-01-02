@@ -14,7 +14,7 @@ const own: Slot[] = [keeper, slot("", 0.5, 0.2, "Libero"), slot("cb", 0.2, 0.32,
   slot("cm", 0.3, 0.55, "CM"), slot("cm", 0.7, 0.55, "CM"), slot("st", 0.5, 0.85, "ST")];
 
 test("every built-in formation can be copied and passes the rules", () => {
-  const all = [...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const), ...FORMATIONS.football.map((f) => ["football", f.id] as const), ["futsal", "5"] as const];
+  const all = [...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const), ...FORMATIONS.football.map((f) => ["football", f.id] as const)];
   for (const [type, id] of all) {
     const slots = slotsFromPositions(buildPositions(type, id, []), type);
     assert.equal(checkFormation("Salinan", type, slots), null, `${type} ${id}`);
@@ -49,8 +49,8 @@ test("positions keep their ids and places, and the picture, numbers and guide fo
   assert.deepEqual(positions.slice(0, 4).map((p) => p.id), ["kiper", "cb", "cm", "st"]);
   const saved = parseMatchPositions(JSON.stringify(positions));
   assert.deepEqual(saved.map((p) => p.spots), positions.map((p) => p.spots));
-  assert.ok(sameFormation("miniSoccer", saved, own));
-  assert.ok(!sameFormation("miniSoccer", before, own));
+  assert.ok(sameFormation(saved, own));
+  assert.ok(!sameFormation(before, own));
   assert.deepEqual(positionsFromSlots("miniSoccer", own, [], saved).map((p) => p.id), saved.map((p) => p.id));
 
   const members = saved.flatMap((p) => Array.from({ length: p.perTeam }, (_, i) => ({ id: `${p.id}${i}`, name: `${p.name}${i}`, assignedPosition: p.id })));
@@ -66,17 +66,6 @@ test("a changed number per position goes back to the automatic places", () => {
   const positions = positionsFromSlots("miniSoccer", own, []).map((p) => (p.name === "CB" ? { ...p, perTeam: 3 } : p));
   const { spots } = layoutTeam(positions, [], "miniSoccer");
   assert.equal(spots.length, 8);
-  assert.ok(!sameFormation("miniSoccer", positions, own));
+  assert.ok(!sameFormation(positions, own));
 });
 
-test("a futsal formation places the five on the court and keeps the squad size", () => {
-  const square: Slot[] = [keeper, slot("pemain", 0.25, 0.3, "Pemain"), slot("pemain", 0.75, 0.3, "Pemain"), slot("pemain", 0.25, 0.7, "Pemain"), slot("pemain", 0.75, 0.7, "Pemain")];
-  assert.equal(checkFormation("Kotak", "futsal", square), null);
-  const positions = positionsFromSlots("futsal", square, buildPositions("futsal", "7", []));
-  assert.equal(positions[1].perTeam, 6);
-  assert.ok(sameFormation("futsal", positions, square));
-  const members = [...Array(7)].map((_, i) => ({ name: `P${i}`, assignedPosition: i ? "pemain" : "kiper" }));
-  const team = layoutTeam(positions, members, "futsal");
-  assert.equal(team.spots.length, 5);
-  assert.deepEqual(team.turns, ["P5", "P6"]);
-});

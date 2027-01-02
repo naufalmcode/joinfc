@@ -1,5 +1,7 @@
 # Jenis Main, Formasi, dan Kelompok Satu Tim (Tahap 2) Implementation Plan
 
+> Catatan 2027-01-02: futsal sudah dihapus dari Join FC. Bagian tentang futsal di dokumen ini hanya riwayat.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Admin memilih jenis main sehingga posisi terisi otomatis, dan bisa mengelompokkan pendaftar yang minta satu tim sebelum tim dibagi.

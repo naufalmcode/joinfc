@@ -146,7 +146,7 @@ Mengelola berita dan artikel:
 
 #### 5. Events
 **Pilih prioritas posisi:** tombol membuka pop up; ketuk dari posisi yang paling disukai, yang terpilih jadi daftar bernomor (✕ untuk membatalkan). Kalau semua harus diurutkan, cukup pilih favorit lalu "Isi sisanya otomatis". Admin memakai pop up yang sama lewat tombol Ubah.
-**Kapten:** bawaannya tanpa kapten. Sebelum Bagi Tim bisa pilih "Kapten: pilih sendiri" (satu pemain per tim, tiap kapten ditaruh di timnya) atau "diacak otomatis". Setelah dibagi, kapten tetap bisa diganti per tim.
+**Kapten:** bawaannya tanpa kapten. Sebelum Bagi Tim bisa pilih "Kapten: pilih sendiri" (langsung pilih namanya, maksimal satu per tim, boleh kurang; kalau lebih dari satu otomatis dipisah ke tim berbeda) atau "diacak otomatis". Setelah dibagi, kapten tetap bisa diganti per tim.
 **Upload logo:** setelah pilih file muncul **pratinjau**; pilih **Hapus background** (bisa diatur lagi) atau **Pakai aslinya**, lalu simpan. Logo yang sudah tersimpan bisa diketuk untuk dilihat besar dan **diganti namanya**.
 **Rekening:** menu **Rekening** berisi semua rekening yang pernah dipakai, masing-masing bisa diset **Aktif** atau **Tidak aktif**. Di kotak "Rekening pembayaran" pada form event, rekening aktif bisa dipilih untuk mengisi ketiga kolomnya.
 **Tipe lapangan:** pilih Rumput Tanah atau Rumput Sintetis saat buat/edit event; pemain melihatnya di beranda dan halaman event.
@@ -180,7 +180,7 @@ Mengelola open events (main bareng):
 
 **Mode match (bagi tim)**
 
-- Pilih jenis main: **Futsal** (5 orang di lapangan termasuk kiper, 4 formasi), **Mini Soccer** (7, 8, atau 9 orang, 5 formasi per jumlah), atau **Sepak Bola** (11 orang, 29 formasi EA Sports FC 27, ditambah 3-5-2 Wing Back). Posisi terisi otomatis dan tetap bisa diubah
+- Pilih jenis main: **Mini Soccer** (7, 8, atau 9 orang, 5 formasi per jumlah) atau **Sepak Bola** (11 orang, 29 formasi EA Sports FC 27, ditambah 3-5-2 Wing Back). Posisi terisi otomatis dan tetap bisa diubah
 - Event lama belum punya jenis main. Pilih lewat **Edit Event**; pilihan posisi pendaftar yang sudah ada tidak hilang
 - **Minta satu tim**: buka detail event, centang nama-namanya, lalu klik **Jadikan satu kelompok**. Kelompok selalu ditaruh di tim yang sama, tapi tidak didahulukan untuk main. Pemain tidak melihat kelompok ini
 - **Bagi Tim**: yang lunas lebih dulu didahulukan. Yang tidak kebagian tempat masuk waiting list
@@ -189,7 +189,6 @@ Mengelola open events (main bareng):
 - **Kapten**: terpilih acak setiap kali Bagi Tim, dan bisa diganti lewat pilihan **Kapten** di kartu tim. Di gambar tim, kapten bertanda **C**
 - **Nomor punggung**: otomatis per tim mengikuti tempat di formasi, kiper nomor 1 lalu berurutan dari belakang ke depan, tidak tergantung siapa yang daftar duluan. Bisa diganti lewat **Atur nomor punggung** di kartu tim (1-99, tidak bisa kembar)
 - **Buat gambar tim** (setelah tim dibagi): satu PNG formasi per tim, ditambah satu PNG daftar semua pemain kalau timnya lebih dari satu. Download semuanya sekaligus atau satu per satu
-- Futsal: hasil tim menampilkan siapa yang main dulu dan urutan gilirannya
 
 #### 6. Pemain
 Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan tanggal daftar.
@@ -220,7 +219,7 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 #### Strategi
 
 - Di form event (mode match) pilih **Strategi**. Bawaannya **Strategi Join FC**; lainnya Control Possession, Gegenpress, Tiki-Taka, Vertical Tiki-Taka, Wing Play, Route One, Fluid Counter-Attack, Direct Counter-Attack, Catenaccio, dan Park the Bus
-- Pilihan di atas untuk Sepak Bola. Mini Soccer punya 8 strategi, Futsal 6 strategi sendiri: Strategi Join FC, Rotasi, Main Lewat Depan (Pivot), Tekan Satu Lapangan, Tunggu dan Balas, dan Kiper Ikut Main (Power Play)
+- Pilihan di atas untuk Sepak Bola. Mini Soccer punya 8 strategi
 - Urutan mengisi: jenis main, jumlah pemain, formasi, strategi, lalu **Preview**
 - Di video, jumlah lawan sama dengan jumlah pemain kita
 - Yang bertanda ⭐ cocok untuk formasi yang dipilih, tapi semua boleh dipakai
@@ -237,10 +236,10 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - Membesarkan gambar kecil tidak menambah detailnya
 
 #### Formasi (menu "Formasi")
-Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.
+Membuat susunan pemain sendiri untuk Mini Soccer atau Sepak Bola.
 - Tekan **Buat formasi**, atau **Salin** dari formasi bawaan.
 - Isi nama, pilih jenis main dan jumlah pemain.
-- **Geser** kaos ke tempatnya, lalu **ketuk** kaos untuk memilih posisinya (bisa juga nama sendiri, mis. Libero; futsal tidak punya posisi).
+- **Geser** kaos ke tempatnya, lalu **ketuk** kaos untuk memilih posisinya (bisa juga nama sendiri, mis. Libero).
 - Harus tepat satu kiper, dan kaos tidak boleh bertumpuk.
 - Pakai di event lewat pilihan **Formasi** di form event (mode match). Event menyimpan salinannya, jadi mengubah atau menghapus formasi tidak mengubah event lama.
 

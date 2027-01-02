@@ -1,6 +1,6 @@
 // Formations the admin draws on the pitch. Pure functions only, no "@/"
 // imports, so the tests can load this file directly.
-import { isGameType, newPositionId, positionIdFor, roleOf, ROLES, type GameType } from "./formations.ts";
+import { isGameType, newPositionId, positionIdFor, roleOf, ROLES, type GameType, matchFormation } from "./formations.ts";
 import { layoutTeam } from "./pitch-layout.ts";
 import type { MatchPosition } from "./team-split.ts";
 
@@ -16,17 +16,7 @@ export interface Slot {
 export const FORMATION_NAME_MAX = 30;
 export const POSITION_NAME_MAX = 20;
 /** Players per team, goalkeeper included. */
-export const PLAYER_RANGE: Record<GameType, [number, number]> = { futsal: [5, 5], miniSoccer: [7, 9], football: [11, 11] };
-/** Where the four outfield players of a futsal team stand, the default first. */
-export const FUTSAL_FORMATIONS: { id: string; slots: Slot[] }[] = ([
-  ["1-2-1", [[0.5, 0.28], [0.12, 0.58], [0.88, 0.58], [0.5, 0.88]]],
-  ["2-2", [[0.3, 0.32], [0.7, 0.32], [0.3, 0.74], [0.7, 0.74]]],
-  ["3-1", [[0.5, 0.28], [0.18, 0.36], [0.82, 0.36], [0.5, 0.82]]],
-  ["4-0", [[0.38, 0.36], [0.62, 0.36], [0.14, 0.48], [0.86, 0.48]]],
-] as [string, [number, number][]][]).map(([id, places]) => ({
-  id,
-  slots: [{ role: "kiper", name: "GK", x: 0.5, y: 0.08 }, ...places.map(([x, y]) => ({ role: "pemain", name: "Pemain", x, y }))],
-}));
+export const PLAYER_RANGE: Record<GameType, [number, number]> = { miniSoccer: [7, 9], football: [11, 11] };
 export const KEEPER_BOX = { left: 0.24, right: 0.76, from: 0.03, to: 0.17 };
 export const FIELD_BOX = { left: 0.05, right: 0.95, from: 0.04, to: 0.96 };
 
@@ -64,8 +54,7 @@ export function checkFormation(name: string, gameType: string, slots: Slot[]): {
   if (keepers.length !== 1 || !within(keepers[0], KEEPER_BOX)) return { error: "formationKeeper" };
   if (slots.some((s) => !within(s, FIELD_BOX))) return { error: "formationOutside" };
   const roles = ROLES[gameType].map((r) => r.role);
-  // Futsal rotates, so it has no positions of its own
-  const named = (s: Slot) => gameType !== "futsal" && s.name.length > 0 && s.name.length <= POSITION_NAME_MAX;
+  const named = (s: Slot) => s.name.length > 0 && s.name.length <= POSITION_NAME_MAX;
   if (slots.some((s) => (s.role ? !roles.includes(s.role) : !named(s)))) return { error: "formationRole" };
   for (let i = 0; i < slots.length; i++) {
     for (let j = i + 1; j < slots.length; j++) if (tooClose(slots[i], slots[j])) return { error: "formationOverlap", at: [i, j] };
@@ -75,9 +64,6 @@ export function checkFormation(name: string, gameType: string, slots: Slot[]): {
 
 /** The slots of a position share a key. */
 const keyOf = (role: string | undefined, name: string) => role ?? `:${name.trim().toLowerCase()}`;
-
-/** Places one position takes; in futsal only four of the outfield players are on the court. */
-const placesOf = (gameType: string | null, p: MatchPosition) => (gameType === "futsal" && roleOf(p) === "pemain" ? Math.min(p.perTeam, 4) : p.perTeam);
 
 /**
  * Positions for an event, with a copy of the places. Ids already in use are
@@ -95,13 +81,11 @@ export function positionsFromSlots(gameType: GameType, slots: Slot[], current: M
     const spots = group.map((s): [number, number] => [s.x, s.y]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
     const same = (p: MatchPosition) => !p.role && keyOf(undefined, p.name) === keyOf(undefined, name);
     const id = role ? positionIdFor(role, current, original) : (original.find(same) ?? current.find(same))?.id ?? newPositionId(undefined, used);
-    // A futsal team has reserves who rotate in, so its size stays
-    const squad = gameType === "futsal" && role === "pemain" ? current.find((p) => roleOf(p) === "pemain")?.perTeam ?? 0 : 0;
     return {
       id,
       ...(role ? { role } : {}),
       name: ROLES[gameType].find((r) => r.role === role)?.name ?? name,
-      perTeam: Math.max(group.length, squad),
+      perTeam: group.length,
       isGoalkeeper: role === "kiper",
       spots,
     };
@@ -111,8 +95,8 @@ export function positionsFromSlots(gameType: GameType, slots: Slot[], current: M
 const signature = (items: { key: string; x: number; y: number }[]) => items.map((i) => `${i.key}@${i.x},${i.y}`).sort().join("|");
 
 /** Whether an event's positions are this formation. */
-export function sameFormation(gameType: GameType, positions: MatchPosition[], slots: Slot[]): boolean {
-  if (positions.some((p) => p.spots?.length !== placesOf(gameType, p))) return false;
+export function sameFormation(positions: MatchPosition[], slots: Slot[]): boolean {
+  if (positions.some((p) => p.spots?.length !== p.perTeam)) return false;
   return (
     signature(positions.flatMap((p) => (p.spots ?? []).map(([x, y]) => ({ key: keyOf(p.role, p.name), x, y })))) ===
     signature(slots.map((s) => ({ key: keyOf(s.role, s.name), x: s.x, y: s.y })))
@@ -122,7 +106,7 @@ export function sameFormation(gameType: GameType, positions: MatchPosition[], sl
 /** The places as the pitch shows them now, to copy a formation from. */
 export function slotsFromPositions(positions: MatchPosition[], gameType: GameType): Slot[] {
   // A player per place, named after its position, to find it among the spots
-  const members = positions.flatMap((p) => Array.from({ length: placesOf(gameType, p) }, () => ({ name: p.id, assignedPosition: p.id })));
+  const members = positions.flatMap((p) => Array.from({ length: p.perTeam }, () => ({ name: p.id, assignedPosition: p.id })));
   const round = (n: number) => Math.round(n * 100) / 100;
   return layoutTeam(positions, members, gameType).spots.filter((s) => s.name).map((s) => {
     const p = positions.find((q) => q.id === s.name)!;
@@ -131,3 +115,10 @@ export function slotsFromPositions(positions: MatchPosition[], gameType: GameTyp
   });
 }
 
+const ROWS = [["cb", "rb", "lb", "rwb", "lwb"], ["cdm"], ["cm", "rm", "lm"], ["cam"], ["rw", "lw", "cf", "st"]];
+/** What the formation of an event is called, such as 4-3-3 (Defend). One of the admin's own is called after its rows. */
+export function formationLabel(gameType: string | null, positions: MatchPosition[]): string {
+  if (!isGameType(gameType)) return "";
+  return matchFormation(gameType, positions)
+    ?? ROWS.map((row) => positions.reduce((n, p) => n + (row.includes(roleOf(p) ?? "") ? p.perTeam : 0), 0)).filter(Boolean).join("-");
+}

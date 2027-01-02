@@ -161,19 +161,6 @@ const ROLES: Record<string, RoleText> = {
     stray: ["Kamu turun terlalu jauh. Di depan tidak ada siapa-siapa.", "You dropped too deep. Nobody is up front."],
     punished: ["Teman tidak punya tujuan oper. Bola direbut bek lawan.", "Your team has nobody to pass to. Their defender wins the ball."],
   },
-  // Futsal: "attack" shows the rotation
-  pemain: {
-    area: ["Ini tempat kamu mulai. Di futsal, semua tempat terus berputar.", "This is where you start. In futsal all places keep rotating."],
-    defend: ["Semua turun. Masing-masing jaga satu lawan terdekat.", "Everybody drops back. Each marks the nearest opponent."],
-    attack: [
-      ["Bola di kakimu. Lihat teman terdekat.", "You have the ball. Look at the nearest teammate."],
-      ["Oper ke teman.", "Pass to your teammate."],
-      ["Habis mengoper langsung pindah. Teman mengisi tempatmu.", "After the pass, move at once. A teammate fills your place."],
-      ["Terus berputar, jadi tidak ada tempat yang kosong.", "Keep rotating, so that no place is ever empty."],
-    ],
-    stray: ["Kamu pindah, tapi tidak ada yang mengisi tempatmu.", "You moved, but nobody filled your place."],
-    punished: ["Bola hilang. Lawan masuk lewat tempat yang kosong.", "The ball is lost. They come in through the empty place."],
-  },
   // Positions the admin made up
   lainnya: {
     area: ["Area kamu: sekitar tempat ini. Tanyakan tugas khususnya ke admin.", "Your area: around this spot. Ask the admin for your special tasks."],
@@ -193,10 +180,6 @@ const REACH: readonly Line[] = [
   ["Boleh maju sampai batas depan kotak.", "You may go up to the front edge of the box."],
   ["Boleh turun sampai batas belakang kotak.", "You may drop to the back edge of the box."],
 ];
-const COURT: readonly Line[] = [
-  ["Bola pindah ke satu sisi? Ikut geser sedikit ke sana.", "The ball goes to one side? Shift a little that way."],
-  ["Jaga jarak dengan teman, jangan menumpuk di satu tempat.", "Keep your distance from teammates, do not crowd one place."],
-];
 const COMES: Line = ["Lawan datang membawa bola.", "An opponent comes with the ball."];
 const SHOOTS: Line = ["Lawan pegang bola di depan gawangmu.", "An opponent has the ball in front of your goal."];
 const WON: Line = ["Bola berhasil direbut!", "You won the ball!"];
@@ -208,10 +191,9 @@ const AGAIN: Line = ["Kita ulang dari saat bola hilang.", "Once more, from the m
 const CONCEDED: Line = ["Gol untuk lawan.", "They score."];
 const BACK: Line = ["Yang benar: begitu bola hilang, langsung lari balik walaupun capek!", "The right way: once the ball is lost, run straight back, even if you are tired!"];
 const SAFE: Line = ["Posisi aman. Ingat: keluar posisi? Harus rela capek balik!", "Safe again. Remember: out of position? Be ready to run all the way back!"];
-const FUTSAL_SAFE: Line = ["Ingat: kalau pindah, pastikan tempatmu ada yang isi. Kalau tidak, harus rela capek balik!", "Remember: when you move, make sure somebody fills your place. If not, be ready to run back!"];
 
 /** Roles whose empty place leads straight to a goal against us. */
-const CONCEDES = ["kiper", "bek", "bekTengah", "bekSayap", "wingBack", "gelandangBertahan", "tengah", "gelandangTengah", "pemain"];
+const CONCEDES = ["kiper", "bek", "bekTengah", "bekSayap", "wingBack", "gelandangBertahan", "tengah", "gelandangTengah"];
 export const concedes = (role: string) => CONCEDES.includes(role);
 
 /** Roles whose mistake is that a pass forward finds nobody, so it is cut out right in the empty place. */
@@ -223,11 +205,11 @@ export const hasRoleText = (role: string | undefined): role is string => role !=
 export function sceneLines(role: string, scene: SceneKey, lang: Lang): string[] {
   const text = ROLES[role] ?? ROLES.lainnya;
   const lines: Record<SceneKey, readonly Line[]> = {
-    area: role === "pemain" ? [text.area, ...COURT] : [text.area, ...REACH],
+    area: [text.area, ...REACH],
     defend: role === "kiper" ? [SHOOTS, text.defend, SAVED] : [COMES, text.defend, WON],
     attack: text.attack,
     cover: text.cover ? [text.cover, COVERED, RETURN] : [],
-    mistake: [text.stray, ...(cutsOut(role) ? [] : [CUT]), text.punished, ...(concedes(role) ? [CONCEDED] : []), AGAIN, BACK, role === "pemain" ? FUTSAL_SAFE : SAFE],
+    mistake: [text.stray, ...(cutsOut(role) ? [] : [CUT]), text.punished, ...(concedes(role) ? [CONCEDED] : []), AGAIN, BACK, SAFE],
   };
   return lines[scene].map((line) => line[lang === "id" ? 0 : 1]);
 }

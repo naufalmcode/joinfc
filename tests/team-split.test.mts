@@ -126,17 +126,17 @@ test("without groups the positions are the same as before groups existed", () =>
 });
 
 test("nobody who paid waits while someone unpaid plays", () => {
-  const FUTSAL = make({ kiper: 1, pemain: 4 });
+  const SMALL = make({ kiper: 1, pemain: 4 });
   const list = (n: number, paid: boolean, prefs: string[]) => Array.from({ length: n }, (_, i) => ({ id: `${paid ? "paid" : "unpaid"}-${prefs[0]}-${i}`, prefs, paid }));
   for (const players of [
     [...list(10, true, ["position that is gone"]), ...list(3, false, ["pemain"])],
     [...list(3, true, ["kiper"]), ...list(9, false, ["pemain"])],
   ]) {
-    const { bench } = splitTeams(players, FUTSAL, 2);
+    const { bench } = splitTeams(players, SMALL, 2);
     assert.ok(bench.every((id) => id.startsWith("unpaid")), bench.join());
   }
   // Someone who paid later still keeps goal when nobody before them wanted to
-  assert.equal(splitTeams([...list(10, true, ["pemain"]), ...list(1, true, ["kiper"])], FUTSAL, 2).assignments.get("paid-kiper-0")?.positionId, "kiper");
+  assert.equal(splitTeams([...list(10, true, ["pemain"]), ...list(1, true, ["kiper"])], SMALL, 2).assignments.get("paid-kiper-0")?.positionId, "kiper");
 });
 
 test("teams that no longer match the event are noticed", () => {

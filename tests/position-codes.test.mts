@@ -12,7 +12,6 @@ const team = (positions: ReturnType<typeof buildPositions>) =>
 test("mini soccer and football use the position codes", () => {
   assert.deepEqual(ROLES.miniSoccer.map((r) => r.name), CODES);
   assert.deepEqual(ROLES.football.map((r) => r.name), CODES);
-  assert.deepEqual(ROLES.futsal.map((r) => r.name), ["GK", "Pemain"]);
 });
 
 test("every formation has the right size and left and right on their own side", () => {

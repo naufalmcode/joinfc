@@ -1,5 +1,7 @@
 # Bikin Formasi (Admin): Detail Kebutuhan
 
+> Catatan 2027-01-02: futsal sudah dihapus dari Join FC. Bagian tentang futsal di dokumen ini hanya riwayat.
+
 Status: **dikerjakan**, versi lengkap (2027-01-02): cara A, termasuk futsal dan nama posisi buatan sendiri. Bagian "Yang perlu dipastikan" dan baris "posisi dengan nama buatan sendiri" di bawah sudah diputuskan begitu.
 
 ## Tujuan

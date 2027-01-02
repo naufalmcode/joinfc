@@ -162,7 +162,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const goalkeeper = goalkeeperPosition(positions);
   const outfield = positions.filter((p) => p.id !== goalkeeper?.id);
   // Events without a goalkeeper position skip the role step
-  // With one position left (futsal) there is nothing to rank
+  // With one position left there is nothing to rank
   const showRanking = (!goalkeeper || role === "player") && outfield.length > 1;
   const prefsComplete =
     role === "goalkeeper" || (goalkeeper && outfield.length === 1) ? prefs.length === 1 :
@@ -179,9 +179,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const hasTeams = event.matchMode && event.registrations.some((r) => r.teamNumber !== null);
   const myTeam = mine?.teamNumber ? teams[mine.teamNumber - 1] : undefined;
   const myPosition = positions.find((p) => p.id === mine?.assignedPosition);
-  // The same order as in the line-ups; -1 for a futsal player who comes on later
+  // The same order as in the line-ups; -1 without a place
   const myPlace = mine?.teamNumber ? layoutTeam(positions, event.registrations.filter((r) => r.teamNumber === mine.teamNumber)
-    .sort((a, b) => (a.turn ?? 0) - (b.turn ?? 0)).map((r) => ({ name: r.id, assignedPosition: r.assignedPosition })), event.gameType).spots.findIndex((s) => s.name === mine.id) : -1;
+    .map((r) => ({ name: r.id, assignedPosition: r.assignedPosition })), event.gameType).spots.findIndex((s) => s.name === mine.id) : -1;
   const guideLink = (posId: string) => (
     <button type="button" onClick={() => setGuideFor(posId)} className="block mx-auto mt-1 px-2 py-1 text-xs text-blue-300 underline hover:text-blue-200">
       👀 {t("guideOpen")}
@@ -300,14 +300,11 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <span className="min-w-0 break-words">{myTeam.name || `${t("teamLabel")} ${mine.teamNumber}`}</span>
                 </p>
                 {myTeam.captain === mine.id && <p className="mt-1 text-yellow-300">Ⓒ {t("youAreCaptain")}</p>}
-                {event.gameType === "futsal" && myPosition && myPosition.id !== goalkeeper?.id && (
-                  <p className="mt-1 text-sm text-white">{mine.turn ? `${t("turnLabel")} ${mine.turn}` : t("startsFirst")}</p>
-                )}
                 {myPosition && (
                   <div className="mt-4 rounded-xl border-2 border-yellow-400 bg-gray-800 p-3 font-normal">
                     <h3 className="text-lg font-bold text-yellow-300">👤 {t("guideMine")}: {myPosition.name}</h3>
                     <p className="mt-1 mb-4 text-sm text-white">{t("guideMineHint")}</p>
-                    <PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} place={myPlace} />
+                    <PositionGuide key={myPosition.id} positions={positions} positionId={myPosition.id} gameType={event.gameType} place={myPlace} strategy={event.strategy} />
                     {myPlace >= 0 && (
                       <div className="mt-8 border-t border-gray-600 pt-6">
                         <p className="mb-2 font-bold text-yellow-300">{t("guideMineStrategy")}</p>
@@ -465,8 +462,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             )}
             {/* The whole team; what one player does is in the guide above, once the teams are made */}
             <div className="mt-6 rounded-xl border-2 border-blue-400 bg-gray-800 p-4 md:p-8 text-center">
-              <h3 className="text-lg font-bold text-blue-300">👥 {t("guideTeam")}</h3>
-              <p className="mt-1 mb-4 text-sm text-white">{t("guideTeamHint")}</p>
               <StrategyGuide gameType={event.gameType} positions={positions} strategy={event.strategy} />
             </div>
             <div ref={rules} className="mt-6"><MatchGuide tryIt={false} defaultOpen={justRegistered} /></div>

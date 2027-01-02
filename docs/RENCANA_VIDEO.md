@@ -20,7 +20,7 @@ Setiap langkah video sudah dijadikan gambar dan dicek untuk formasi 4-3-3 (Defen
 
 ## 2. Aturan gerak untuk semua video
 
-1. Jumlah lawan selalu sama dengan jumlah kita: 5, 7, 8, 9, atau 11. Sepak Bola: lawan memakai 4-4-2. Mini Soccer dan Futsal: lawan memakai bentuk yang sama dengan kita.
+1. Jumlah lawan selalu sama dengan jumlah kita: 7, 8, 9, atau 11. Sepak Bola: lawan memakai 4-4-2. Mini Soccer: lawan memakai bentuk yang sama dengan kita.
 2. Tiap lawan punya tempat sendiri. Yang menekan selalu yang terdekat.
 3. Bola hanya pindah dengan cara: dioper, digiring, direbut, atau ditembak.
 4. Yang merebut bola harus berada di dekat bola atau di jalur operan.
@@ -35,7 +35,7 @@ Setiap langkah video sudah dijadikan gambar dan dicek untuk formasi 4-3-3 (Defen
 
 ## 3. Animasi strategi tim (Sepak Bola)
 
-Cerita untuk Futsal dan Mini Soccer ada di bagian 7.
+Cerita untuk Mini Soccer ada di bagian 7.
 
 Tampil di bawah formasi (halaman user) dan di Preview admin. Isinya satu tim, tanpa tanda "Kamu". Selalu 4 bagian. Bagian **Bola hilang** selalu dimulai saat bola masih di kita, supaya kelihatan bagaimana bola itu hilang.
 
@@ -129,7 +129,6 @@ Baru muncul setelah tim dibagi dan pemain dapat posisi, tepat di bawah info posi
 | RW / LW | Bawa di pinggir, umpan ke depan gawang | Turun bantu bek sayap |
 | CF | Turun menerima, oper, lari ke kotak | Tekan bek lawan |
 | ST | Lepas dari bek, terima, tembak | Tekan bek lawan |
-| Pemain futsal | Oper lalu berputar mengisi tempat | Jaga satu lawan terdekat |
 
 ### 4.2 Tugasmu di strategi tim
 Videonya **sama dengan video tim** (4 bagian), tapi kamu ditandai kuning dan ada kalimat tugas yang berubah di tiap langkah sesuai posisimu. Tujuh bagian terpisah yang sekarang (Lihat teman, Cari ruang, dan seterusnya) digabung ke 4 bagian itu. Aturannya tidak ada yang dibuang.
@@ -191,24 +190,12 @@ Pilihan yang muncul hanya yang cocok dengan jenis mainnya.
 
 | Jenis main | Jumlah di lapangan (termasuk kiper) | Lawan di video |
 |---|---|---|
-| Futsal | 5, tidak bisa diubah | 5 |
 | Mini Soccer | 7 (bawaan), 8, atau 9 | 7, 8, atau 9 |
 | Sepak Bola | 11, tidak bisa diubah | 11 |
 
 Angka formasi tidak menghitung kiper.
 
-### 5.1 Futsal (4 formasi)
-
-Pemain tetap mendaftar sebagai "Pemain". Formasi hanya menentukan tempat berdiri.
-
-| Formasi | Tempat | Cocok untuk |
-|---|---|---|
-| **1-2-1** (bawaan) | 1 belakang, kiri, kanan, 1 depan | Seimbang, paling gampang dimengerti |
-| 2-2 | 2 belakang, 2 depan | Pemula, tugasnya jelas |
-| 3-1 | 3 belakang, 1 depan | Main aman, bola ditahan pemain depan |
-| 4-0 | 4 sejajar, tanpa penyerang tetap | Tim yang suka bergerak dan bertukar tempat |
-
-### 5.2 Mini Soccer (15 formasi)
+### 5.1 Mini Soccer (15 formasi)
 
 | Jumlah | Formasi | Posisi selain GK | Cocok untuk |
 |---|---|---|---|
@@ -228,7 +215,7 @@ Pemain tetap mendaftar sebagai "Pemain". Formasi hanya menentukan tempat berdiri
 | 9 | 4-3-1 | LB CB CB RB, LM CM RM, ST | Bertahan rapat |
 | 9 | 3-1-3-1 | LB CB RB, CDM, LM CAM RM, ST | Kuasai tengah |
 
-### 5.3 Sepak Bola (30 formasi, sudah ada semua)
+### 5.2 Sepak Bola (30 formasi, sudah ada semua)
 
 | Kelompok | Formasi |
 |---|---|
@@ -242,25 +229,20 @@ Formasi event kamu sekarang, 4-3-3 (Defend), tidak berubah. Formasi buatan sendi
 
 ## 6. Strategi untuk tiap mode
 
-| Strategi | Futsal | Mini Soccer | Sepak Bola |
-|---|---|---|---|
-| Strategi Join FC (bawaan) | ya | ya | ya |
-| Control Possession | - | ya | ya |
-| Gegenpress | - | ya | ya |
-| Tiki-Taka | - | ya | ya |
-| Vertical Tiki-Taka | - | - | ya |
-| Wing Play | - | ya | ya |
-| Route One | - | - | ya |
-| Fluid Counter-Attack | - | ya | ya |
-| Direct Counter-Attack | - | ya | ya |
-| Catenaccio | - | - | ya |
-| Park the Bus | - | ya | ya |
-| Rotasi | ya | - | - |
-| Main Lewat Depan (Pivot) | ya | - | - |
-| Tekan Satu Lapangan | ya | - | - |
-| Tunggu dan Balas | ya | - | - |
-| Kiper Ikut Main (Power Play) | ya | - | - |
-| **Jumlah** | **6** | **8** | **11** |
+| Strategi | Mini Soccer | Sepak Bola |
+|---|---|---|
+| Strategi Join FC (bawaan) | ya | ya |
+| Control Possession | ya | ya |
+| Gegenpress | ya | ya |
+| Tiki-Taka | ya | ya |
+| Vertical Tiki-Taka | - | ya |
+| Wing Play | ya | ya |
+| Route One | - | ya |
+| Fluid Counter-Attack | ya | ya |
+| Direct Counter-Attack | ya | ya |
+| Catenaccio | - | ya |
+| Park the Bus | ya | ya |
+| **Jumlah** | **8** | **11** |
 
 Event lama yang sudah terlanjur memakai strategi di luar daftar modenya tetap tampil seperti biasa.
 
@@ -268,9 +250,6 @@ Strategi yang disarankan (bertanda bintang):
 
 | Bentuk formasi | Disarankan |
 |---|---|
-| Futsal 1-2-1 dan 3-1 | Main Lewat Depan, Tunggu dan Balas |
-| Futsal 2-2 | Tekan Satu Lapangan, Tunggu dan Balas |
-| Futsal 4-0 | Rotasi, Kiper Ikut Main |
 | Mini, 3 atau 4 bek dan 1 penyerang | Control Possession, Fluid Counter-Attack, Park the Bus |
 | Mini, 2 penyerang | Direct Counter-Attack, Gegenpress |
 | Mini, banyak pemain tengah (2-4-1, 2-1-2-1, 3-1-3-1) | Tiki-Taka, Control Possession |
@@ -287,12 +266,11 @@ Strategi yang disarankan (bertanda bintang):
 
 | Mode | Formasi × strategi | Jumlah video tim |
 |---|---|---|
-| Futsal | 4 × 6 | 24 |
 | Mini Soccer | 15 × 8 | 120 |
 | Sepak Bola | 30 × 11 | 330 |
-| **Total** | | **474** |
+| **Total** | | **450** |
 
-Yang ditulis satu per satu adalah 25 cerita (6 + 8 + 11). Cerita itu lalu dimainkan oleh formasi yang dipilih, jadi gerakannya ikut berbeda.
+Yang ditulis satu per satu adalah 19 cerita (8 + 11). Cerita itu lalu dimainkan oleh formasi yang dipilih, jadi gerakannya ikut berbeda.
 
 ### 7.2 Yang berubah karena formasi
 
@@ -308,47 +286,8 @@ Yang ditulis satu per satu adalah 25 cerita (6 + 8 + 11). Cerita itu lalu dimain
 | Tidak ada sayap | Lebar lapangan diisi bek sayap, atau serangan lewat tengah |
 | 1 penyerang | Dia menahan bola dan menunggu teman datang |
 | 2 penyerang | Satu turun menjemput bola, satu lari ke depan |
-| Futsal 4-0 | Tidak ada penyerang tetap, tempat depan diisi bergantian |
 
-### 7.3 Cerita Futsal (5 lawan 5)
-
-**Strategi Join FC.** Delapan aturan kamu, tanpa offside.
-- Menguasai bola: belakang lihat teman kosong → oper pendek ke sisi → yang mengoper langsung pindah.
-- Menyerang: oper pendek → balik ke tengah → ada celah → tembak dari jauh.
-- Bola hilang: operan terpotong → terdekat menahan → yang lain lari balik.
-- Bertahan: semua turun → satu mendekat → bola 50:50 jangan dipaksa → dapat, oper pendek.
-
-**Rotasi.**
-- Menguasai bola: oper ke sisi → yang mengoper lari ke depan → teman mengisi tempatnya.
-- Menyerang: putaran kedua → penjaga lawan terlambat ikut → oper ke yang lari → tembak.
-- Bola hilang: terpotong → yang paling belakang menahan → sisanya turun ke tempat terdekat.
-- Bertahan: jaga lawan terdekat → lawan bertukar tempat, kita juga bertukar jagaan → rebut.
-
-**Main Lewat Depan (Pivot).**
-- Menguasai bola: belakang ke sisi → tunggu pemain depan lepas dari penjaganya.
-- Menyerang: umpan ke depan → ditahan membelakangi gawang → balik ke teman yang datang → tembak.
-- Bola hilang: bola di depan direbut → yang depan langsung mengganggu → tiga lainnya turun.
-- Bertahan: pemain depan menutup tengah → lawan ke pinggir → rebut → langsung cari depan.
-
-**Tekan Satu Lapangan.**
-- Menguasai bola: oper cepat, jangan lama di belakang.
-- Menyerang: rebut di depan → satu operan → tembak.
-- Bola hilang: dua terdekat langsung menjepit → rebut lagi.
-- Bertahan: semua jaga orang sejak kiper lawan → lawan dijepit di pojok → kalau lolos, semua lari balik.
-
-**Tunggu dan Balas.**
-- Menguasai bola: tenang di belakang → tahan sampai lawan maju.
-- Menyerang: lawan maju → bola direbut → dua orang lari lawan satu → oper ke tiang jauh → tembak.
-- Bola hilang: serangan balik gagal → semua mundur ke daerah sendiri.
-- Bertahan: semua di setengah lapangan sendiri → rapat di tengah → rebut.
-
-**Kiper Ikut Main (Power Play).**
-- Menguasai bola: kiper maju jadi pemain kelima → oper keliling.
-- Menyerang: lawan kalah jumlah → bola pindah sisi cepat → teman di tiang jauh kosong → tembak.
-- Bola hilang: gawang kosong, bahaya → yang terdekat menahan → kiper lari balik.
-- Bertahan: kiper kembali ke gawang → empat lainnya rapat. Dipakai saat ketinggalan skor.
-
-### 7.4 Cerita Mini Soccer (7, 8, atau 9 orang)
+### 7.3 Cerita Mini Soccer (7, 8, atau 9 orang)
 
 Ceritanya mengikuti bagian 3, dengan perbedaan ini:
 - Lapangan lebih kecil, jadi operannya lebih sedikit sebelum menembak.
@@ -367,27 +306,21 @@ Ceritanya mengikuti bagian 3, dengan perbedaan ini:
 | Direct Counter-Attack | Kiper lihat ke depan | Rebut, umpan jauh ke ST | Bek masih lengkap | Rapat di tengah |
 | Park the Bus | Bawa ke pinggir | Buang jauh, ST mengejar | Semua ke belakang bola | Semua di depan gawang |
 
-### 7.5 Cerita Sepak Bola (11 orang)
+### 7.4 Cerita Sepak Bola (11 orang)
 
 Lengkapnya di bagian 3. Lawan memakai 4-4-2.
 
-### 7.6 Khusus kamu, menurut mode
+### 7.5 Khusus kamu, menurut mode
 
 | Mode | Yang dijelaskan |
 |---|---|
-| Futsal | Menurut tempat berdiri: kiper, belakang, sisi, depan. Ditambah cara berputar mengisi tempat |
 | Mini Soccer | Menurut posisi (tabel 4.1), area geraknya lebih luas karena orangnya sedikit |
 | Sepak Bola | Menurut posisi (tabel 4.1) |
 
-Aturan balik ke posisi dan "Kalau lupa balik" ada di ketiga mode.
+Aturan balik ke posisi dan "Kalau lupa balik" ada di kedua mode.
 
-### 7.7 Giliran main futsal
+### 7.6 Sumber
 
-**Giliran main futsal.** Sekarang admin bisa mengisi 5 sampai 15 orang per tim, dan yang lebih dari 5 main bergantian. Yang dikerjakan: di lapangan dan di video selalu 5, tetapi isian "orang per tim" untuk giliran tetap ada, terpisah dari formasi.
-
-### 7.8 Sumber
-
-- [UEFA: taktik futsal](https://www.uefa.com/futsaleuro/news/0257-0de65f63998a-670c1e1e28b4-1000--talking-futsal-tactics): empat formasi futsal yang paling umum adalah 3-1, 4-0, 1-2-1, dan 2-2.
 - [Soccer Coach Weekly: formasi 7 orang](https://www.soccercoachweekly.net/other/formation-option-for-seven-a-side-soccer-teams/), [TeamStats: 8 orang](https://www.teamstats.net/football-coaching/8-aside/formations), [SoccerXpert: 9 orang](https://soccerxpert.com/formations/9v9-soccer-formations).
 - Kolom "Cocok untuk", daftar strategi tiap mode, dan alur ceritanya adalah usulan, bukan kutipan dari sumber.
 
@@ -397,9 +330,8 @@ Aturan balik ke posisi dan "Kalau lupa balik" ada di ketiga mode.
 2. Jumlah pemain dan formasi per mode di halaman admin.
 3. Sepak Bola: Strategi Join FC dulu, lalu sepuluh strategi lain satu per satu.
 4. Mini Soccer: 7 orang dulu, lalu 8 dan 9.
-5. Futsal: enam cerita.
-6. Khusus kamu untuk ketiga mode.
-7. Cek di browser ukuran HP, lalu kirim ke situs.
+5. Khusus kamu untuk kedua mode.
+6. Cek di browser ukuran HP, lalu kirim ke situs.
 
 ## 9. Kapan dianggap selesai
 

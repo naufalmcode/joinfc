@@ -33,19 +33,19 @@ test("game type is stored and unknown values are dropped", async () => {
   assert.equal(made.data.gameType, "miniSoccer");
   assert.equal(made.data.maxPlayers, 28);
   assert.equal(JSON.parse(made.data.matchPositions)[1].role, "cb");
-  assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: "futsal" })).data.gameType, "futsal");
-  assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { title: "B" })).data.gameType, "futsal");
-  assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: "catur" })).data.gameType, null);
+  assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: "football" })).data.gameType, "football");
+  assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { title: "B" })).data.gameType, "football");
+  for (const gone of ["futsal", "catur"]) assert.equal((await boss.send("PUT", `/api/events/${made.data.id}`, { gameType: gone })).data.gameType, null);
 });
 
-test("futsal needs no ranking", async () => {
-  const event = await newEvent({ matchMode: true, gameType: "futsal", teamCount: 2, maxPlayers: 10, matchPositions: JSON.stringify(buildPositions("futsal", "5", [])) });
-  const [a, b] = [await player("@Futsal1", "Futsal Satu"), await player("@Futsal2", "Futsal Dua")];
+test("one outfield position needs no ranking", async () => {
+  const event = await newEvent({ matchMode: true, gameType: "miniSoccer", teamCount: 2, maxPlayers: 10, matchPositions: JSON.stringify([{ id: "kiper", role: "kiper", name: "GK", perTeam: 1, isGoalkeeper: true }, { id: "bebas", name: "Bebas", perTeam: 6 }]) });
+  const [a, b] = [await player("@Bebas1", "Bebas Satu"), await player("@Bebas2", "Bebas Dua")];
   assert.equal((await a.post(`/api/events/${event.id}/register`, { position: "player", phone: "+6281234567890" })).status, 201);
   assert.equal((await b.post(`/api/events/${event.id}/register`, { position: "goalkeeper", phone: "+6281234567890" })).status, 201);
   const regs = await db.eventRegistration.findMany({ where: { eventId: event.id }, orderBy: { createdAt: "asc" } });
   const byName = Object.fromEntries(regs.map((r) => [r.name, [r.position, r.positionPrefs]]));
-  assert.deepEqual(byName, { "Futsal Satu": ["player", '["pemain"]'], "Futsal Dua": ["goalkeeper", '["kiper"]'] });
+  assert.deepEqual(byName, { "Bebas Satu": ["player", '["bebas"]'], "Bebas Dua": ["goalkeeper", '["kiper"]'] });
 });
 
 test("mini soccer players still have to rank", async () => {
@@ -163,18 +163,23 @@ test("every team gets a captain, whom the admin can change", async () => {
   assert.deepEqual((await info()).map((t: { captain: string }) => t.captain), [other.id, teams[1].captain]);
 });
 
-test("the admin picks the captains before the split, one per team", async () => {
+test("the admin picks the captains by name, and they end up in different teams", async () => {
   const boss = await admin();
   const { event, ids, regs } = await matchEvent(14);
   const picked = ids(0, 1);
   const res = await boss.send("POST", `/api/events/${event.id}/split-teams`, { captains: picked });
   assert.equal(res.status, 200);
   const info = JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!);
-  assert.deepEqual(info.map((t: { captain: string }) => t.captain), picked);
   const after = await regs();
-  assert.deepEqual(picked.map((id) => after.find((r) => r.id === id)?.teamNumber), [1, 2]);
+  assert.deepEqual(info.map((t: { captain: string }) => t.captain).sort(), [...picked].sort());
+  info.forEach((t: { captain: string }, i: number) => assert.equal(after.find((r) => r.id === t.captain)?.teamNumber, i + 1));
   const sizes = [1, 2].map((n) => after.filter((r) => r.teamNumber === n).length);
   assert.deepEqual(sizes, [7, 7]);
+
+  // One name is enough, although there are two teams
+  assert.equal((await boss.send("POST", `/api/events/${event.id}/split-teams`, { captains: [picked[0]] })).status, 200);
+  const one = JSON.parse((await db.event.findUniqueOrThrow({ where: { id: event.id } })).teamInfo!).map((t: { captain: string | null }) => t.captain);
+  assert.deepEqual(one.filter(Boolean), [picked[0]]);
 });
 
 test("after the split a cancelled keeper is replaced by the waiting keeper", async () => {

@@ -1,6 +1,6 @@
 // Where the players of a team stand on the pitch. Pure functions only, no
 // "@/" imports, so the tests can load this file directly.
-import { futsalTurns, roleOf } from "./formations.ts";
+import { roleOf } from "./formations.ts";
 import { goalkeeperPosition, type MatchPosition } from "./team-split.ts";
 
 export interface Spot {
@@ -43,21 +43,14 @@ const BETWEEN = [...BACKS, ...WINGS, STAND.cf];
 const MIDFIELD_Y = 0.43;
 
 /** The layout of a formation the admin drew, or null when the positions have none that fits. */
-function drawnLayout(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[]; turns: string[] } | null {
-  const rotates = (p: MatchPosition) => gameType === "futsal" && roleOf(p) === "pemain";
+function drawnLayout(positions: MatchPosition[], members: Member[]): { spots: Spot[] } | null {
   // Changing a number per position afterwards falls back to the automatic places
-  if (positions.length === 0 || positions.some((p) => p.spots?.length !== (rotates(p) ? Math.min(p.perTeam, 4) : p.perTeam))) return null;
+  if (positions.length === 0 || positions.some((p) => p.spots?.length !== p.perTeam)) return null;
 
-  let turns: string[] = [];
   const spot = (x: number, y: number, label: string, member?: Member): Spot =>
     ({ x, y, label, name: member?.name ?? "", captain: member?.captain ?? false, number: member?.number });
   const spots = positions.flatMap((p) => {
-    let here = members.filter((m) => m.assignedPosition === p.id);
-    if (rotates(p)) {
-      const { starters, turns: rest } = futsalTurns(here);
-      here = starters;
-      turns = rest.map(turnName);
-    }
+    const here = members.filter((m) => m.assignedPosition === p.id);
     const places = p.spots ?? [];
     // More players than places, after the positions were changed: stand them nearby
     return Array.from({ length: Math.max(places.length, here.length) }, (_, i) => {
@@ -66,14 +59,12 @@ function drawnLayout(positions: MatchPosition[], members: Member[], gameType: st
     });
   });
   for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) spots.push(spot(0.08, 0.5, "?", m));
-  return { spots, turns };
+  return { spots };
 }
 
-const turnName = (m: Member) => (m.number ? `#${m.number} ` : "") + (m.captain ? `${m.name} (C)` : m.name);
-
-/** `members` must be sorted by payment order, which decides the futsal turns. */
-export function layoutTeam(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[]; turns: string[] } {
-  const drawn = drawnLayout(positions, members, gameType);
+/** `members` in payment order, which decides who takes which place. */
+export function layoutTeam(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[] } {
+  const drawn = drawnLayout(positions, members);
   if (drawn) return drawn;
 
   const goalkeeperId = goalkeeperPosition(positions)?.id;
@@ -92,16 +83,10 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
     return STAND[role ?? ""] ?? 3.4;
   }
 
-  let turns: string[] = [];
   for (const p of positions) {
     const here = members.filter((m) => m.assignedPosition === p.id);
     if (p.id === goalkeeperId) {
       for (let i = 0; i < Math.max(p.perTeam, here.length); i++) add(LINES.kiper, false, p.name, here[i]);
-    } else if (gameType === "futsal" && roleOf(p) === "pemain") {
-      const { starters, turns: rest } = futsalTurns(here);
-      turns = rest.map(turnName);
-      // Diamond: one behind, two wide, one in front
-      [[1, false], [3, true], [3, true], [5, false]].forEach(([line, wide], i) => add(line as number, wide as boolean, p.name, starters[i]));
     } else {
       const role = roleOf(p);
       for (let i = 0; i < Math.max(p.perTeam, here.length); i++) {
@@ -151,5 +136,5 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
       number: p.member?.number,
     }));
   });
-  return { spots, turns };
+  return { spots };
 }

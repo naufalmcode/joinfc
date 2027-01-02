@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPositions, FORMATIONS, ROLES } from "../src/lib/formations.ts";
-import { film, LEAST_FRAMES } from "../src/lib/match-engine.ts";
 import { layoutTeam } from "../src/lib/pitch-layout.ts";
 import { cutsOut } from "../src/lib/position-guide-text.ts";
 import { buildGuide, stepText, type Guide, type Point, type Zone } from "../src/lib/position-guide.ts";
@@ -12,7 +11,6 @@ const scene = (g: Guide, key: string) => g.scenes.find((s) => s.key === key)!;
 const formations = [
   ...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const),
   ...FORMATIONS.football.map((f) => ["football", f.id] as const),
-  ["futsal", "5"] as const, ["futsal", "8"] as const,
 ];
 const guides = formations.flatMap(([type, id]) => {
   const positions = buildPositions(type, id, []);
@@ -31,9 +29,9 @@ test("every movement has one short sentence, with the names filled in", () => {
 });
 
 test("the player keeps to the area, except where the lesson is about leaving it", () => {
-  for (const { name, type, guide } of guides) {
+  for (const { name, guide } of guides) {
     const zone = guide.zones[0];
-    for (const key of ["area", "defend", ...(type === "futsal" ? [] : ["attack"])]) {
+    for (const key of ["area", "defend", "attack"]) {
       for (const s of scene(guide, key).steps) assert.ok(inside(s.me, zone), `${name}: ${key}`);
     }
     const { steps } = scene(guide, "mistake");
@@ -51,7 +49,7 @@ test("leaving the area is safe only while a teammate stands in it", () => {
   let shown = 0;
   for (const { name, guide } of guides) {
     const cover = scene(guide, "cover");
-    if (!cover) { assert.ok(["kiper", "pemain"].includes(guide.role), name); continue; }
+    if (!cover) { assert.equal(guide.role, "kiper", name); continue; }
     shown++;
     const [before, away, back] = cover.steps;
     assert.ok(!inside(away.me, guide.zones[0]), name);
@@ -83,7 +81,7 @@ test("as many opponents as players, nobody flies and passes are free", () => {
     check(step.foes.length === step.mates.length + 1, "opponents");
     const before = s.steps[i - 1];
     if (!before || step.replay) return;
-    step.mates.forEach((p, n) => check(n === step.holder || n === step.runner || guide.role === "pemain" || apart(p, before.mates[n]) < 0.5, `mate ${n} ${apart(p, before.mates[n]).toFixed(2)}`));
+    step.mates.forEach((p, n) => check(n === step.holder || n === step.runner || apart(p, before.mates[n]) < 0.5, `mate ${n} ${apart(p, before.mates[n]).toFixed(2)}`));
     step.foes.forEach((p, n) => check(n === step.foe || apart(p, before.foes[n]) < 0.5, `foe ${n} ${apart(p, before.foes[n]).toFixed(2)}`));
   });
   assert.deepEqual([faults.length, ...faults.slice(0, 20)], [0]);
@@ -111,14 +109,6 @@ test("a position for two shows both areas", () => {
   assert.ok(guide.zones[0].right <= guide.zones[1].left);
 });
 
-test("in futsal everybody moves to the next place, so none is left empty", () => {
-  const { steps } = scene(buildGuide(buildPositions("futsal", "5", []), "pemain", "futsal")!, "attack");
-  const outfield = (s: (typeof steps)[number]) => [s.me, ...s.mates].filter(([, y]) => y > 0.15).map(String).sort();
-  assert.notDeepEqual(steps[2].me, steps[1].me);
-  assert.deepEqual(outfield(steps[2]), outfield(steps[1]));
-  assert.deepEqual(outfield(steps[3]), outfield(steps[1]));
-});
-
 test("old events, own positions, a team of one and unknown ids", () => {
   const old = [["a1", "Kiper", 1], ["a2", "Bek", 2], ["a3", "Libero", 1]].map(([id, name, perTeam]) => ({ id: id as string, name: name as string, perTeam: perTeam as number }));
   assert.equal(buildGuide(old, "a1", null)!.role, "kiper");
@@ -127,8 +117,4 @@ test("old events, own positions, a team of one and unknown ids", () => {
   const alone = buildGuide([{ id: "st", role: "st", name: "ST", perTeam: 1 }, { id: "x", name: "X", perTeam: 0 }], "st", "football")!;
   for (const s of alone.scenes) s.steps.forEach((_, i) => assert.doesNotMatch(stepText(alone, s.key, i, "id"), /[{}]|undefined/));
   assert.equal(buildGuide(old, "gone", null), null);
-});
-
-test("every part of the guide is long enough to follow", () => {
-  for (const { name, guide } of guides) for (const s of guide.scenes) assert.ok(film(s.steps).length >= LEAST_FRAMES, `${name} ${s.key}: ${film(s.steps).length}`);
 });

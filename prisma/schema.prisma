@@ -74,7 +74,7 @@ model Event {
   maxPlayers     Int
   maxGoalkeepers Int                 @default(3)
   status         String              @default("open")
-  gameType       String? // futsal | miniSoccer | football; null for older events
+  gameType       String? // miniSoccer | football; null for older events
   // Match mode: players rank admin-defined positions, admin splits teams
   matchMode      Boolean             @default(false)
   teamCount      Int                 @default(2)

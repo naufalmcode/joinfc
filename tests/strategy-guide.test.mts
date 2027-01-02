@@ -5,7 +5,7 @@ import { strategyTips } from "../src/lib/strategy-guide.ts";
 test("offside is only explained for football", () => {
   const keys = (type: string | null) => strategyTips(type, "id").map((t) => t.key);
   assert.ok(keys("football").includes("offside"));
-  for (const type of ["futsal", "miniSoccer", null]) assert.ok(!keys(type).includes("offside"), String(type));
+  for (const type of ["miniSoccer", null]) assert.ok(!keys(type).includes("offside"), String(type));
   assert.equal(keys("football").length, 7);
 });
 

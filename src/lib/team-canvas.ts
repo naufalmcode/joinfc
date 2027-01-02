@@ -224,23 +224,18 @@ function drawJersey(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
 }
 
 /** One team in its formation. */
-export function drawFormation({ title, subtitle, team, color, spots, turns, emptyLabel, logo }: {
+export function drawFormation({ title, subtitle, team, color, spots, emptyLabel, logo }: {
   logo: HTMLImageElement | null;
   title: string;
   subtitle: string;
   team: string;
   color: string;
   spots: Spot[];
-  /** Futsal: who comes on next, e.g. "Giliran 1: Budi". */
-  turns: string[];
   emptyLabel: string;
 }): string {
   const top = 230;
   const pitchHeight = 1330;
-  const measure = newCanvas(1);
-  measure.font(32);
-  const turnLines = turns.length > 0 ? wrap(measure.ctx, turns.join("  •  "), WIDTH - 2 * PAD) : [];
-  const { canvas, ctx, font } = newCanvas(top + pitchHeight + 40 + (turnLines.length ? turnLines.length * 46 + 20 : 0));
+  const { canvas, ctx, font } = newCanvas(top + pitchHeight + 40);
 
   const room = drawLogo(ctx, logo);
   dot(ctx, PAD + 38, 88, 36, color);
@@ -303,7 +298,6 @@ export function drawFormation({ title, subtitle, team, color, spots, turns, empt
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   font(32);
-  turnLines.forEach((line, i) => ctx.fillText(line, PAD, top + pitchHeight + 50 + i * 46));
   return canvas.toDataURL("image/png");
 }
 

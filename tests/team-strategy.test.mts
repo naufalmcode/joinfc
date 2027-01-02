@@ -1,19 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPositions, FORMATIONS, matchFormation, type GameType } from "../src/lib/formations.ts";
-import { FUTSAL_FORMATIONS, positionsFromSlots } from "../src/lib/custom-formation.ts";
-import { film, LEAST_FRAMES } from "../src/lib/match-engine.ts";
+import { LOFTED } from "../src/lib/passes.ts";
 import { layoutTeam } from "../src/lib/pitch-layout.ts";
 import { cleanStrategy, strategiesFor, strategyChapters, strategyName, suitedStrategies, STRATEGIES } from "../src/lib/team-strategy.ts";
 
 const all: [GameType, string][] = [
   ...FORMATIONS.football.map((f): [GameType, string] => ["football", f.id]),
   ...FORMATIONS.miniSoccer.map((f): [GameType, string] => ["miniSoccer", f.id]),
-  ...FUTSAL_FORMATIONS.map((f): [GameType, string] => ["futsal", f.id]),
 ];
-const build = (type: GameType, id: string) => type === "futsal"
-  ? positionsFromSlots("futsal", FUTSAL_FORMATIONS.find((f) => f.id === id)!.slots, [])
-  : buildPositions(type, id, []);
+const build = (type: GameType, id: string) => buildPositions(type, id, []);
 const apart = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.4);
 /** How far somebody is from the way between two places; Infinity when not beside it. */
 function offLane(p: number[], a: number[], b: number[]) {
@@ -46,7 +42,7 @@ test("an unknown or missing strategy is the club's own", () => {
 });
 
 test("every kind of game has its own strategies, and some that suit each formation", () => {
-  assert.deepEqual([strategiesFor("futsal").length, strategiesFor("miniSoccer").length, strategiesFor("football").length], [6, 8, 11]);
+  assert.deepEqual([strategiesFor("miniSoccer").length, strategiesFor("football").length], [8, 11]);
   for (const [type, id] of all) {
     const list = suitedStrategies(build(type, id), type);
     assert.ok(list.length >= 2 && list.length < strategiesFor(type).length - 1, `${id}: ${list}`);
@@ -54,8 +50,8 @@ test("every kind of game has its own strategies, and some that suit each formati
   }
 });
 
-test("futsal has 5 players, mini soccer 7 to 9 and football 11, against as many opponents", () => {
-  const sizes: Record<GameType, number[]> = { futsal: [5], miniSoccer: [7, 8, 9], football: [11] };
+test("mini soccer has 7 to 9 players and football 11, against as many opponents", () => {
+  const sizes: Record<GameType, number[]> = { miniSoccer: [7, 8, 9], football: [11] };
   for (const [type, id] of all) {
     const { steps } = strategyChapters(build(type, id), type, null, "id").chapters[0];
     assert.ok(sizes[type].includes(steps[0].mates.length), id);
@@ -96,7 +92,7 @@ test("every strategy is played in every formation the way football is played", (
         s.foes.forEach((p, n) => check(apart(p, before.foes[n]) < 0.5, `foe ${n} flies ${apart(p, before.foes[n]).toFixed(2)}`));
         if (s.holder === "foe") return;
         // A pass or a shot has a free way
-        if (s.goal || (before.holder !== "foe" && before.holder !== s.holder)) {
+        if (s.goal || (before.holder !== "foe" && before.holder !== s.holder && !LOFTED.includes(s.pass!))) {
           const start = before.ball;
           s.foes.slice(0, s.goal ? -1 : undefined).forEach((p) => check(offLane(p, start, s.ball) > 0.035, "through an opponent"));
         }
@@ -108,6 +104,15 @@ test("every strategy is played in every formation the way football is played", (
     }
   }
   assert.deepEqual([faults.length, ...faults.slice(0, 25)], [0]);
+});
+
+test("the shape of the formation changes how the team attacks", () => {
+  const route = (id: string, key: (typeof STRATEGIES)[number]) => strategyChapters(build("football", id), "football", key, "id").chapters[1].texts.join("|");
+  for (const key of ["control", "gegenpress", "tiki", "wing", "fluid"] as const) {
+    assert.equal(new Set(["4-3-3", "4-4-2", "4-3-2-1"].map((id) => route(id, key))).size, 3, key);
+  }
+  assert.match(route("4-3-3", "wing"), /menyusul/);
+  assert.match(route("4-4-2", "wing"), /dua tiang/);
 });
 
 test("the whole team drops when the opponent comes, the forwards too", () => {
@@ -174,31 +179,7 @@ test("the team video of the club's own tactics is about the whole team and keeps
     const text = texts(type, id);
     assert.equal(/offside/i.test(text), type === "football", id);
     // Nobody is singled out, by name or by mark
-    assert.ok(!/\bkamu\b/i.test(text) && !labels.some((l) => type !== "futsal" && new RegExp(`\\b${l}\\b`).test(text)), id);
+    assert.ok(!/\bkamu\b/i.test(text) && !labels.some((l) => new RegExp(`\\b${l}\\b`).test(text)), id);
     assert.ok(chapters.every((c) => !c.duties && c.steps.every((s) => s.mine === undefined && s.runner === undefined)), id);
   }
-});
-
-test("the film flows: many pictures, small movements, and the ball goes along until it is passed", () => {
-  const faults: string[] = [];
-  for (const [type, id] of all) for (const key of strategiesFor(type)) for (const c of strategyChapters(build(type, id), type, key, "id").chapters) {
-    const frames = film(c.steps);
-    const at = `${type} ${id} ${key} ${c.key}`;
-    const check = (ok: boolean, what: string) => { if (!ok) faults.push(`${at}: ${what}`); };
-    check(c.steps.length >= 3 && frames.length >= LEAST_FRAMES, `${frames.length} pictures`);
-    check(new Set(frames.map((s) => s.line)).size === c.steps.length, "every sentence is shown");
-    frames.forEach((s, i) => {
-      const people = [...s.mates, ...s.foes];
-      people.forEach((a, n) => people.slice(n + 1).forEach((b) => check(apart(a, b) > 0.07, `${i} on top ${a} ${b}`)));
-      const holder = s.holder === "foe" ? s.foes[s.foe!] : s.mates[s.holder as number];
-      check(!!s.goal || apart(holder, s.ball) < 0.1, `${i} the ball is with nobody`);
-      const before = frames[i - 1];
-      if (!before) return;
-      s.mates.forEach((p, n) => check(apart(p, before.mates[n]) < 0.3, `${i} mate ${n} jumps ${apart(p, before.mates[n]).toFixed(2)}`));
-      if (s.holder !== "foe" && before.holder !== "foe" && (s.goal || s.holder !== before.holder)) {
-        s.foes.slice(0, s.goal ? -1 : undefined).forEach((p) => check(offLane(p, before.ball, s.ball) > 0.035, `${i} through an opponent`));
-      }
-    });
-  }
-  assert.deepEqual([faults.length, ...faults.slice(0, 20)], [0]);
 });

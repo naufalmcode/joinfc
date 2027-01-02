@@ -11,7 +11,6 @@ test("every formation puts everyone on the pitch without overlap", () => {
   const all = [
     ...FORMATIONS.miniSoccer.map((f) => ["miniSoccer", f.id] as const),
     ...FORMATIONS.football.map((f) => ["football", f.id] as const),
-    ["futsal", "5"] as const,
   ];
   for (const [type, id] of all) {
     const positions = buildPositions(type, id, []);
@@ -43,15 +42,11 @@ test("wingers are wide and strikers in front", () => {
   assert.deepEqual(line.map((s) => s.label), ["LB", "CB", "CB", "RB"]);
 });
 
-test("empty places, futsal turns and removed positions", () => {
+test("empty places and removed positions", () => {
   const mini = buildPositions("miniSoccer", "7", []);
   const few = layoutTeam(mini, [{ name: "A", assignedPosition: "cb" }], "miniSoccer").spots;
   assert.equal(few.length, 7);
   assert.deepEqual(few.filter((s) => s.name).map((s) => s.name), ["A"]);
-  const futsal = buildPositions("futsal", "7", []);
-  const team = layoutTeam(futsal, members(futsal), "futsal");
-  assert.equal(team.spots.length, 5);
-  assert.deepEqual(team.turns, ["pemain4", "pemain5"]);
   assert.ok(layoutTeam(mini, [{ name: "B", assignedPosition: "gone" }], "miniSoccer").spots.some((s) => s.name === "B"));
 });
 
@@ -84,11 +79,8 @@ test("the admin's own captains are used, and an empty choice means none", () => 
   assert.deepEqual(captains, ["b", null]);
 });
 
-test("the captain is marked on the pitch and among the futsal turns", () => {
+test("the captain is marked on the pitch", () => {
   const mini = buildPositions("miniSoccer", "7", []);
   const { spots } = layoutTeam(mini, members(mini).map((m) => ({ ...m, captain: m.name === "cm0" })), "miniSoccer");
   assert.deepEqual(spots.filter((s) => s.captain).map((s) => s.name), ["cm0"]);
-  const futsal = buildPositions("futsal", "7", []);
-  const { turns } = layoutTeam(futsal, members(futsal).map((m) => ({ ...m, captain: m.name === "pemain4" })), "futsal");
-  assert.deepEqual(turns, ["pemain4 (C)", "pemain5"]);
 });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiErrorText, useI18n } from "@/lib/i18n";
 import { buildPositions, FORMATIONS, GAME_TYPES, ROLES, type GameType } from "@/lib/formations";
 import {
-  checkFormation, FUTSAL_FORMATIONS, FORMATION_NAME_MAX, PLAYER_RANGE, POSITION_NAME_MAX, slotsFromPositions, tooClose, type Slot,
+  checkFormation, FORMATION_NAME_MAX, PLAYER_RANGE, POSITION_NAME_MAX, slotsFromPositions, tooClose, type Slot,
 } from "@/lib/custom-formation";
 import FormationPitch, { place } from "@/components/FormationPitch";
 
@@ -19,7 +19,6 @@ export const builtInFormations = (): SavedFormation[] => [
   ...(["miniSoccer", "football"] as const).flatMap((gameType) => FORMATIONS[gameType].map((f) => ({
     id: `${gameType}-${f.id}`, name: f.id, gameType, slots: slotsFromPositions(buildPositions(gameType, f.id, []), gameType),
   }))),
-  ...FUTSAL_FORMATIONS.map((f) => ({ id: `futsal-${f.id}`, name: f.id, gameType: "futsal" as const, slots: f.slots })),
 ];
 
 /** A new player, put on the first free place. */
@@ -142,8 +141,6 @@ export default function FormationEditor({ start, editing, onSaved, onCancel }: {
             <p className="text-white text-sm">{t("formationPickHint")}</p>
           ) : current.role === "kiper" ? (
             <p className="text-white text-sm">{t("formationKeeperHint")}</p>
-          ) : gameType === "futsal" ? (
-            <p className="text-white text-sm">{t("formationFutsalHint")}</p>
           ) : (
             <div className="space-y-2">
               <label className="block text-white text-sm">{t("position")}

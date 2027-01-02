@@ -26,7 +26,7 @@ Kalau permintaan baru bertentangan dengan isi file ini, yang baru berlaku, lalu 
 
 - Tidak ada kata "cadangan". Yang kelebihan daftar namanya **waiting list**.
 - Waiting list **naik otomatis** kalau ada yang batal, kiper maupun pemain.
-- Jumlah pemain per tim, termasuk kiper: **Futsal 5**, **Mini Soccer 7** (bawaan), 8, atau 9, **Sepak Bola 11**. Formasi, strategi, dan videonya mengikuti jenis main.
+- Jumlah pemain per tim, termasuk kiper: **Mini Soccer 7** (bawaan), 8, atau 9, **Sepak Bola 11**. Tidak ada futsal. Formasi, strategi, dan videonya mengikuti jenis main.
 - Letak di formasi, dari belakang ke depan: GK, CB, CDM, CM, CAM, CF, ST. RB/LB di antara CB dan CDM. RWB/LWB di antara CDM dan CM. RM/LM di antara CM dan CAM, RW/LW di antara CAM dan ST.
 - Pemain ditempatkan sesuai **skala prioritas dan posisi yang tersedia**, bukan diacak.
 - Yang lunas didahulukan. Yang bayar belakangan mengisi tempat kosong tanpa memindahkan yang lain.

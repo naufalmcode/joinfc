@@ -9,7 +9,6 @@ const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gra
 const IDEAS = [
   ["aiIdeaStadium", "football stadium at night, bright floodlights, dramatic sky"],
   ["aiIdeaPitch", "close up of a football on green grass, golden evening light, shallow depth of field"],
-  ["aiIdeaFutsal", "indoor futsal court, dramatic lighting, cinematic"],
   ["aiIdeaAbstract", "abstract sporty background, dark blue and green, dynamic diagonal light streaks"],
 ] as const;
 

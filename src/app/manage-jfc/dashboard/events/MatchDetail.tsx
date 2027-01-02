@@ -12,7 +12,7 @@ import TeamImages from "./TeamImages";
 import TeamNumbers from "./TeamNumbers";
 import { shirtNumbers } from "@/lib/shirt-numbers";
 import { parseTeamInfo, TEAM_NAME_MAX, type TeamInfo } from "@/lib/team-info";
-import { futsalTurns, paidOrder } from "@/lib/formations";
+import { paidOrder } from "@/lib/formations";
 import { checkGroups, goalkeeperPosition, parseMatchPositions, parsePrefs, teamsOutdated } from "@/lib/team-split";
 import { formatStoredWib } from "@/lib/event-time";
 import type { EventItem, EventReg } from "./types";
@@ -38,7 +38,7 @@ export default function MatchDetail({
   const [askCancel, setAskCancel] = useState(false);
   const [order, setOrder] = useState<"ordered" | "random">("ordered");
   const [captains, setCaptains] = useState<"none" | "draw" | "pick">("none");
-  // Captains chosen by hand, one place per team
+  // Captains chosen by name, at most one per team
   const [captainPicks, setCaptainPicks] = useState<string[]>([]);
   const [groupError, setGroupError] = useState("");
   // Names and colours being edited; null when they are as saved. Captains are saved at once.
@@ -54,6 +54,7 @@ export default function MatchDetail({
   const cancelled = ev.registrations.filter((r) => r.status === "cancelled");
   const nameOf = (id: string) => regs.find((r) => r.id === id)?.name ?? "-";
   const ordered = paidOrder(regs);
+  const leaders = captainPicks.flatMap((id) => regs.filter((r) => r.id === id));
   const hasTeams = regs.some((r) => r.teamNumber !== null);
   const waiting = ordered.filter((r) => r.status === "waiting");
   // Registered after the teams were made, while there was still room
@@ -326,21 +327,32 @@ export default function MatchDetail({
           </select>
           {captains === "pick" && (
             <div className="w-full space-y-2">
+              <p className="text-sm font-medium text-white">{t("captainPickCount").replace("{n}", String(leaders.length)).replace("{max}", String(ev.teamCount))}</p>
               <p className="text-xs text-white">{t("captainPickHint")}</p>
-              {teams.map((team, i) => (
-                <label key={i} className="flex items-center gap-2 text-sm text-white">
-                  <span className="w-4 h-4 shrink-0 rounded-full border border-gray-500" style={{ backgroundColor: team.color }} />
-                  <span className="w-20 shrink-0 truncate">{team.name || `${t("teamLabel")} ${i + 1}`}</span>
-                  <select value={captainPicks[i] ?? ""} onChange={(e) => setCaptainPicks(Array.from({ length: ev.teamCount }, (_, n) => (n === i ? e.target.value : captainPicks[n] ?? "")))}
-                    className="flex-1 min-w-0 max-w-xs px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
-                    <option value="">{t("noCaptain")}</option>
-                    {regs.filter((r) => r.id === captainPicks[i] || !captainPicks.includes(r.id)).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                </label>
-              ))}
+              {leaders.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {leaders.map((r) => (
+                    <button key={r.id} type="button" onClick={() => setCaptainPicks(captainPicks.filter((id) => id !== r.id))} aria-label={`${t("delete")} ${r.name}`}
+                      className="flex max-w-full items-center gap-2 rounded-full bg-yellow-400 px-3 py-1.5 text-sm font-medium text-gray-900 hover:bg-yellow-300">
+                      <span className="truncate">Ⓒ {r.name}</span><span aria-hidden="true">✕</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {leaders.length < ev.teamCount && (
+                <select value="" aria-label={t("chooseCaptain")} onChange={(e) => setCaptainPicks([...leaders.map((r) => r.id), e.target.value])}
+                  className="w-full max-w-xs px-2 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input">
+                  <option value="" disabled>+ {t("chooseCaptain")}</option>
+                  {ordered.filter((r) => !leaders.includes(r)).map((r) => {
+                    // Who asked for one team cannot lead two
+                    const mate = r.groupNumber === null ? undefined : leaders.find((p) => p.groupNumber === r.groupNumber);
+                    return <option key={r.id} value={r.id} disabled={!!mate}>{r.name}{mate ? ` (${t("captainSameTeam").replace("{name}", mate.name)})` : ""}</option>;
+                  })}
+                </select>
+              )}
             </div>
           )}
-          <button onClick={() => onSplit(order, captains === "pick" ? Array.from({ length: ev.teamCount }, (_, i) => captainPicks[i] ?? "") : captains)} disabled={splitting || saving || blocked || regs.length === 0}
+          <button onClick={() => onSplit(order, captains === "pick" ? leaders.map((r) => r.id) : captains)} disabled={splitting || saving || blocked || regs.length === 0}
             className="px-4 py-2 admin-btn-primary rounded-lg text-sm font-medium disabled:opacity-50">
             {splitting ? t("loading") : hasTeams ? t("reshuffleTeams") : t("splitTeams")}
           </button>
@@ -394,17 +406,10 @@ export default function MatchDetail({
               const inTeam = ordered.filter((r) => r.teamNumber === team);
               const numbers = shirtNumbers(positions, inTeam, teams[team - 1].numbers);
               const at = (id: string) => inTeam.filter((r) => r.assignedPosition === id);
-              const { starters, turns } = futsalTurns(inTeam.filter((r) => r.assignedPosition !== goalkeeperId));
-              const rows: [string, EventReg[]][] = ev.gameType === "futsal"
-                ? [
-                    ...positions.filter((p) => p.id === goalkeeperId).map((p): [string, EventReg[]] => [p.name, at(p.id)]),
-                    [t("startsFirst"), starters],
-                    ...turns.map((r, i): [string, EventReg[]] => [`${t("turnLabel")} ${i + 1}`, [r]]),
-                  ]
-                : positions.map((p) => [p.name, at(p.id)]);
+              const rows: [string, EventReg[]][] = positions.map((p) => [p.name, at(p.id)]);
               // Teams made before the positions were changed
               const unknown = inTeam.filter((r) => !positions.some((p) => p.id === r.assignedPosition));
-              if (ev.gameType !== "futsal" && unknown.length > 0) rows.push(["?", unknown]);
+              if (unknown.length > 0) rows.push(["?", unknown]);
               return (
                 <div key={team} className="bg-gray-700/60 rounded-lg p-3">
                   <h5 className="text-white font-semibold mb-2 flex items-center gap-2">

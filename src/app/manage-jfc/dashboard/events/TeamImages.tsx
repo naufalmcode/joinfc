@@ -4,11 +4,11 @@ import { useState } from "react";
 import { id as idLocale } from "date-fns/locale";
 import { useI18n } from "@/lib/i18n";
 import { formatEventTime } from "@/lib/event-time";
-import { futsalTurns, paidOrder } from "@/lib/formations";
+import { paidOrder } from "@/lib/formations";
 import { layoutTeam } from "@/lib/pitch-layout";
 import { positionOrder, shirtNumbers } from "@/lib/shirt-numbers";
 import { drawFormation, drawList, loadLogo } from "@/lib/team-canvas";
-import { goalkeeperPosition, parseMatchPositions } from "@/lib/team-split";
+import { parseMatchPositions } from "@/lib/team-split";
 import type { TeamInfo } from "@/lib/team-info";
 import type { EventItem } from "./types";
 
@@ -34,7 +34,6 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
   async function create() {
     const [logo] = await Promise.all([loadLogo(), document.fonts.ready]);
     const positions = parseMatchPositions(ev.matchPositions);
-    const goalkeeperId = goalkeeperPosition(positions)?.id;
     const ordered = paidOrder(ev.registrations.filter((r) => r.status !== "cancelled"));
     const subtitle = `${formatEventTime(ev.eventDate, ev.endDate, "EEEE, dd MMMM yyyy", idLocale)} · ${ev.location}`;
     const members = teams.map((team, i) => {
@@ -44,13 +43,12 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
     });
 
     const made = teams.map((team, i) => {
-      const { spots, turns } = layoutTeam(positions, members[i], ev.gameType);
+      const { spots } = layoutTeam(positions, members[i], ev.gameType);
       return {
         title: team.name,
         file: fileName(ev.title, String(i + 1), team.name),
         url: drawFormation({
           logo, title: ev.title, subtitle, team: team.name, color: team.color, spots,
-          turns: turns.map((name, n) => `${t("turnLabel")} ${n + 1}: ${name}`),
           emptyLabel: t("emptySpot"),
         }),
       };
@@ -65,17 +63,13 @@ export default function TeamImages({ ev, teams }: { ev: EventItem; teams: TeamIn
           title: ev.title,
           subtitle,
           teams: teams.map((team, i) => {
-            const { turns } = futsalTurns(members[i].filter((r) => r.assignedPosition !== goalkeeperId));
             const order = positionOrder(positions);
-            const rows = [...members[i]].sort((a, b) => order(a.assignedPosition) - order(b.assignedPosition) || a.number - b.number).map((r) => {
-              const turn = ev.gameType === "futsal" ? turns.indexOf(r) : -1;
-              return {
-                number: r.number,
-                name: r.name,
-                captain: r.captain,
-                label: turn >= 0 ? `${t("turnLabel")} ${turn + 1}` : positions.find((p) => p.id === r.assignedPosition)?.name ?? "?",
-              };
-            });
+            const rows = [...members[i]].sort((a, b) => order(a.assignedPosition) - order(b.assignedPosition) || a.number - b.number).map((r) => ({
+              number: r.number,
+              name: r.name,
+              captain: r.captain,
+              label: positions.find((p) => p.id === r.assignedPosition)?.name ?? "?",
+            }));
             return { ...team, rows };
           }),
           waiting: waiting.length > 0 ? `${t("waitingListLabel")}: ${waiting.join(", ")}` : null,

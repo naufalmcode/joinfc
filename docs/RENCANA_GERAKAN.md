@@ -55,16 +55,6 @@ Kolom "Instruksi asli" diambil dari Football Manager 27. Kolom kanan adalah cara
 | Park the Bus | Sangat dalam dan rapi, lewati tekanan | Dua barisan rapat di depan kotak, buang jauh |
 | Strategi Join FC | Delapan aturan dari klub | Semua aturan tetap ada |
 
-Futsal:
-
-| Strategi | Dari sumber | Yang terlihat di video |
-|---|---|---|
-| Rotasi | Di 4-0 keempat pemain berputar. Di 3-1 tiga berputar, satu tetap | Yang mengoper lari, tempatnya diisi |
-| Pivot | Menahan bola, lalu berbalik atau mengembalikan. Yang paling belakang berjaga | Umpan ke depan, ditahan, balik, tembak |
-| Tekan Satu Lapangan | (usulan) | Dijepit di pojok, rebut, tembak |
-| Tunggu dan Balas | (usulan) | Rapat, rebut, dua lawan satu |
-| Power Play | Lapangan dibuka lebar, bola diputar cepat, sabar cari celah, selesai di tiang jauh | Kiper ikut mengoper, silang datar ke tiang jauh |
-
 Bertahan, berlaku untuk semua: saat bola ke pinggir, satu barisan bergeser bareng dan sisi jauh merapat ke tengah.
 
 ## 4. Gabungan formasi dan strategi
@@ -103,8 +93,6 @@ Jumlah bek, CDM, dan CAM mengubah siapa yang naik dan siapa yang menutup:
 | CDM | Tinggal di depan bek |
 | CAM | Jadi penerima di antara lawan |
 
-Futsal memakai satu cerita per strategi, pelakunya mengikuti 1-2-1, 2-2, 3-1, atau 4-0.
-
 ## 5. Video posisi pemain: posisi + formasi + strategi
 
 Muncul setelah tim dibagi, pemain lunas, dan dapat posisi. Letaknya di bawah info posisi.
@@ -132,23 +120,34 @@ Dua kalimat khusus (saat bola di kita, saat bola di lawan):
 | Catenaccio | Pelan-pelan / atur bek | Aman dulu / satu tekan satu tutup | Tetap di belakang / jaga satu orang | Jangan ikut semua / tutup | Sesekali maju / turun | Manfaatkan sedikit peluang / tahan |
 | Park the Bus | Tidak buru-buru / atur barisan | Buang jauh / di depan kotak | Bawa ke pinggir / rapat | Jangan maju / barisan kedua | Kejar bola jauh / jadi bek tambahan | Kejar sendirian / turun |
 
-Strategi Join FC memakai aturan klub. Futsal punya kalimatnya sendiri untuk kiper, belakang, sisi, dan depan.
+Strategi Join FC memakai aturan klub.
 Aturan lama tetap: keluar posisi boleh asal mau capek balik, termasuk kiper.
 
 ## 6. Gol
 
 Bola menyeberang garis, masuk ke jaring, jaringnya terdorong lalu bergetar sampai diam. Tulisan "GOL!" baru muncul setelah bola masuk. Berlaku juga untuk gawang kita di bagian "Kalau lupa balik".
 
-## 7. Hasil percobaan mesin gerak
+## 7. Jumlah skenario
 
-Sudah dicoba di semua gabungan: kecepatan, lambungan, dan jaring bisa. Yang harus dibereskan saat pengerjaan:
-- bola di tanah kadang masih menyentuh lawan, jadi bola harus menunggu lebih lama atau lawan harus lebih minggir;
-- beberapa pemain belok terlalu mendadak;
-- kalimat lama yang tidak cocok dengan jenis umpannya.
+| Main | Formasi | Strategi | Video tim | Video posisi pemain |
+|---|---|---|---|---|
+| Mini Soccer (7, 8, 9 orang) | 15 | 8 | 120 | 960 |
+| Sepak Bola (11 orang) | 30 | 11 | 330 | 3.630 |
+| **Total** | **45** | | **450** | **4.590** |
+
+Jumlahnya **5.040 skenario**. Video tim terbagi menjadi menguasai bola, menyerang, bola hilang, bertahan. Video posisi terbagi lima bagian (lihat bagian 5).
+
+Yang ikut mengubah isi, di luar hitungan di atas:
+- formasi buatan admin sendiri: memakai cerita yang sama, tempatnya mengikuti gambar admin;
+- bahasa Indonesia atau Inggris;
+- offside hanya dibahas di Sepak Bola;
+- letak pemain kalau satu posisi diisi beberapa orang, misalnya CB kiri dan CB kanan.
+
+Semua skenario dites otomatis, satu formasi per proses: `FILM_ALL=1 FILM_PART=0/45 node --test tests/match-film.test.mts`, sampai `44/45`. `npm test` memeriksa semua video tim dan seperempat video posisi.
 
 ## 8. Kapan dianggap selesai
 
-Dites otomatis di semua 474 gabungan tim dan semua video posisi:
+Dites otomatis di semua 5.040 skenario:
 - tidak ada yang melompat, melebihi batas lari, atau berbalik mendadak;
 - operan jauh lebih lama dari operan pendek;
 - bola di tanah tidak menyentuh lawan, bola lambung lewat di atasnya;
@@ -170,6 +169,5 @@ Lalu gambarnya dilihat per strategi, dan dicek di browser ukuran HP.
 ## 10. Sumber
 
 - [Football Manager 27: gaya main dan instruksinya](https://allthings.how/fm27-how-tactics-work/).
-- FIFA: [peran pivot](https://fifatrainingcentre.com/en/practice/futsal/block-5/3-1-system-role-of-the-pivot.php), [power play](https://fifatrainingcentre.com/en/practice/futsal/block-2/power-play.php). Ringkasan pencarian: [UEFA, taktik futsal](https://www.uefa.com/futsaleuro/news/0257-0de65f63998a-670c1e1e28b4-1000--talking-futsal-tactics).
 - Dari ringkasan pencarian, halamannya tidak dibaca penuh: [umpan silang](https://soccerawareness.squarespace.com/blog/coaching-points-in-crossing-and-finishing), [overlap](https://sportsessionplanner.com/s/iAnci/Overlap-Underlap-Blindside-Run-and-Thirdman-Run..html), [low block](https://jobsinfootball.com/blog/tactics/low-block-soccer/), [catenaccio](https://www.wikipedia.org/wiki/Catenaccio), [tugas posisi](https://www.nike.com/a/soccer-positions).
 - Pembagian bentuk A, B, C, alur cerita, dan kalimat tugas adalah usulan saya dari bahan di atas, bukan kutipan.

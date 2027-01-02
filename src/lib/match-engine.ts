@@ -4,7 +4,7 @@
 // load this file.
 import { buildPositions } from "./formations.ts";
 import { layoutTeam } from "./pitch-layout.ts";
-import type { Point, Step } from "./position-guide.ts";
+import type { Point } from "./position-guide.ts";
 
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 /** The pitch is 1.4 times as long as it is wide. */
@@ -84,12 +84,12 @@ function separate(frame: Frame, fixed: Set<number>, lane: [Point, Point] | null,
     if (lane && round < 200) people.forEach((p, i) => {
       const off = offLane(p, lane);
       // Our own players do not block our ball
-      if (i < n || fixed.has(i) || off >= 0.065) return;
+      if (i < n || fixed.has(i) || off >= 0.08) return;
       moved = true;
       const [vx, vy] = [lane[1][0] - lane[0][0], (lane[1][1] - lane[0][1]) * 1.4];
       const length = Math.hypot(vx, vy);
       const side = (p[0] - lane[0][0]) * vy - (p[1] - lane[0][1]) * 1.4 * vx < 0 ? -1 : 1;
-      const push = (0.068 - off) * side;
+      const push = (0.083 - off) * side;
       people[i] = [p[0] + (vy / length) * push, p[1] - ((vx / length) * push) / 1.4];
     });
     if (offside) {
@@ -209,63 +209,5 @@ export const atFeet = ([x, y]: Point, theirs: boolean): Point => [x + (x > 0.85 
 /** In the corner that the keeper does not reach. */
 export const IN_GOAL: Record<"ours" | "theirs", Point> = { ours: [0.55, 0.99], theirs: [0.55, 0.01] };
 
-/** At least this many pictures in every part of a video. */
-export const LEAST_FRAMES = 9;
-
-/** A story starts with everybody running to their place, not standing still. */
-function opening(first: Step): (Step & { line: number })[] {
-  const everyone = first.team ? first.mates : [...first.mates, first.me];
-  const n = everyone.length;
-  const has = first.holder === "me" ? n - 1 : first.holder === "foe" ? n + (first.foe ?? 0) : first.holder;
-  const keepers = [keeperOf(everyone), n + first.foes.length - 1].filter((i) => i >= 0);
-  return [1, 0.5].map((t) => {
-    // Our side comes up, theirs drops a little; the ball is taken along
-    const from = (side: number) => (p: Point, i: number): Point => [p[0] + (0.5 - p[0]) * 0.14 * t, clamp(p[1] + side * (i % 2 ? 0.07 : 0.04) * t, 0.05, 0.95)];
-    const moved = [...everyone.map(from(-1)), ...first.foes.map(from(1))].map((p, i) => (keepers.includes(i) ? [...everyone, ...first.foes][i] : p));
-    const frame = separate({ mates: moved.slice(0, n), foes: moved.slice(n) }, new Set([has, ...keepers]), null, false);
-    return {
-      ...first, line: 0, sign: undefined, mates: frame.mates.slice(0, first.mates.length), foes: frame.foes, me: first.team ? first.me : frame.mates[n - 1],
-      ball: atFeet([...frame.mates, ...frame.foes][has], first.holder === "foe"),
-    };
-  });
-}
-
-/**
- * The movements in small pieces, so that play flows: everybody runs on, the one
- * with the ball takes it along and only then passes. `line` says which sentence
- * a picture belongs to.
- */
-export function film(steps: Step[]): (Step & { line: number })[] {
-  if (steps.length === 0) return [];
-  const cuts = steps.filter((s, i) => i === 0 || s.replay).length;
-  const between = steps.length === cuts ? 0 : Math.max(1, Math.ceil((LEAST_FRAMES - steps.length) / (steps.length - cuts)));
-  const frames: (Step & { line: number })[] = [...opening(steps[0]), { ...steps[0], line: 0 }];
-  for (let line = 1; line < steps.length; line++) {
-    const [a, b] = [frames[frames.length - 1], steps[line]];
-    if (b.replay) { frames.push({ ...b, line }); continue; }
-    // The player who watches may be apart from the rest
-    const everyone = (s: Step) => (s.team ? s.mates : [...s.mates, s.me]);
-    const n = everyone(a).length;
-    const number = (s: Step) => (s.holder === "me" ? n - 1 : s.holder === "foe" ? n + (s.foe ?? 0) : s.holder);
-    const keepers = [keeperOf(everyone(a)), n + a.foes.length - 1].filter((i) => i >= 0);
-    const build = (s: Step, frame: Frame) => ({ ...s, mates: frame.mates.slice(0, a.mates.length), foes: frame.foes, me: s.team ? s.me : frame.mates[n - 1] });
-    const holds = number(a) === number(b) && !b.goal;
-    const mix = (p: Point, q: Point, t: number): Point => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-    for (let k = 1; k <= between; k++) {
-      const t = k / (between + 1);
-      const mixed = { mates: everyone(a).map((p, i) => mix(p, everyone(b)[i], t)), foes: a.foes.map((p, i) => mix(p, b.foes[i], t)) };
-      const frame = separate(mixed, new Set([number(a), ...keepers]), null, false);
-      const has = [...frame.mates, ...frame.foes][number(a)];
-      frames.push({
-        ...build(a, frame), line, goal: undefined, replay: undefined, runner: b.runner, runners: b.runners,
-        sign: a.sign === b.sign ? a.sign : undefined, ball: holds ? mix(a.ball, b.ball, t) : atFeet(has, a.holder === "foe"),
-      });
-    }
-    // The pass starts somewhere else now, so its way is cleared again
-    const last = frames[frames.length - 1];
-    const passes = !holds && a.holder !== "foe" && b.holder !== "foe";
-    const fixed = new Set([number(b), ...keepers, ...(b.team ? [] : [n - 1]), ...(b.foe === undefined ? [] : [n + b.foe]), ...(b.runner === undefined ? [] : [b.runner]), ...(b.runners ?? [])]);
-    frames.push({ ...(passes ? build(b, separate({ mates: everyone(b), foes: b.foes }, fixed, [last.ball, b.ball], false)) : b), line });
-  }
-  return frames;
-}
+/** People moved off each other. */
+export const loosen = (frame: Frame, fixed: Set<number>): Frame => separate(frame, fixed, null, false);

@@ -144,7 +144,7 @@ export class EventService implements IEventService {
       const goalkeeper = goalkeeperPosition(positions);
       const outfield = positions.filter((p) => p.id !== goalkeeper?.id);
       let prefs = data.positionPrefs ?? [];
-      // Player or goalkeeper says enough when there is nothing to rank (futsal)
+      // Player or goalkeeper says enough when there is nothing to rank
       if (prefs.length === 0) {
         if (data.position === "goalkeeper" && goalkeeper) prefs = [goalkeeper.id];
         else if (data.position !== "goalkeeper" && outfield.length === 1) prefs = [outfield[0].id];
@@ -370,10 +370,12 @@ export class EventService implements IEventService {
       ? placeCaptains(result.assignments, captains, new Map(coming.flatMap((r) => (r.groupNumber === null ? [] : [[r.id, r.groupNumber] as const]))), event.teamCount)
       : result.assignments;
 
+    // Every team by the chosen captain who is in it, if any
+    const leaders = Array.isArray(captains) && Array.from({ length: event.teamCount }, (_, i) => captains.find((id) => assignments.get(id)?.teamNumber === i + 1) ?? "");
     const members = [...assignments].map(([id, a]) => ({ id, teamNumber: a.teamNumber }));
     await this.registrationRepo.saveTeamAssignments(
       eventId,
-      drawCaptains(event.teamInfo, event.teamCount, members, Math.random, Array.isArray(captains) ? captains : captains === "draw"),
+      drawCaptains(event.teamInfo, event.teamCount, members, Math.random, leaders || captains === "draw"),
       coming.map((r) => {
         const a = assignments.get(r.id);
         const status = !a ? "waiting" : r.status === "waiting" ? "registered" : r.status;

@@ -1,5 +1,7 @@
 # Akun Pemain, Jenis Main, dan Panduan Posisi
 
+> Catatan 2027-01-02: futsal sudah dihapus dari Join FC. Bagian tentang futsal di dokumen ini hanya riwayat.
+
 Status: menunggu persetujuan
 Tanda **(usulan)** berarti keputusan yang saya isi sendiri, bukan permintaan langsung.
 

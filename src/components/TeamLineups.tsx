@@ -24,7 +24,7 @@ export default function TeamLineups({ teams, members, positions, gameType, myTea
   const team = teams[shown - 1] ?? teams[0];
   if (!team) return null;
 
-  const own = members.filter((m) => m.teamNumber === shown).sort((a, b) => (a.turn ?? 0) - (b.turn ?? 0));
+  const own = members.filter((m) => m.teamNumber === shown);
   const { spots } = layoutTeam(positions, own.map((m) => ({ ...m, captain: m.id === team.captain })), isGameType(gameType) ? gameType : "miniSoccer");
   const keeper = positions.find((p) => p.isGoalkeeper)?.name;
   const slots: Slot[] = spots.map((s) => ({

@@ -71,6 +71,3 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 }
 @keyframes loading-stripes { to { background-position: 22.63px 0; } }
 
-/* The one bar of a guidance video fills up as it plays */
-.video-fill { animation: video-fill linear both; }
-@keyframes video-fill { from { width: var(--from); } to { width: var(--to); } }

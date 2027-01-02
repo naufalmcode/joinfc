@@ -2,8 +2,8 @@
 // imports, so the tests can load this file directly.
 import { goalkeeperPosition, type MatchPosition } from "./team-split.ts";
 
-export type GameType = "futsal" | "miniSoccer" | "football";
-export const GAME_TYPES: GameType[] = ["futsal", "miniSoccer", "football"];
+export type GameType = "miniSoccer" | "football";
+export const GAME_TYPES: GameType[] = ["miniSoccer", "football"];
 
 export function isGameType(value: unknown): value is GameType {
   return GAME_TYPES.includes(value as GameType);
@@ -14,7 +14,6 @@ const OUTFIELD = ["CB", "RB", "LB", "RWB", "LWB", "CDM", "CM", "CAM", "RM", "LM"
   .map((name) => ({ role: name.toLowerCase(), name }));
 
 export const ROLES: Record<GameType, { role: string; name: string }[]> = {
-  futsal: [GOALKEEPER, { role: "pemain", name: "Pemain" }],
   miniSoccer: [GOALKEEPER, ...OUTFIELD],
   football: [GOALKEEPER, ...OUTFIELD],
 };
@@ -91,9 +90,8 @@ export const FORMATIONS: Record<"miniSoccer" | "football", { id: string; counts:
   ],
 };
 
-export const FUTSAL_ON_FIELD = 5;
 /** Players per team on the pitch, goalkeeper included; the first is the default. */
-export const TEAM_SIZES: Record<GameType, number[]> = { futsal: [FUTSAL_ON_FIELD], miniSoccer: [7, 8, 9], football: [11] };
+export const TEAM_SIZES: Record<GameType, number[]> = { miniSoccer: [7, 8, 9], football: [11] };
 export const sizeOf = (counts: Record<string, number>) => Object.values(counts).reduce((a, b) => a + b, 0);
 
 const ROLE_BY_NAME = new Map(
@@ -130,27 +128,23 @@ export function positionIdFor(role: string, current: MatchPosition[], original: 
   );
 }
 
-/** The positions of a formation. For futsal `formation` is the team size; for mini soccer a size gives its default. */
+/** The positions of a formation; a team size gives its default. */
 export function buildPositions(type: GameType, formation: string, current: MatchPosition[], original: MatchPosition[] = []): MatchPosition[] {
-  const counts = type === "futsal"
-    ? { kiper: 1, pemain: Math.max(FUTSAL_ON_FIELD, Math.floor(Number(formation) || 0)) - 1 }
-    : (FORMATIONS[type].find((f) => f.id === formation) ?? FORMATIONS[type].find((f) => String(sizeOf(f.counts)) === formation) ?? FORMATIONS[type][0]).counts;
+  const counts: Record<string, number> = (FORMATIONS[type].find((f) => f.id === formation) ?? FORMATIONS[type].find((f) => String(sizeOf(f.counts)) === formation) ?? FORMATIONS[type][0]).counts;
   return ROLES[type]
     .filter(({ role }) => role in counts)
     .map(({ role, name }) => ({
       id: positionIdFor(role, current, original),
       role,
       name,
-      perTeam: (counts as Record<string, number>)[role],
+      perTeam: counts[role],
       isGoalkeeper: role === "kiper",
     }));
 }
 
 /** The formation these positions are, or undefined when the admin changed them. */
 export function matchFormation(type: GameType, positions: MatchPosition[]): string | undefined {
-  const size = String(positions.reduce((sum, p) => sum + p.perTeam, 0));
-  const ids = type === "futsal" ? [size] : FORMATIONS[type].map((f) => f.id);
-  return ids.find((id) => {
+  return FORMATIONS[type].map((f) => f.id).find((id) => {
     const wanted = buildPositions(type, id, []);
     return wanted.length === positions.length && wanted.every((w) => positions.some((p) => p.role === w.role && p.perTeam === w.perTeam));
   });
@@ -167,10 +161,4 @@ export function paidOrder<T extends { id: string; paymentStatus: string; paidAt:
     if (time(a.createdAt) !== time(b.createdAt)) return time(a.createdAt) - time(b.createdAt);
     return a.id.localeCompare(b.id);
   });
-}
-
-/** Futsal: the first four outfield players start, the others come on one by one. */
-export function futsalTurns<T>(outfieldInPaidOrder: T[]): { starters: T[]; turns: T[] } {
-  const starters = FUTSAL_ON_FIELD - 1;
-  return { starters: outfieldInPaidOrder.slice(0, starters), turns: outfieldInPaidOrder.slice(starters) };
 }

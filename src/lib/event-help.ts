@@ -4,7 +4,7 @@
 export type EventHelpKey =
   | "title" | "description" | "date" | "startTime" | "endTime" | "location" | "locationUrl" | "surface"
   | "bankName" | "accountNumber" | "accountName" | "opponent" | "fee" | "maxPlayers" | "maxGoalkeepers"
-  | "matchMode" | "gameType" | "formation" | "court" | "teamSize" | "teamCount" | "choiceMode" | "positions" | "strategy";
+  | "matchMode" | "gameType" | "formation" | "teamSize" | "teamCount" | "choiceMode" | "positions" | "strategy";
 
 export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string]>> = {
   id: {
@@ -24,10 +24,9 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     maxPlayers: ["Batas jumlah pemain.", "Kalau sudah penuh, pendaftar berikutnya masuk waiting list."],
     maxGoalkeepers: ["Batas jumlah kiper, dihitung terpisah dari pemain.", "Kalau sudah penuh, kiper berikutnya masuk waiting list."],
     matchMode: ["Pemain memilih posisi, lalu kamu membagi mereka ke tim dengan tombol Bagi Tim.", "Centang kalau mau pakai pembagian tim. Jumlah pemain mengikuti jumlah tim dan posisi."],
-    gameType: ["Menentukan pilihan formasi dan gambar lapangan.", "Pilih sesuai lapangan: Futsal, Mini Soccer, atau Sepak Bola."],
+    gameType: ["Menentukan pilihan formasi dan gambar lapangan.", "Pilih sesuai lapangan: Mini Soccer atau Sepak Bola."],
     formation: ["Susunan satu tim. Posisi per tim di bawah terisi otomatis.", "Pilih formasinya. Posisinya masih bisa diubah."],
-    court: ["Tempat berdiri 4 pemain di lapangan, selain kiper.", "1-2-1 paling gampang. Formasi buatan sendiri dari menu Formasi juga muncul di sini."],
-    teamSize: ["Berapa orang dalam satu tim, termasuk kiper.", "Mini Soccer: 7, 8, atau 9. Futsal: 5 di lapangan, lebih dari itu main bergantian."],
+    teamSize: ["Berapa orang dalam satu tim, termasuk kiper.", "Mini Soccer: 7, 8, atau 9. Sepak Bola selalu 11."],
     teamCount: ["Berapa tim yang akan dibuat.", "Misalnya 2. Total slot = jumlah tim × pemain per tim."],
     choiceMode: ["Cara pemain memilih posisi saat daftar.", "Satu posisi saja, urutkan sebagian (minimal 1), atau wajib urutkan semua."],
     strategy: ["Cara main tim. Animasinya tampil ke pemain, mengikuti formasi.", "Yang bertanda bintang cocok untuk formasi ini, tapi semua boleh dipilih. Bawaannya Strategi Join FC."],
@@ -50,10 +49,9 @@ export const eventHelp: Record<"id" | "en", Record<EventHelpKey, [string, string
     maxPlayers: ["The most players who can play.", "Once full, later registrations go to the waiting list."],
     maxGoalkeepers: ["The most goalkeepers, counted apart from players.", "Once full, later goalkeepers go to the waiting list."],
     matchMode: ["Players choose positions, then you put them into teams with Split Teams.", "Tick it to use teams. The number of players follows the teams and positions."],
-    gameType: ["Decides the formations offered and the pitch drawing.", "Pick what you play: Futsal, Mini Soccer or Football."],
+    gameType: ["Decides the formations offered and the pitch drawing.", "Pick what you play: Mini Soccer or Football."],
     formation: ["How one team lines up. The positions below are filled in for you.", "Pick a formation. You can still change positions."],
-    court: ["Where the 4 players besides the goalkeeper stand.", "1-2-1 is the easiest. Formations you made in the Formations menu are listed too."],
-    teamSize: ["How many players a team has, goalkeeper included.", "Mini Soccer: 7, 8 or 9. Futsal: 5 on the court, any more take turns."],
+    teamSize: ["How many players a team has, goalkeeper included.", "Mini Soccer: 7, 8 or 9. Football is always 11."],
     strategy: ["How the team plays. Players see it animated in the formation.", "Those under the star suit this formation, but any can be chosen. Join FC tactics is the default."],
     teamCount: ["How many teams to make.", "For example 2. Places = teams × players per team."],
     choiceMode: ["How players choose positions when registering.", "One position, rank some (at least 1), or rank them all."],

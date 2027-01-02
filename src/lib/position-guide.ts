@@ -4,6 +4,8 @@ import { roleOf } from "./formations.ts";
 import { apart, arrange, atFeet, beside, clamp, IN_GOAL, opponentHome, type Frame } from "./match-engine.ts";
 import { layoutTeam } from "./pitch-layout.ts";
 import { concedes, cutsOut, hasRoleText, sceneLines, type SceneKey } from "./position-guide-text.ts";
+import { LOFTED, passKind, type PassKind } from "./passes.ts";
+import { strategyShape, type Strategy } from "./team-strategy.ts";
 import { goalkeeperPosition, type MatchPosition } from "./team-split.ts";
 
 export { type SceneKey } from "./position-guide-text.ts";
@@ -21,6 +23,8 @@ export interface Step {
   ball: Point;
   /** Who has the ball: me, an opponent, or the number of a teammate. */
   holder: "me" | "foe" | number;
+  /** How the ball gets to the one who has it now. */
+  pass?: PassKind;
   goal?: "ours" | "theirs";
   /** The number of the opponent who matters; the first when left out. */
   foe?: number;
@@ -89,14 +93,19 @@ const MISTAKE: Record<string, (home: Point) => { stray: Point; foe: Point }> = {
   gelandangSayap: ([x]) => ({ stray: [0.5, 0.74], foe: [x, 0.38] }),
   penyerangTengah: ([x]) => ({ stray: [x, 0.34], foe: [x, 0.78] }),
   striker: ([x]) => ({ stray: [x, 0.36], foe: [x, 0.78] }),
-  pemain: ([x, y]) => ({ stray: [x + 0.12, 0.76], foe: [x, y] }),
 };
 
 const distance = apart;
 const BOX: Point = [0.5, 0.87];
 
+/** The last pass of a wide player, where the strategy asks for one kind. */
+const FINISH: Partial<Record<Strategy, PassKind>> = { wing: "highCross", route: "highCross", park: "highCross", gegenpress: "lowCross", tiki: "lowCross", fluid: "lowCross" };
+/** How many close in on the ball. */
+const PRESS: Partial<Record<Strategy, number>> = { gegenpress: 3, tiki: 3, vertical: 2, control: 2 };
+
 /** Null when the position does not exist (any more). `place` is where in the formation this player stands. */
-export function buildGuide(positions: MatchPosition[], positionId: string, gameType: string | null, place = -1): Guide | null {
+export function buildGuide(positions: MatchPosition[], positionId: string, gameType: string | null, place = -1, strategy: Strategy | null = null): Guide | null {
+  const shape = strategyShape(strategy);
   const position = positions.find((p) => p.id === positionId);
   if (!position) return null;
   const isKeeper = goalkeeperPosition(positions)?.id === positionId;
@@ -130,8 +139,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       to: clamp(Math.max(to, spot.y + 0.08), 0, 1),
     };
   };
-  const rotates = role === "pemain" && gameType === "futsal";
-  const zones = (rotates ? own.slice(0, 1) : own).map(zoneOf);
+  const zones = own.map(zoneOf);
   const zone = zones[0];
 
   const plan = MISTAKE[role]?.(home) ?? { stray: [home[0], home[1] > 0.5 ? home[1] - 0.4 : home[1] + 0.4] as Point, foe: home };
@@ -172,13 +180,15 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     zone?: Step["zone"];
     goal?: Step["goal"];
     runner?: number;
+    /** The kind of pass, when the strategy asks for one. */
+    by?: PassKind;
     /** Away from my place, so my row does not come along. */
     away?: boolean;
     /** How many close in on the opponent with the ball. */
     press?: number;
     replay?: boolean;
   }
-  function step({ me, holder = "me", up = 0, moves = {}, lead, zone: state = "normal", goal, runner, away, press, replay }: Plan): Step {
+  function step({ me, holder = "me", up = 0, moves = {}, lead, zone: state = "normal", goal, runner, away, press = strategy ? PRESS[strategy] : undefined, replay, by }: Plan): Step {
     // Alone on the pitch, there is nobody else to have the ball
     const has = holder === -1 ? "me" : holder;
     if (replay) before = null;
@@ -192,12 +202,13 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     const from = ours ? (has === "me" ? me : at[whole(has)]) : lead ?? [0.5, 0.6];
     const passed = before && ours && before.holder !== "foe" && before.holder !== has && !goal;
     const same = before && lead && before.foe >= 0 && apart(before.foes[before.foe], lead) < 0.25;
+    const pass = passed ? by ?? passKind(before!.ball, from) : undefined;
     const frame: ReturnType<typeof arrange> = arrange({
-      home: places, foeHome, ball: from, ours, places: at, before, goal, press,
+      home: places, foeHome, shape, ball: from, ours, places: at, before, goal, press,
       lead: lead ?? (ours ? undefined : from), leader: same ? before!.foe : undefined,
       passer: before?.holder === "foe" && !same ? before.foe : undefined,
-      row: away || isKeeper || rotates ? undefined : my,
-      lane: goal ? [before?.ball ?? from, IN_GOAL[goal]] : passed ? [before!.ball, atFeet(from, false)] : null,
+      row: away || isKeeper ? undefined : my,
+      lane: goal ? [before?.ball ?? from, IN_GOAL[goal]] : passed && !LOFTED.includes(pass!) ? [before!.ball, atFeet(from, false)] : null,
     });
     // Their goalkeeper makes room for a forward right in front of the goal
     const last = frame.foes.length - 1;
@@ -205,7 +216,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     const ball = goal ? IN_GOAL[goal] : atFeet(ours ? from : frame.foes[frame.foe], !ours);
     before = { mates: frame.mates, foes: frame.foes, ball, holder: has, foe: frame.foe };
     return {
-      zone: state, me, mates: frame.mates.filter((_, i) => i !== my), foes: frame.foes, ball, holder: has, goal, runner,
+      zone: state, me, mates: frame.mates.filter((_, i) => i !== my), foes: frame.foes, ball, holder: has, goal, runner, ...(pass ? { pass } : {}),
       ...(frame.foe >= 0 ? { foe: frame.foe } : {}), ...(replay ? { replay } : {}),
     };
   }
@@ -217,11 +228,6 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
 
   function area(): Step[] {
     const start = step({ me: home, holder: pick(() => true, ([x, y]) => distance([x, y], [0.5, 0.5])) });
-    if (role === "pemain") {
-      const aside = (by: number): Point => keepIn([home[0] + by, home[1]], zone);
-      const left = pick(([x, y]) => y > 0.15 && x < home[0] - 0.02, ([x]) => x), right = pick(([x, y]) => y > 0.15 && x > home[0] + 0.02, ([x]) => -x);
-      return [start, step({ me: aside(-0.07), holder: left }), step({ me: aside(0.07), holder: right })];
-    }
     const x = clamp(home[0], zone.left + 0.06, zone.right - 0.06);
     const ahead = pick((p) => p[1] > 0.5, ([x, y]) => Math.abs(y - 0.64) + Math.abs(x - 0.5) * 0.3);
     const low = pick((p) => p[1] < 0.5, ([, y]) => y);
@@ -253,22 +259,6 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       names.attack = { to: nameOf(to) };
       return [step({ me: home }), step({ me: home, holder: to }), step({ me: [0.5, 0.13], holder: next, up: 0.07 })];
     }
-    if (rotates) {
-      // behind → left → front → right → behind
-      const outfield = spots.filter((s) => s.name === positionId).sort((a, b) => a.y - b.y || a.x - b.x);
-      const [behind, left, right, front] = outfield;
-      const next = new Map([[behind, left], [left, front], [front, right], [right, behind]]);
-      const turned = (times: number) => {
-        const place = (s: (typeof spots)[number]): Point => {
-          let to = s;
-          for (let i = 0; i < times; i++) to = next.get(to) ?? to;
-          return [to.x, to.y];
-        };
-        return { me: place(own[0]), moves: Object.fromEntries(others.map((s, i) => [i, place(s)])) };
-      };
-      const to = others.findIndex((s) => s === next.get(own[0]));
-      return [step({ ...turned(0) }), step({ ...turned(0), holder: to }), step({ ...turned(1), holder: to }), step({ ...turned(2), holder: to })];
-    }
     if (role === "sayap" || role === "gelandangSayap" || role === "wingBack") {
       const from = pick((p) => lower(p) || Math.abs(p[1] - home[1]) < 0.04, near);
       const to = striker;
@@ -278,7 +268,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
       return [
         step({ me: start, up: 0.02 }),
         step({ me: end, up: 0.07 }),
-        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX } }),
+        step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX }, by: strategy ? FINISH[strategy] : undefined }),
         step({ me: end, holder: to, up: 0.09, moves: { [to]: BOX }, goal: "ours" }),
       ];
     }
@@ -386,7 +376,7 @@ export function buildGuide(positions: MatchPosition[], positionId: string, gameT
     scene("area", area),
     scene("defend", defend),
     scene("attack", attack),
-    scene("cover", role === "kiper" || role === "pemain" || role === "lainnya" ? () => [] : cover),
+    scene("cover", role === "kiper" || role === "lainnya" ? () => [] : cover),
     scene("mistake", mistake),
   ];
   return { role, zones, labels: others.map((s) => s.label), names, scenes: scenes.filter((s) => s.steps.length > 0) };
