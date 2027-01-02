@@ -16,6 +16,9 @@ export interface Poster {
   /** Only for a sparring match. */
   opponentLogo: HTMLImageElement | null;
   sparring: boolean;
+  /** Colour of the writing, and of the hashtag. */
+  color: string;
+  accent: string;
 }
 
 export function drawPoster(p: Poster): string {
@@ -43,7 +46,7 @@ export function drawPoster(p: Poster): string {
   ctx.fillRect(0, 0, W, H);
 
   // Shrinks the text until it fits
-  const text = (value: string, x: number, y: number, size: number, width: number, color = "#ffffff", weight = 700) => {
+  const text = (value: string, x: number, y: number, size: number, width: number, color = p.color, weight = 700) => {
     let s = size;
     font(s, weight);
     while (s > 18 && ctx.measureText(value).width > width) font(--s, weight);
@@ -63,13 +66,13 @@ export function drawPoster(p: Poster): string {
     ctx.beginPath();
     ctx.arc(x, y, 100, 0, 2 * Math.PI);
     ctx.fill();
-    text(name.slice(0, 1).toUpperCase(), x, y, 100, 150);
+    text(name.slice(0, 1).toUpperCase(), x, y, 100, 150, "#ffffff");
   };
 
   // A sparring poster already has the logo beside the score
   if (p.logo && !p.sparring) inside(p.logo, W / 2, 110, 150);
   text(p.title, W / 2, 250, 96, W - 100);
-  text(p.subtitle, W / 2, 330, 34, W - 100, "#cbd5e1", 400);
+  text(p.subtitle, W / 2, 330, 34, W - 100, p.color, 400);
 
   // An internal match is between our own teams, so no second club logo
   const badgeY = 660;
@@ -83,8 +86,8 @@ export function drawPoster(p: Poster): string {
   text(p.sides[1], p.sparring ? W - 210 : W - 270, badgeY + 160, 46, 360);
 
   const lines = p.scorers.slice(0, 8);
-  lines.forEach((s, i) => text(`⚽ ${s.name}${s.goals !== null ? ` (${s.goals})` : ""}`, W / 2, 920 + i * 44, 34, W - 160, "#e2e8f0", 400));
+  lines.forEach((s, i) => text(`⚽ ${s.name}${s.goals !== null ? ` (${s.goals})` : ""}`, W / 2, 920 + i * 44, 34, W - 160, p.color, 400));
 
-  text("#JoinTheGame", W / 2, H - 70, 60, W - 100, "#4ade80");
+  text("#JoinTheGame", W / 2, H - 70, 60, W - 100, p.accent);
   return canvas.toDataURL("image/png");
 }

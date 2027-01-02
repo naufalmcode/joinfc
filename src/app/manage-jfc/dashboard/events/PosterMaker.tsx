@@ -16,6 +16,9 @@ import type { EventItem } from "./types";
 const ic = "w-full px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 admin-input";
 const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 
+const TEXT_COLOR = "#ffffff";
+const HASHTAG_COLOR = "#4ade80";
+
 export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: () => void }) {
   const { t } = useI18n();
   const saved = parseResult(ev.result);
@@ -24,6 +27,8 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
   const [home, setHome] = useState(String(saved?.home ?? ""));
   const [away, setAway] = useState(String(saved?.away ?? ""));
   const sparring = kind === "sparring";
+  const [color, setColor] = useState(TEXT_COLOR);
+  const [accent, setAccent] = useState(HASHTAG_COLOR);
   const [library, setLibrary] = useState<{ id: string; name: string; image: string }[]>([]);
   const [logoId, setLogoId] = useState("");
   const [defaultLogo, setDefaultLogo] = useState<HTMLImageElement | null>(null);
@@ -52,9 +57,9 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
       sides: sideNames(sparring ? opponent.trim() || t("opponentUnknown") : null, teams, t("teamLabel")),
       score: [home, away],
       scorers: parseResult(ev.result)?.scorers ?? [],
-      background: photo, logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring,
+      background: photo, logo: ownLogo ?? defaultLogo, opponentLogo: sparring ? opponentLogo : null, sparring, color, accent,
     });
-  }, [ev, sparring, opponent, home, away, photo, ownLogo, defaultLogo, opponentLogo, t]);
+  }, [ev, sparring, opponent, home, away, photo, ownLogo, defaultLogo, opponentLogo, color, accent, t]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={t("posterTitle")}>
@@ -97,6 +102,17 @@ export default function PosterMaker({ ev, onClose }: { ev: EventItem; onClose: (
         <label className="block text-gray-300 text-sm">{t("posterPhoto")}
           <input type="file" accept="image/*" onChange={async (e) => setPhoto(await readImage(e.target.files?.[0]))} className={`${ic} mt-1`} />
         </label>
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="text-gray-300 text-sm">{t("posterTextColor")}
+            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
+          </label>
+          <label className="text-gray-300 text-sm">{t("posterHashtagColor")}
+            <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="block mt-1 h-10 w-16 bg-gray-700 rounded cursor-pointer" />
+          </label>
+          {(color !== TEXT_COLOR || accent !== HASHTAG_COLOR) && (
+            <button type="button" onClick={() => { setColor(TEXT_COLOR); setAccent(HASHTAG_COLOR); }} className="pb-2 text-blue-400 text-sm underline">{t("posterColorReset")}</button>
+          )}
+        </div>
         <p className="text-gray-400 text-xs">{t("posterHint")}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
         <img src={poster} alt={t("posterTitle")} className="w-full rounded-lg" />
