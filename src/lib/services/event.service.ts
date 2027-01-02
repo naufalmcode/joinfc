@@ -10,6 +10,7 @@ import {
   goalkeeperPosition,
   parseMatchPositions,
   parsePrefs,
+  placeLatecomer,
   splitTeams,
   totalSlots,
   validatePrefs,
@@ -215,7 +216,27 @@ export class EventService implements IEventService {
       update.paymentStatus = "unpaid";
       update.paidAt = null;
     }
-    return this.registrationRepo.update(id, update);
+    const registration = await this.registrationRepo.update(id, update);
+    return data.paymentStatus === "paid" ? this.fillEmptyPlace(registration) : registration;
+  }
+
+  /** After the split, someone who pays takes an empty place; nobody else moves. */
+  private async fillEmptyPlace(registration: EventRegistration): Promise<EventRegistration> {
+    if (registration.teamNumber !== null || registration.status === "cancelled") return registration;
+    const event = await this.eventRepo.findById(registration.eventId);
+    if (!event?.matchMode) return registration;
+    const inTeams = event.registrations.filter((r) => r.teamNumber !== null && r.status !== "cancelled");
+    if (inTeams.length === 0) return registration; // not split yet
+    const place = placeLatecomer(
+      inTeams, parseMatchPositions(event.matchPositions), event.teamCount,
+      parsePrefs(registration.positionPrefs), registration.groupNumber
+    );
+    if (!place) return registration;
+    return this.registrationRepo.update(registration.id, {
+      assignedPosition: place.positionId,
+      teamNumber: place.teamNumber,
+      status: registration.status === "waiting" ? "registered" : registration.status,
+    });
   }
 
   /**

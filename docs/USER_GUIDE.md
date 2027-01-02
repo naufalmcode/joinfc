@@ -168,6 +168,8 @@ Melihat akun pemain: nama panggilan, username, bulan dan tahun lahir, usia, dan 
 - **Edit** - Ganti nama panggilan; namanya di daftar peserta event ikut berubah
 - **Hapus** - Akun dihapus permanen, tapi riwayat pendaftaran event-nya tetap tersimpan
 
+**Bayar setelah tim dibagi:** saat kamu tandai **Lunas**, pemain yang belum punya tim otomatis mengisi tempat kosong di posisi pilihannya. Pemain lain tidak dipindah. Kalau tidak ada tempat yang cocok, dia tetap tanpa tim.
+
 #### Formasi (menu "Formasi")
 Membuat susunan pemain sendiri untuk Mini Soccer, Sepak Bola, atau Futsal.
 - Tekan **Buat formasi**, atau **Salin** dari formasi bawaan.

@@ -173,3 +173,15 @@ test("players see the teams but neither payments nor groups", async () => {
   assert.deepEqual([...new Set(seen.data.registrations.map((r: { teamNumber: number }) => r.teamNumber))].sort(), [1, 2]);
   for (const secret of ["paymentStatus", "paidAt", "groupNumber", "positionPrefs", "phone"]) assert.ok(!seen.text.includes(secret), secret);
 });
+
+test("paying after the split fills the empty place without moving anyone", async () => {
+  const boss = await admin();
+  const { event, ids, regs } = await matchEvent(0);
+  const add = (i: number, paymentStatus: string, extra: Record<string, unknown>) => db.eventRegistration.create({ data: {
+    id: `${event.id}-${i}`, eventId: event.id, name: `P${i}`, phone: "", status: "registered", paymentStatus, positionPrefs: '["tengah"]', ...extra } });
+  await add(0, "paid", { teamNumber: 1, assignedPosition: "tengah" });
+  await add(1, "unpaid", { status: "waiting" });
+  assert.equal((await boss.patch(`/api/events/registrations/${ids(1)[0]}`, { paymentStatus: "paid" })).status, 200);
+  const byName = Object.fromEntries((await regs()).map((r) => [r.name, [r.teamNumber, r.assignedPosition, r.status]]));
+  assert.deepEqual(byName, { P0: [1, "tengah", "registered"], P1: [2, "tengah", "registered"] });
+});

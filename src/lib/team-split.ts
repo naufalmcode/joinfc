@@ -442,6 +442,39 @@ export function checkGroups(players: SplitPlayer[], positions: MatchPosition[], 
 }
 
 /**
+ * An empty place for someone who has no team yet, without moving anyone else:
+ * the first chosen position with room, in the smallest such team. A group
+ * member only joins the team of their group. Null when there is no such place.
+ */
+export function placeLatecomer(
+  placed: { teamNumber: number | null; assignedPosition: string | null; groupNumber?: number | null }[],
+  positions: MatchPosition[],
+  teamCount: number,
+  prefs: string[],
+  group: number | null = null
+): { positionId: string; teamNumber: number } | null {
+  const inTeams = placed.filter((r) => r.teamNumber !== null);
+  const groupTeam = group === null ? undefined : inTeams.find((r) => r.groupNumber === group)?.teamNumber;
+  const teams = groupTeam ? [groupTeam] : Array.from({ length: teamCount }, (_, i) => i + 1);
+  const size = (team: number) => inTeams.filter((r) => r.teamNumber === team).length;
+  const hasRoom = (team: number, id: string) =>
+    inTeams.filter((r) => r.teamNumber === team && r.assignedPosition === id).length < (positions.find((p) => p.id === id)?.perTeam ?? 0);
+
+  // Staying with the group matters more than the chosen position
+  const goalkeeperId = goalkeeperPosition(positions)?.id;
+  // As in the split, the position with the most room comes first
+  const free = (p: MatchPosition) => p.perTeam - inTeams.filter((r) => r.teamNumber === groupTeam && r.assignedPosition === p.id).length;
+  const others = groupTeam && !prefs.includes(goalkeeperId ?? "")
+    ? positions.filter((p) => p.id !== goalkeeperId).sort((x, y) => free(y) - free(x)).map((p) => p.id)
+    : [];
+  for (const positionId of [...prefs, ...others]) {
+    const open = teams.filter((t) => hasRoom(t, positionId)).sort((a, b) => size(a) - size(b));
+    if (open.length > 0) return { positionId, teamNumber: open[0] };
+  }
+  return null;
+}
+
+/**
  * True when saved teams no longer match the event: a position or team is gone
  * or smaller, or there is room for someone who has no team.
  */
