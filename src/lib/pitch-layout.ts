@@ -28,6 +28,8 @@ export const LINES: Record<string, number> = {
   tengah: 3, gelandangTengah: 3, sayap: 3, gelandangSerang: 4, striker: 5,
 };
 const WIDE = ["bekSayap", "sayap"];
+/** The mini soccer midfielder stands back, in the lower half of the centre circle. */
+const MIDFIELD_Y = 0.43;
 
 /** `members` must be sorted by payment order, which decides the futsal turns. */
 export function layoutTeam(positions: MatchPosition[], members: Member[], gameType: string | null): { spots: Spot[]; turns: string[] } {
@@ -64,6 +66,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
   // Positions that were removed after the teams were made
   for (const m of members) if (!positions.some((p) => p.id === m.assignedPosition)) add(3.5, false, "?", m);
 
+  const midfield = new Set(gameType === "football" ? [] : positions.filter((p) => roleOf(p) === "tengah").map((p) => p.name));
   const outfield = [...lines.keys()].filter((l) => l > 0).sort((a, b) => a - b);
   const spots = [...lines].flatMap(([line, players]) => {
     const index = outfield.indexOf(line);
@@ -75,7 +78,7 @@ export function layoutTeam(positions: MatchPosition[], members: Member[], gameTy
     const margin = row.length === 2 ? (wide.length === 2 ? 0.17 : 0.32) : row.length === 3 ? 0.2 : 0.13;
     return row.map((p, i) => ({
       x: row.length === 1 ? 0.5 : margin + (i / (row.length - 1)) * (1 - 2 * margin),
-      y,
+      y: midfield.has(p.label) ? MIDFIELD_Y : y,
       label: p.label,
       name: p.member?.name ?? "",
       captain: p.member?.captain ?? false,

@@ -30,7 +30,13 @@ test("wingers are wide and strikers in front", () => {
   const positions = buildPositions("miniSoccer", "7", []);
   const { spots } = layoutTeam(positions, members(positions), "miniSoccer");
   const y = (label: string) => spots.find((s) => s.label === label)!.y;
-  assert.ok(y("Bek") < y("Tengah") && y("Tengah") === y("Sayap") && y("Sayap") < y("Striker"));
+  assert.ok(y("Bek") < y("Tengah") && y("Tengah") < y("Sayap") && y("Sayap") < y("Striker"));
+  // In the lower half of the centre circle, which reaches from 0.41 to the halfway line
+  for (const n of ["7", "8", "9"]) {
+    const f = buildPositions("miniSoccer", n, []);
+    const middle = layoutTeam(f, members(f), "miniSoccer").spots.filter((s) => s.label === "Tengah");
+    assert.ok(middle.every((s) => s.y > 0.41 && s.y < 0.47), n);
+  }
   assert.deepEqual(spots.filter((s) => s.label === "Sayap").map((s) => s.x < 0.25 || s.x > 0.75), [true, true]);
   const back = buildPositions("football", "4-4-2", []);
   const line = layoutTeam(back, members(back), "football").spots.filter((s) => s.label.startsWith("Bek")).sort((a, b) => a.x - b.x);
