@@ -1,3 +1,4 @@
+import { cleanLocationUrl } from "@/lib/location-url";
 import { cleanShortText } from "@/lib/match-result";
 import { NextRequest } from "next/server";
 import { eventService } from "@/lib/container";
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
   const event = await eventService.create({
     ...body,
     fee,
+    locationUrl: cleanLocationUrl(body.locationUrl) ?? undefined,
     opponent: cleanShortText(body.opponent),
     eventDate: new Date(body.eventDate),
     endDate: body.endDate ? new Date(body.endDate) : null,

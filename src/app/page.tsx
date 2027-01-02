@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { cleanLocationUrl } from "@/lib/location-url";
 import { formatRupiah } from "@/lib/rupiah";
 import { useEffect, useState, useRef } from "react";
 import { format } from "date-fns";
@@ -379,8 +380,8 @@ export default function HomePage() {
                             </p>
                             <p className="text-gray-400 text-sm">
                               📍 {ev.location}
-                              {ev.locationUrl && (
-                                <a href={ev.locationUrl} target="_blank" rel="noopener noreferrer"
+                              {cleanLocationUrl(ev.locationUrl) && (
+                                <a href={cleanLocationUrl(ev.locationUrl)!} target="_blank" rel="noopener noreferrer"
                                   className="block w-fit mt-1 text-blue-400 underline hover:text-blue-300">
                                   {t("locationLink")} →
                                 </a>

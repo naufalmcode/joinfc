@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import { formatRupiah } from "@/lib/rupiah";
 import { useCallback, useEffect, useState, use } from "react";
@@ -187,8 +188,8 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {isGameType(event.gameType) && <p className="text-gray-300">⚽ {t(event.gameType)}</p>}
             <p className="text-gray-400">
               📍 {event.location}
-              {event.locationUrl && (
-                <a href={event.locationUrl} target="_blank" rel="noopener noreferrer"
+              {cleanLocationUrl(event.locationUrl) && (
+                <a href={cleanLocationUrl(event.locationUrl)!} target="_blank" rel="noopener noreferrer"
                   className="block w-fit mt-1 text-blue-400 underline hover:text-blue-300">
                   {t("locationLink")} →
                 </a>

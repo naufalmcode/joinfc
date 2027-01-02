@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanLocationUrl } from "@/lib/location-url";
 import ResultCard from "@/components/ResultCard";
 import CloseEventModal from "./CloseEventModal";
 import PosterMaker from "./PosterMaker";
@@ -162,8 +163,8 @@ export default function EventsPage() {
                   </p>
                   <p className="text-gray-400 text-sm">
                     📍 {ev.location}
-                    {ev.locationUrl && (
-                      <a href={ev.locationUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
+                    {cleanLocationUrl(ev.locationUrl) && (
+                      <a href={cleanLocationUrl(ev.locationUrl)!} target="_blank" rel="noopener noreferrer" className="text-blue-400 ml-2 hover:underline">🔗 Maps</a>
                     )}
                   </p>
                   {ev.fee && <p className="text-gray-400 text-sm">💵 HTM {formatRupiah(ev.fee)}</p>}
